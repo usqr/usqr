@@ -56,7 +56,15 @@ const title = (id: SectionId) => sections.find((s) => s.id === id)!.title;
     </section>
     <section class="sec mgrid" id="nolojs" aria-labelledby="nolojs-h">
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num('nolojs')}</span><h2 id="nolojs-h">{title('nolojs')}</h2></div>
-      <p class="prose-p">Every page works without JavaScript. Links, layout, print, and the light and dark themes are plain HTML and CSS. Two small scripts add extras: a switch for the light or dark theme, and Cmd/Ctrl+P for the print CV. Without JavaScript, the theme follows your system setting.</p>
+      <div class="prose">
+        <p>NoLoJS means no JavaScript, or a low quantity of it. Each page works without JavaScript. HTML and CSS make the links, the layout, the print styles, and the light and dark themes.</p>
+        <p>Three small scripts in the page add extras. Each extra shows only when its script runs:</p>
+        <ul>
+          <li>A switch for the light or dark theme. Without JavaScript, the theme follows your system setting.</li>
+          <li>A header that hides when you scroll down and comes back when you scroll up. Without JavaScript, the header stays at the top of the page.</li>
+          <li>Cmd/Ctrl+P, or the key label next to “CV”, opens the print CV. Without JavaScript, the browser prints the page that you see.</li>
+        </ul>
+      </div>
     </section>
     <section class="sec mgrid" id="analytics" aria-labelledby="analytics-h">
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num('analytics')}</span><h2 id="analytics-h">{title('analytics')}</h2></div>
