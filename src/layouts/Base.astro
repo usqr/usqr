@@ -72,7 +72,14 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
     <nav aria-label="Main">
       <ul class="nav">
         {nav.map((item) => (
-          <li><a href={item.href} aria-current={item.id === current ? 'page' : undefined}>{item.label}</a></li>
+          <>
+            <li><a href={item.href} aria-current={item.id === current ? 'page' : undefined}>{item.label}</a></li>
+            {item.id === 'cv' && (
+              <li class="print-chip" hidden data-print-chip>
+                <a href={u('/cv/')} aria-label="Print CV, Ctrl P" aria-keyshortcuts="Control+P" data-hint="Print CV"><kbd>Ctrl P</kbd></a>
+              </li>
+            )}
+          </>
         ))}
       </ul>
     </nav>
@@ -95,6 +102,24 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
 </footer>
 <script is:inline data-print-shortcut define:vars={{ cv: u('/cv/') }}>
 // Progressive enhancement: Cmd/Ctrl+P opens the print CV and its print dialog. Without JS, the browser prints the current page.
+// The nav chip shows the shortcut. It stays hidden without JS, because then the shortcut does not open the print CV.
+const chip = document.querySelector('[data-print-chip]');
+if (chip) {
+  // The accessible name repeats the visible key label (WCAG 2.5.3 Label in Name).
+  if (/Mac|iPhone|iPad|macOS|iOS/.test(navigator.userAgentData?.platform ?? navigator.platform)) {
+    const a = chip.querySelector('a');
+    chip.querySelector('kbd').textContent = '⌘ P';
+    a.setAttribute('aria-label', 'Print CV, ⌘ P');
+    a.setAttribute('aria-keyshortcuts', 'Meta+P');
+  }
+  // A plain click does what the shortcut does. Cmd/Ctrl/Shift-click keeps the default and opens /cv/ without the dialog.
+  chip.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (location.pathname === cv) print(); else location.href = cv + '#print';
+  });
+  chip.hidden = false;
+}
 if (location.pathname !== cv) {
   addEventListener('keydown', (e) => {
     if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
@@ -105,6 +130,28 @@ if (location.pathname !== cv) {
   history.replaceState(null, '', cv);
   addEventListener('load', () => document.fonts.ready.then(() => print()));
 }
+</script>
+<script is:inline data-nav-script>
+// Progressive enhancement: the header sticks to the top. It hides when you scroll down and shows again when you scroll up.
+// Without JS, the header stays at the top of the page and moves off the screen with the page.
+(() => {
+  const head = document.querySelector('.site-head');
+  if (!head) return;
+  const root = document.documentElement;
+  let last = scrollY;
+  let h = 0;
+  // CSS uses this height for scroll-padding and for the sticky section labels.
+  new ResizeObserver(() => { h = head.offsetHeight; root.style.setProperty('--head-h', `${h}px`); }).observe(head);
+  root.dataset.nav = 'show';
+  addEventListener('scroll', () => {
+    // Clamp: the iOS bounce at the page end must not count as a scroll up.
+    const y = Math.min(scrollY, root.scrollHeight - innerHeight);
+    if (Math.abs(y - last) < 8) return;
+    const state = y > last && y > h ? 'hide' : 'show';
+    if (root.dataset.nav !== state) root.dataset.nav = state;
+    last = y;
+  }, { passive: true });
+})();
 </script>
 <script is:inline data-theme-script>
 // Progressive enhancement: the switch shows only with JS. Its start position is the current theme (saved or system).
