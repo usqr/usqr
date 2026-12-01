@@ -117,6 +117,28 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 .theme-switch:hover::before { border-color: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .theme-knob { transition: none; } }
 
+/* Semi-sticky header: only with JS (data-nav on <html>). It hides on scroll down and shows on scroll up.
+   Keyboard focus in the header always shows it. */
+:root[data-nav] .site-head { position: sticky; top: 0; z-index: 5; background: var(--bg);
+                             transition: translate var(--motion-base) var(--ease-standard); }
+:root[data-nav="hide"] .site-head:not(:focus-within) { translate: 0 -100%; }
+
+/* Print chip: the Cmd/Ctrl+P key label after "CV". It is a link to the print CV.
+   JS removes [hidden]. Only devices with a keyboard-like pointer show it. It never prints. */
+.print-chip { display: none; }
+@media (hover: hover) and (pointer: fine) { .print-chip:not([hidden]) { display: flex; } }
+.nav .print-chip a { position: relative; padding-inline: 0; }
+.nav .print-chip a::before { content: none; }
+.print-chip kbd { padding: 0.1em 0.45em; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 0 0.5em 0 0;
+                  background: var(--bg); color: var(--fg-2); font: 600 var(--text-xs)/1.4 var(--font-sans); letter-spacing: 0.04em; white-space: nowrap; }
+.print-chip a:hover kbd, .print-chip a:focus-visible kbd { border-color: var(--fg-2); color: var(--fg); }
+/* Hint: "Print CV" under the chip on hover and keyboard focus. */
+.print-chip a::after { content: attr(data-hint); position: absolute; top: calc(100% - 0.25rem); left: 50%; translate: -50% 0; z-index: 1;
+                       padding: 0.2em 0.5em; border-radius: 0 0.5em 0 0; background: var(--fg); color: var(--bg);
+                       font-size: var(--text-xs); letter-spacing: 0.04em; white-space: nowrap; pointer-events: none;
+                       opacity: 0; transition: opacity var(--motion-base) var(--ease-standard); }
+.print-chip a:hover::after, .print-chip a:focus-visible::after { opacity: 1; }
+
 /* ---------- Shared type pieces ---------- */
 .kicker { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-serif); font-weight: var(--w-serif); font-size: var(--text-xs);
           letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-2); }
@@ -264,7 +286,9 @@ ul.hl li::marker { color: var(--meta); }
 
   /* Sections: vertical label on the 6-grid, body on the 4-grid */
   .d2 .sec-label { grid-column: s6-1 / s6-2; align-self: start; position: sticky; top: var(--space-6);
-                   flex-direction: column; align-items: flex-start; margin-bottom: 0; }
+                   flex-direction: column; align-items: flex-start; margin-bottom: 0;
+                   transition: top var(--motion-base) var(--ease-standard); }
+  :root[data-nav="show"] .d2 .sec-label { top: calc(var(--head-h, 0px) + var(--space-6)); }
   .d2 .sec-label h2 { writing-mode: vertical-rl; font-size: var(--s2); letter-spacing: 0.08em; text-transform: uppercase; }
   .d2 .sec-label .num { font-size: var(--s3); }
   .d2 .sec-body { grid-column: s6-2 / end; display: grid; grid-template-columns: subgrid; row-gap: var(--space-6); }
