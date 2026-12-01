@@ -118,13 +118,14 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 @media (prefers-reduced-motion: reduce) { .theme-knob { transition: none; } }
 
 /* Semi-sticky header: only with JS (data-nav on <html>). It hides on scroll down and shows on scroll up.
-   Keyboard focus in the header always shows it. */
+   Keyboard focus in the header always shows it. scroll-padding keeps anchor targets and focus below the header. */
+:root[data-nav] { scroll-padding-top: var(--head-h, 0px); }
 :root[data-nav] .site-head { position: sticky; top: 0; z-index: 5; background: var(--bg);
                              transition: translate var(--motion-base) var(--ease-standard); }
 :root[data-nav="hide"] .site-head:not(:focus-within) { translate: 0 -100%; }
 
 /* Print chip: the Cmd/Ctrl+P key label after "CV". It is a link to the print CV.
-   JS removes [hidden]. Only devices with a keyboard-like pointer show it. It never prints. */
+   JS removes [hidden]. Only devices with a mouse or a trackpad show it. It never prints. */
 .print-chip { display: none; }
 @media (hover: hover) and (pointer: fine) { .print-chip:not([hidden]) { display: flex; } }
 .nav .print-chip a { position: relative; padding-inline: 0; }
@@ -132,7 +133,8 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 .print-chip kbd { padding: 0.1em 0.45em; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 0 0.5em 0 0;
                   background: var(--bg); color: var(--fg-2); font: 600 var(--text-xs)/1.4 var(--font-sans); letter-spacing: 0.04em; white-space: nowrap; }
 .print-chip a:hover kbd, .print-chip a:focus-visible kbd { border-color: var(--fg-2); color: var(--fg); }
-/* Hint: "Print CV" under the chip on hover and keyboard focus. */
+/* Hint: "Print CV" under the chip on hover and keyboard focus. It repeats the link name and covers no content,
+   so it has no Esc dismiss (WCAG 1.4.13 risk accepted). */
 .print-chip a::after { content: attr(data-hint); position: absolute; top: calc(100% - 0.25rem); left: 50%; translate: -50% 0; z-index: 1;
                        padding: 0.2em 0.5em; border-radius: 0 0.5em 0 0; background: var(--fg); color: var(--bg);
                        font-size: var(--text-xs); letter-spacing: 0.04em; white-space: nowrap; pointer-events: none;
@@ -398,6 +400,7 @@ th { font-family: var(--font-serif); font-weight: var(--w-serif-bold); border-bo
 .skill-list .cnt { font-size: var(--text-xs); color: var(--meta); white-space: nowrap; }
 .empty { color: var(--fg-2); max-width: var(--measure); }
 .prose-p { max-width: var(--measure); }
+.flow > * + * { margin-top: var(--space-4); }
 
 /* ---------- Print (web pages). The designed PDF is /cv/ with print.css. ---------- */
 @page { size: A4; margin: 16mm 16mm 18mm; }
