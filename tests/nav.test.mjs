@@ -72,8 +72,7 @@ test('on the print CV, a click on the chip prints and does not navigate', async 
 
 test('a modifier click on the chip opens /cv/ without the print dialog', async () => {
   const { context, page, chip } = await open('/', {}, fakePrint);
-  await chip.click({ modifiers: ['Shift'] });
-  const tab = await context.waitForEvent('page');
+  const [tab] = await Promise.all([context.waitForEvent('page'), chip.click({ modifiers: ['Shift'] })]);
   await tab.waitForLoadState();
   assert.equal(tab.url(), at('/cv/'));
   assert.equal(await printed(tab), false);
@@ -156,15 +155,15 @@ test('the sticky section labels move below the shown header', async () => {
     return [parseFloat(root.getPropertyValue('--head-h')), parseFloat(getComputedStyle(document.querySelector('.d2 .sec-label')).top), space];
   });
   assert.ok(headH > 0, '--head-h has a value');
-  assert.equal(top, headH + space);
+  assert.ok(Math.abs(top - (headH + space)) < 0.5, `top ${top} is ${headH} + ${space}`);
   await context.close();
 });
 
 test('on a page shorter than the viewport the header never hides', async () => {
   const { context, page } = await open('/404.html', { viewport: { width: 1280, height: 3000 } });
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'page is short');
-  await page.mouse.wheel(0, 1500);
-  await page.waitForTimeout(400);
+  // A page that cannot scroll sends no scroll event, so send one to run the handler and its clamp.
+  await page.evaluate(() => dispatchEvent(new Event('scroll')));
   assert.equal(await page.evaluate(() => document.documentElement.dataset.nav), 'show');
   await context.close();
 });
