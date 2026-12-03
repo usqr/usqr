@@ -46,6 +46,12 @@ body { font-variant-numeric: oldstyle-nums;
   font-family: var(--font-sans); font-size: var(--text-md); font-weight: var(--body-weight); line-height: var(--body-leading);
   overflow-x: clip; overflow-wrap: break-word;
 }
+/* A short page: the main area grows, and the footer stays at the bottom of the viewport. */
+@media screen {
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  body > * { flex: none; }
+  body > main { flex: 1 0 auto; }
+}
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 :where(ul, ol)[class] { list-style: none; padding: 0; }
 h1, h2, h3 { font-family: var(--font-serif); font-weight: var(--w-serif-bold); line-height: var(--leading-heading); text-wrap: balance; }
