@@ -16,7 +16,7 @@ const extras = [
   { title: 'Theme switch', text: 'A switch for the light or dark theme. It saves your choice in the browser.', fallback: 'the theme follows your system setting.' },
   { title: 'Semi-sticky header', text: 'A header that hides when you scroll down and shows again when you scroll up.', fallback: 'the header stays at the top of the page.' },
   { title: 'Print shortcut', text: 'Cmd/Ctrl+P, or the key label next to “CV”, opens the print CV.', fallback: 'the browser prints the page that you see.' },
-  { title: 'Lattice cell', text: 'One cell of the lattice in a random brand color and position, in the CV hero and in the footer. The script only selects the random values and keeps the cell off the text. CSS round() fits the cell to the lines at each width.', fallback: 'the lattice has only lines.' },
+  { title: 'Lattice peel', text: 'The brandbook peel on one cell of the lattice, in a random brand color and position, in the CV hero and in the footer. The script only selects the random values and keeps the peel off the text. CSS draws the peel and the lines on the same 64px tile.', fallback: 'the lattice has only lines.' },
 ];
 type SectionId = (typeof sections)[number]['id'];
 const num = (id: SectionId) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
@@ -59,7 +59,7 @@ const title = (id: SectionId) => sections.find((s) => s.id === id)!.title;
     </section>
     <section class="sec mgrid" id="tokens" aria-labelledby="tokens-h">
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num('tokens')}</span><h2 id="tokens-h">{title('tokens')}</h2></div>
-      <p class="prose-p">One token file holds the colors, type sizes, and spacing. Light and dark themes use the same tokens. The ornament comes from my unsquare brandbook: the 45° lattice with one colored cell, the corner band, and the mark. See the skill <a href={skillUrl('design-tokens')}>Design tokens</a>.</p>
+      <p class="prose-p">One token file holds the colors, type sizes, and spacing. Light and dark themes use the same tokens. The ornament comes from my unsquare brandbook: the 45° lattice with one peel, the corner band, and the mark. See the skill <a href={skillUrl('design-tokens')}>Design tokens</a>.</p>
     </section>
     <section class="sec mgrid" id="nolojs" aria-labelledby="nolojs-h">
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num('nolojs')}</span><h2 id="nolojs-h">{title('nolojs')}</h2></div>

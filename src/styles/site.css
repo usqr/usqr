@@ -70,26 +70,23 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 /* Unsquare mark: a square with one rounded corner (brandbook). Decoration only. */
 .usq { display: inline-block; flex: none; width: var(--usq); height: var(--usq); background: var(--accent); border-radius: 0 calc(var(--usq) * 0.5) 0 0; }
 
-/* Brand lattice: 45° lines with hard stops (no visual gradient). Hero and footer only. */
-.lattice { background-color: var(--bg); background-image:
-  repeating-linear-gradient(45deg, var(--pattern-line) 0 1px, transparent 1px 24px),
-  repeating-linear-gradient(-45deg, var(--pattern-line) 0 1px, transparent 1px 24px); }
-/* One random lattice cell. The script sets --rx, --ry (0 to 1) and --cell; CSS snaps the cell to the lines at each width.
-   The gradients start in the bottom corners, so a cell center is at x = W/2 + a * d/2 and y = (a + 1) * d/2 - W/2 + n * d. */
-.hero-d2, .site-foot { position: relative; isolation: isolate; container-type: inline-size; }
-.lattice-cell {
-  --d: calc(24px * 1.41421356);
-  --dx: round(calc((100cqi - 2 * var(--d)) * (var(--rx) - 0.5)), calc(var(--d) / 2));
-  --y0: calc(var(--dx) + var(--d) / 2 - 50cqi);
-  --y: calc(var(--d) + (100% - 2 * var(--d)) * var(--ry));
-  /* The 1px line is at the start of each period: the fill is 23px, and its center is 0.5px * √2 higher. */
-  --size: calc(23px * 1.41421356);
-  position: absolute; z-index: -1; inline-size: var(--size); block-size: var(--size); pointer-events: none;
-  left: calc(50% + var(--dx) - var(--size) / 2);
-  bottom: calc(round(calc(var(--y) - var(--y0)), var(--d)) + var(--y0) + 0.70710678px - var(--size) / 2);
-  background: var(--cell); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+/* Brand lattice: 45° lines with hard stops (no visual gradient). Hero and footer only.
+   The 64px tile is a whole number of pixels, so each crossing and each line rasterizes in the same way.
+   The first layer is the brandbook peel on one random cell. The script sets data-peel, --cell-x, and --cell-y.
+   The artwork is 56px by 48px. The top corner of the peel is 20px from its left and 4px from its top, plus half of the line. */
+.lattice {
+  --line: transparent calc(50% - 0.5px), var(--pattern-line) 0 calc(50% + 0.5px), transparent 0;
+  background:
+    var(--peel, none) calc(var(--cell-x, 0px) + 12px) calc(var(--cell-y, 0px) - 4px) / 56px 48px no-repeat,
+    linear-gradient(45deg, var(--line)) 0 0 / 64px 64px,
+    linear-gradient(-45deg, var(--line)) 0 0 / 64px 64px,
+    var(--bg);
 }
-@supports not (left: round(1px, 1px)) { .lattice-cell { display: none; } }
+[data-peel="gold"] { --peel: url("/brand/peel-gold.svg"); }
+[data-peel="sky"] { --peel: url("/brand/peel-sky.svg"); }
+[data-peel="lava"] { --peel: url("/brand/peel-lava.svg"); }
+[data-peel="sun"] { --peel: url("/brand/peel-sun.svg"); }
+.hero-d2, .site-foot { position: relative; }
 
 /* ---------- Header and nav (gold flowline under the header) ---------- */
 .site-head { border-bottom: 2px solid var(--accent); }
@@ -439,7 +436,6 @@ th { font-family: var(--font-serif); font-weight: var(--w-serif-bold); border-bo
   body { font-size: 10.5pt; }
   .site-head, .site-foot, .skip, .band, .proof, .gc { display: none !important; }
   .lattice { background-image: none; }
-  .lattice-cell { display: none; }
   .hero-d2 { position: static; }
   .sec { break-inside: auto; padding-block: 4mm; }
   .row { break-inside: avoid; }
