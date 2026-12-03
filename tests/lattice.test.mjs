@@ -20,13 +20,14 @@ after(async () => {
 
 // Runs in the page. The padding box is the origin of the lattice gradients.
 const measure = () => [...document.querySelectorAll('.lattice-cell')].map((cell) => {
+  const gap = (v, min, max) => Math.max(min - v, 0, v - max);
   const box = cell.parentElement;
   const b = box.getBoundingClientRect();
   const c = cell.getBoundingClientRect();
   const x = c.left + c.width / 2 - b.left;
   const y = b.bottom - parseFloat(getComputedStyle(box).borderBottomWidth) - (c.top + c.height / 2);
   const overlaps = [...box.querySelectorAll('.wrap > *, .band')].map((el) => el.getBoundingClientRect())
-    .some((r) => c.left < r.right && c.right > r.left && c.top < r.bottom && c.bottom > r.top);
+    .some((r) => gap(c.left + c.width / 2, r.left, r.right) + gap(c.top + c.height / 2, r.top, r.bottom) < c.width / 2 - 0.1);
   return {
     phases: [(x + y) / Math.SQRT2, (b.width - x + y) / Math.SQRT2].map((v) => ((v % 24) + 24) % 24),
     inside: c.left >= b.left && c.right <= b.right && c.top >= b.top && c.bottom <= b.bottom,
@@ -55,6 +56,8 @@ for (const width of [360, 391, 768, 1280, 1537]) {
           assert.ok(!cell.overlaps, `off the text at ${w}px`);
         }
         assert.ok(cells.at(-1).visible, `the footer cell shows at ${w}px`);
+        // On phones the hero has few free positions, and the cell can stay hidden.
+        if (w >= 768) assert.ok(cells[0].visible, `the hero cell shows at ${w}px`);
       }
     }
     await page.close();
@@ -65,5 +68,23 @@ test('without JavaScript there is no cell', async () => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto(`http://localhost:${server.port}${base}/`);
   assert.equal(await page.locator('.lattice-cell').count(), 0);
+  await page.close();
+});
+
+test('the cell hides when the text leaves no free position', async () => {
+  const page = await browser.newPage();
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.addStyleTag({ content: '.site-foot .band { display: block; position: absolute; inset: 0; width: auto; aspect-ratio: auto; }' });
+  await page.evaluate(() => document.querySelector('.site-foot').insertAdjacentHTML('beforeend', '<div class="band"></div>'));
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.site-foot .lattice-cell')).visibility === 'hidden');
+  await page.close();
+});
+
+test('the cell does not print', async () => {
+  const page = await browser.newPage();
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.emulateMedia({ media: 'print' });
+  for (const cell of await page.locator('.lattice-cell').all()) assert.equal(await cell.isVisible(), false);
   await page.close();
 });

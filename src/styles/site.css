@@ -89,6 +89,7 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
   bottom: calc(round(calc(var(--y) - var(--y0)), var(--d)) + var(--y0) + 0.70710678px - var(--size) / 2);
   background: var(--cell); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
+@supports not (left: round(1px, 1px)) { .lattice-cell { display: none; } }
 
 /* ---------- Header and nav (gold flowline under the header) ---------- */
 .site-head { border-bottom: 2px solid var(--accent); }
@@ -263,7 +264,7 @@ ul.hl li::marker { color: var(--meta); }
    D2 bold diagonal (CV page): compound 6 & 4 grid (Gerstner), √2 scale, one 45° band
    12 tracks. 6-grid lines: 0 2 4 6 8 10 12. 4-grid lines: 0 3 6 9 12.
    ===================================================================== */
-.hero-d2 { position: relative; overflow: clip; border-bottom: var(--rule); }
+.hero-d2 { overflow: clip; border-bottom: var(--rule); }
 .hero-d2 .wrap { padding-block: var(--space-8); }
 .hero-d2 .wrap > * + * { margin-top: var(--space-5); }
 .hero-d2 .name { font-size: var(--s7); }
@@ -422,8 +423,8 @@ th { font-family: var(--font-serif); font-weight: var(--w-serif-bold); border-bo
 .accordion summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 44px;
                      font-family: var(--font-serif); font-weight: var(--w-serif-bold); list-style: none; cursor: pointer; }
 .accordion summary::-webkit-details-marker { display: none; }
-.accordion summary::after { content: "+"; flex: none; color: var(--accent-text); }
-.accordion details[open] > summary::after { content: "−"; }
+.accordion summary::after { content: "+"; content: "+" / ""; flex: none; color: var(--accent-text); }
+.accordion details[open] > summary::after { content: "−"; content: "−" / ""; }
 .accordion summary:hover { color: var(--accent-text); }
 .accordion summary:focus-visible { outline: 3px solid var(--usqr-sky); outline-offset: 2px; }
 .accordion details > p { padding-block-end: var(--space-4); }
