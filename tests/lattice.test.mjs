@@ -85,6 +85,7 @@ test('the cell does not print', async () => {
   const page = await browser.newPage();
   await page.goto(`http://localhost:${server.port}${base}/`);
   await page.emulateMedia({ media: 'print' });
-  for (const cell of await page.locator('.lattice-cell').all()) assert.equal(await cell.isVisible(), false);
+  const displays = await page.locator('.lattice-cell').evaluateAll((cells) => cells.map((c) => getComputedStyle(c).display));
+  assert.deepEqual(displays, ['none', 'none']);
   await page.close();
 });
