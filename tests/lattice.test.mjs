@@ -1,8 +1,9 @@
-// Checks in Chromium that the random lattice cell fits the lattice and stays off the text. Run `pnpm build` first.
+// Checks in Chromium that the peel on a random lattice cell fits the lattice and stays off the text. Run `pnpm build` first.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
 let server;
@@ -18,28 +19,24 @@ after(async () => {
   await server?.stop();
 });
 
-// Runs in the page. The padding box is the origin of the lattice gradients.
-const measure = () => [...document.querySelectorAll('.lattice-cell')].map((cell) => {
-  const gap = (v, min, max) => Math.max(min - v, 0, v - max);
-  const box = cell.parentElement;
+// Runs in the page. The padding box is the origin of the lattice tiles.
+const measure = () => [...document.querySelectorAll('.hero-d2, .site-foot')].map((box) => {
   const b = box.getBoundingClientRect();
-  const c = cell.getBoundingClientRect();
-  const x = c.left + c.width / 2 - b.left;
-  const y = b.bottom - parseFloat(getComputedStyle(box).borderBottomWidth) - (c.top + c.height / 2);
+  const [x, y] = ['--cell-x', '--cell-y'].map((v) => parseFloat(box.style.getPropertyValue(v)));
+  const [left, top] = [b.left + box.clientLeft + x, b.top + box.clientTop + y];
   const overlaps = [...box.querySelectorAll('.wrap > *, .band')].map((el) => el.getBoundingClientRect())
-    .some((r) => gap(c.left + c.width / 2, r.left, r.right) + gap(c.top + c.height / 2, r.top, r.bottom) < c.width / 2 - 0.1);
+    .some((r) => left + 12 < r.right && left + 64 > r.left && top < r.bottom && top + 38 > r.top);
   return {
-    phases: [(x + y) / Math.SQRT2, (b.width - x + y) / Math.SQRT2].map((v) => ((v % 24) + 24) % 24),
-    inside: c.left >= b.left && c.right <= b.right && c.top >= b.top && c.bottom <= b.bottom,
-    visible: getComputedStyle(cell).visibility === 'visible',
-    overlaps,
+    x, y, overlaps,
+    inside: x >= 0 && y >= 0 && x + 64 <= box.clientWidth && y + 38 <= box.clientHeight,
+    visible: box.dataset.peel !== 'none',
   };
 });
 
 const settle = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
 for (const width of [360, 391, 768, 1280, 1537]) {
-  test(`the cell fits the lattice and stays off the text at ${width}px`, async () => {
+  test(`the peel fits the lattice and stays off the text at ${width}px`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
     for (let load = 0; load < 5; load++) {
       await page.goto(`http://localhost:${server.port}${base}/`);
@@ -50,42 +47,74 @@ for (const width of [360, 391, 768, 1280, 1537]) {
         const cells = await page.evaluate(measure);
         assert.equal(cells.length, 2);
         for (const cell of cells.filter((c) => c.visible)) {
-          // The fill covers 1px to 24px of each period, so its center is at 12.5px.
-          for (const phase of cell.phases) assert.ok(Math.abs(phase - 12.5) < 0.1, `phase ${phase} at ${w}px`);
+          assert.ok(cell.x % 32 === 0 && cell.y % 32 === 0 && (cell.x + cell.y) % 64 === 32, `on the lattice at ${w}px`);
           assert.ok(cell.inside, `inside at ${w}px`);
           assert.ok(!cell.overlaps, `off the text at ${w}px`);
         }
-        assert.ok(cells.at(-1).visible, `the footer cell shows at ${w}px`);
-        // On phones the hero has few free positions, and the cell can stay hidden.
-        if (w >= 768) assert.ok(cells[0].visible, `the hero cell shows at ${w}px`);
+        assert.ok(cells.at(-1).visible, `the footer peel shows at ${w}px`);
+        // On phones the hero has few free positions, and the peel can stay hidden.
+        if (w >= 768) assert.ok(cells[0].visible, `the hero peel shows at ${w}px`);
       }
     }
     await page.close();
   });
 }
 
-test('without JavaScript there is no cell', async () => {
+// Raster test: the dark edge of the peel touches the lattice line along the full right edge of the cell.
+// The lines are black, so a light pixel between the line and the peel is a gap.
+const rasterCase = (color, scale, width) => test(`the ${color} peel fits its cell at ${width}px and ${scale}x`, async () => {
+  const page = await browser.newPage({ viewport: { width, height: 800 }, deviceScaleFactor: scale });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  // Keep only the footer, with an empty area, at a whole offset. Cell at 64px, 96px: the top corner is at 96px, 96px.
+  await page.addStyleTag({ content: 'body > :not(.site-foot) { display: none !important; } .site-foot { --pattern-line: #000 !important; --bg: #fff; border: 0; margin: 0 !important; position: fixed; inset: 0; } .site-foot > * { visibility: hidden; }' });
+  await settle(page);
+  await page.evaluate((c) => {
+    const box = document.querySelector('.site-foot');
+    box.dataset.peel = c;
+    box.style.setProperty('--cell-x', '64px');
+    box.style.setProperty('--cell-y', '96px');
+  }, color);
+  await page.waitForLoadState('networkidle');
+  await settle(page);
+  const { data, info } = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const isLight = (x, y) => Math.min(...data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)) > 160;
+  for (let dy = 6 * scale; dy < 28 * scale; dy++) {
+    const line = 96 * scale + dy; // the line from the top corner goes 1 right for each 1 down
+    const y = 96 * scale + dy;
+    for (let x = line - 3 * scale; x <= line; x++) assert.ok(!isLight(x, y), `gap at ${line - x} device px from the line, row ${dy}`);
+    assert.ok(isLight(line + 2 * scale, y), `the peel stays in its cell, row ${dy}`);
+  }
+  // Below the peel, the cell is empty.
+  assert.ok(isLight(96 * scale, 150 * scale), 'the bottom of the cell has no fill');
+  await page.close();
+});
+for (const color of ['gold', 'sky', 'lava', 'sun']) rasterCase(color, 2, 1281);
+rasterCase('gold', 1, 1280);
+rasterCase('gold', 1, 391);
+rasterCase('gold', 3, 391);
+
+test('without JavaScript there is no peel', async () => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto(`http://localhost:${server.port}${base}/`);
-  assert.equal(await page.locator('.lattice-cell').count(), 0);
+  assert.equal(await page.locator('[data-peel]').count(), 0);
   await page.close();
 });
 
-test('the cell hides when the text leaves no free position', async () => {
+test('the peel hides when the text leaves no free position', async () => {
   const page = await browser.newPage();
   await page.goto(`http://localhost:${server.port}${base}/`);
   await page.addStyleTag({ content: '.site-foot .band { display: block; position: absolute; inset: 0; width: auto; aspect-ratio: auto; }' });
   await page.evaluate(() => document.querySelector('.site-foot').insertAdjacentHTML('beforeend', '<div class="band"></div>'));
   await page.setViewportSize({ width: 900, height: 700 });
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.site-foot .lattice-cell')).visibility === 'hidden');
+  await page.waitForFunction(() => document.querySelector('.site-foot').dataset.peel === 'none');
   await page.close();
 });
 
-test('the cell does not print', async () => {
+test('the peel does not print', async () => {
   const page = await browser.newPage();
   await page.goto(`http://localhost:${server.port}${base}/`);
   await page.emulateMedia({ media: 'print' });
-  const displays = await page.locator('.lattice-cell').evaluateAll((cells) => cells.map((c) => getComputedStyle(c).display));
-  assert.deepEqual(displays, ['none', 'none']);
+  const images = await page.locator('.hero-d2, .site-foot').evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundImage));
+  assert.deepEqual(images, ['none', 'none']);
   await page.close();
 });
