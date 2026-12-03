@@ -11,6 +11,13 @@ const sections = [
   { id: 'analytics', title: 'Analytics' },
   { id: 'print', title: 'Print and PDF' },
 ] as const;
+// The shared name makes a native accordion: one item is open at a time.
+const extras = [
+  { title: 'Theme switch', text: 'A switch for the light or dark theme. It saves your choice in the browser.', fallback: 'the theme follows your system setting.' },
+  { title: 'Semi-sticky header', text: 'A header that hides when you scroll down and shows again when you scroll up.', fallback: 'the header stays at the top of the page.' },
+  { title: 'Print shortcut', text: 'Cmd/Ctrl+P, or the key label next to “CV”, opens the print CV.', fallback: 'the browser prints the page that you see.' },
+  { title: 'Lattice cell', text: 'One cell of the lattice in a random brand color and position, in the CV hero and in the footer. The script only selects the random values and keeps the cell off the text. CSS round() fits the cell to the lines at each width.', fallback: 'the lattice has only lines.' },
+];
 type SectionId = (typeof sections)[number]['id'];
 const num = (id: SectionId) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
 const title = (id: SectionId) => sections.find((s) => s.id === id)!.title;
@@ -52,18 +59,21 @@ const title = (id: SectionId) => sections.find((s) => s.id === id)!.title;
     </section>
     <section class="sec mgrid" id="tokens" aria-labelledby="tokens-h">
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num('tokens')}</span><h2 id="tokens-h">{title('tokens')}</h2></div>
-      <p class="prose-p">One token file holds the colors, type sizes, and spacing. Light and dark themes use the same tokens. The ornament comes from my unsquare brandbook: the 45° lattice, the corner band, and the mark. See the skill <a href={skillUrl('design-tokens')}>Design tokens</a>.</p>
+      <p class="prose-p">One token file holds the colors, type sizes, and spacing. Light and dark themes use the same tokens. The ornament comes from my unsquare brandbook: the 45° lattice with one colored cell, the corner band, and the mark. See the skill <a href={skillUrl('design-tokens')}>Design tokens</a>.</p>
     </section>
     <section class="sec mgrid" id="nolojs" aria-labelledby="nolojs-h">
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num('nolojs')}</span><h2 id="nolojs-h">{title('nolojs')}</h2></div>
       <div class="prose-p flow">
         <p>NoLoJS means no JavaScript, or a low quantity of it. Each page works without JavaScript. HTML and CSS make the links, the layout, the print styles, and the light and dark themes.</p>
-        <p>Small inline scripts add three extras. Each extra shows only when its script runs:</p>
-        <ul class="hl">
-          <li>A switch for the light or dark theme. Without JavaScript, the theme follows your system setting.</li>
-          <li>A header that hides when you scroll down and shows again when you scroll up. Without JavaScript, the header stays at the top of the page.</li>
-          <li>Cmd/Ctrl+P, or the key label next to “CV”, opens the print CV. Without JavaScript, the browser prints the page that you see.</li>
-        </ul>
+        <p>Small inline scripts add four extras. Each extra shows only when its script runs. The list below is an accordion in HTML and CSS only.</p>
+        <div class="accordion">
+          {extras.map((extra, i) => (
+            <details name="nolojs-extras" open={i === 0}>
+              <summary>{extra.title}</summary>
+              <p>{extra.text} Without JavaScript, {extra.fallback}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
     <section class="sec mgrid" id="analytics" aria-labelledby="analytics-h">
