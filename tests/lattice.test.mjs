@@ -93,6 +93,38 @@ rasterCase('gold', 1, 1280);
 rasterCase('gold', 1, 391);
 rasterCase('gold', 3, 391);
 
+test('two peels on one page have different colors', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  for (let load = 0; load < 20; load++) {
+    await page.goto(`http://localhost:${server.port}${base}/`);
+    await settle(page);
+    const colors = await page.locator('[data-peel]').evaluateAll((els) => els.map((el) => el.dataset.peel));
+    assert.equal(colors.length, 2);
+    assert.notEqual(colors[0], colors[1]);
+  }
+  await page.close();
+});
+
+for (const path of ['/', '/blog/', '/sidequests/', '/colophon/', '/cv/']) {
+  for (const [width, height] of [[2000, 1600], [390, 1800], [390, 500]]) {
+    test(`the footer is at the bottom of ${path} at ${width}x${height}`, async () => {
+      const page = await browser.newPage({ viewport: { width, height } });
+      await page.goto(`http://localhost:${server.port}${base}${path}`);
+      await page.evaluate(() => document.fonts.ready);
+      await settle(page);
+      const m = await page.evaluate(() => {
+        const r = document.querySelector('.site-foot').getBoundingClientRect();
+        const main = document.querySelector('main').getBoundingClientRect();
+        const root = document.documentElement;
+        return { bottom: r.bottom + scrollY, page: root.scrollHeight, view: innerHeight, foot: r.width, main: main.width, client: root.clientWidth };
+      });
+      assert.ok(Math.abs(m.bottom - m.page) <= 1 && m.page >= m.view, JSON.stringify(m));
+      assert.deepEqual([m.foot, m.main], [m.client, m.client], 'full width');
+      await page.close();
+    });
+  }
+}
+
 test('without JavaScript there is no peel', async () => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto(`http://localhost:${server.port}${base}/`);

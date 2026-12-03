@@ -176,12 +176,11 @@ if (location.pathname !== cv) {
 })();
 </script>
 <script is:inline data-lattice-script>
-// Decoration: peel one random lattice cell in the hero and in the footer. One color for each page load (DESIGN.md).
+// Decoration: peel one random lattice cell in the hero and in the footer. Each peel on the page has a different color.
 // The peel is a background layer on the 64px tile. A new position is necessary only when the peel touches the text.
 (() => {
   const colors = ['gold', 'sky', 'lava', 'sun'];
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
-  const color = pick(colors);
   const half = 32;
   // The peel with its shadow, from the top left of the cell.
   const peel = { left: 12, right: 64, top: 0, bottom: 38 };
@@ -201,6 +200,8 @@ if (location.pathname !== cv) {
     return cells;
   };
   for (const box of document.querySelectorAll('.hero-d2, .site-foot')) {
+    const color = pick(colors);
+    colors.splice(colors.indexOf(color), 1);
     let cell;
     new ResizeObserver(() => {
       const cells = freeCells(box);
