@@ -175,5 +175,33 @@ if (location.pathname !== cv) {
   btn.hidden = false;
 })();
 </script>
+<script is:inline data-lattice-script>
+// Decoration: fill one random lattice cell in the hero and in the footer. One color for each page load (DESIGN.md).
+// CSS snaps the cell to the lattice. A new position is necessary only when the cell touches the text.
+(() => {
+  const colors = ['gold', 'sky', 'lava', 'sun'];
+  const color = `var(--usqr-${colors[Math.floor(Math.random() * colors.length)]})`;
+  // Diamond against rectangle: the |x| + |y| distance from the cell center to the nearest point of the rectangle.
+  const gap = (v, min, max) => Math.max(min - v, 0, v - max);
+  const touches = (c, r) => gap(c.left + c.width / 2, r.left, r.right) + gap(c.top + c.height / 2, r.top, r.bottom) < c.width / 2;
+  for (const box of document.querySelectorAll('.hero-d2, .site-foot')) {
+    const cell = document.createElement('i');
+    cell.className = 'lattice-cell';
+    cell.ariaHidden = 'true';
+    cell.style.setProperty('--cell', color);
+    const roll = () => ['--rx', '--ry'].forEach((v) => cell.style.setProperty(v, Math.random()));
+    roll();
+    box.append(cell);
+    new ResizeObserver(() => {
+      const texts = [...box.querySelectorAll('.wrap > *, .band')].map((el) => el.getBoundingClientRect());
+      const blocked = () => { const c = cell.getBoundingClientRect(); return texts.some((r) => touches(c, r)); };
+      // Phones have few free positions in the hero, so many tries can be necessary.
+      let tries = 500;
+      while (blocked() && tries--) roll();
+      cell.style.visibility = tries < 0 ? 'hidden' : '';
+    }).observe(box);
+  }
+})();
+</script>
 </body>
 </html>

@@ -74,6 +74,22 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 .lattice { background-color: var(--bg); background-image:
   repeating-linear-gradient(45deg, var(--pattern-line) 0 1px, transparent 1px 24px),
   repeating-linear-gradient(-45deg, var(--pattern-line) 0 1px, transparent 1px 24px); }
+/* One random lattice cell. The script sets --rx, --ry (0 to 1) and --cell; CSS snaps the cell to the lines at each width.
+   The gradients start in the bottom corners, so a cell center is at x = W/2 + a * d/2 and y = (a + 1) * d/2 - W/2 + n * d. */
+.hero-d2, .site-foot { position: relative; isolation: isolate; container-type: inline-size; }
+.lattice-cell {
+  --d: calc(24px * 1.41421356);
+  --dx: round(calc((100cqi - 2 * var(--d)) * (var(--rx) - 0.5)), calc(var(--d) / 2));
+  --y0: calc(var(--dx) + var(--d) / 2 - 50cqi);
+  --y: calc(var(--d) + (100% - 2 * var(--d)) * var(--ry));
+  /* The 1px line is at the start of each period: the fill is 23px, and its center is 0.5px * √2 higher. */
+  --size: calc(23px * 1.41421356);
+  position: absolute; z-index: -1; inline-size: var(--size); block-size: var(--size); pointer-events: none;
+  left: calc(50% + var(--dx) - var(--size) / 2);
+  bottom: calc(round(calc(var(--y) - var(--y0)), var(--d)) + var(--y0) + 0.70710678px - var(--size) / 2);
+  background: var(--cell); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+@supports not (left: round(1px, 1px)) { .lattice-cell { display: none; } }
 
 /* ---------- Header and nav (gold flowline under the header) ---------- */
 .site-head { border-bottom: 2px solid var(--accent); }
@@ -248,7 +264,7 @@ ul.hl li::marker { color: var(--meta); }
    D2 bold diagonal (CV page): compound 6 & 4 grid (Gerstner), √2 scale, one 45° band
    12 tracks. 6-grid lines: 0 2 4 6 8 10 12. 4-grid lines: 0 3 6 9 12.
    ===================================================================== */
-.hero-d2 { position: relative; overflow: clip; border-bottom: var(--rule); }
+.hero-d2 { overflow: clip; border-bottom: var(--rule); }
 .hero-d2 .wrap { padding-block: var(--space-8); }
 .hero-d2 .wrap > * + * { margin-top: var(--space-5); }
 .hero-d2 .name { font-size: var(--s7); }
@@ -401,6 +417,18 @@ th { font-family: var(--font-serif); font-weight: var(--w-serif-bold); border-bo
 .empty { color: var(--fg-2); max-width: var(--measure); }
 .prose-p { max-width: var(--measure); }
 .flow > * + * { margin-top: var(--space-4); }
+/* Accordion: native details with a shared name, no JS. The marker turns from + to −. */
+.accordion { border-top: 1px solid var(--border); }
+.accordion details { border-bottom: 1px solid var(--border); }
+.accordion summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 44px;
+                     font-family: var(--font-serif); font-weight: var(--w-serif-bold); list-style: none; cursor: pointer; }
+.accordion summary::-webkit-details-marker { display: none; }
+.accordion summary::after { content: "+"; content: "+" / ""; flex: none; color: var(--accent-text); }
+.accordion details[open] > summary::after { content: "−"; content: "−" / ""; }
+.accordion summary:hover { color: var(--accent-text); }
+.accordion summary:focus-visible { outline: 3px solid var(--usqr-sky); outline-offset: 2px; }
+.accordion details > p { padding-block-end: var(--space-4); }
+@media print { .accordion details::details-content { content-visibility: visible; block-size: auto; } .accordion summary::after { display: none; } }
 
 /* ---------- Print (web pages). The designed PDF is /cv/ with print.css. ---------- */
 @page { size: A4; margin: 16mm 16mm 18mm; }
@@ -411,6 +439,7 @@ th { font-family: var(--font-serif); font-weight: var(--w-serif-bold); border-bo
   body { font-size: 10.5pt; }
   .site-head, .site-foot, .skip, .band, .proof, .gc { display: none !important; }
   .lattice { background-image: none; }
+  .lattice-cell { display: none; }
   .hero-d2 { position: static; }
   .sec { break-inside: auto; padding-block: 4mm; }
   .row { break-inside: avoid; }

@@ -24,10 +24,10 @@ test('dist exists with the places from the flow', () => {
   }
 });
 
-test('pages ship no JavaScript except count.js, the print shortcut, the sticky header, and the theme switch (NoLoJS)', () => {
+test('pages ship no JavaScript except count.js, the print shortcut, the sticky header, the theme switch, and the lattice cell (NoLoJS)', () => {
   for (const { name, html } of pages) {
     const scripts = html.match(/<script\b[^>]*>/gi) ?? [];
-    for (const tag of scripts) assert.match(tag, /src="https:\/\/gc\.zgo\.at\/count\.js"|data-print-shortcut|data-nav-script|data-theme-init|data-theme-script/, `${name}: ${tag}`);
+    for (const tag of scripts) assert.match(tag, /src="https:\/\/gc\.zgo\.at\/count\.js"|data-print-shortcut|data-nav-script|data-theme-init|data-theme-script|data-lattice-script/, `${name}: ${tag}`);
   }
 });
 
