@@ -81,12 +81,32 @@ test('Esc closes the dialog', async () => {
   assert.equal(await openDialogs(), 0);
 });
 
-test('the keyboard opens the dialog, and focus goes back to the screenshot after it closes', async () => {
-  await page.locator('.shot-open').first().focus();
+test('the keyboard opens the dialog, and focus goes back to the same screenshot after it closes', async () => {
+  const button = page.locator('.shot-open').first();
+  const isFocused = () => button.evaluate((b) => b === document.activeElement);
+  await page.keyboard.press('Tab'); // Keyboard focus, so :focus-visible applies.
+  await button.focus();
+  // `all: unset` removes the UA outline, so the :focus-visible rule must give the focus ring.
+  assert.equal(await button.evaluate((b) => getComputedStyle(b).outlineStyle), 'solid');
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.className), 'shot-close');
   await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(() => document.activeElement.className), 'shot-open');
+  assert.equal(await isFocused(), true);
+});
+
+test('the dialog has the screenshot title as its accessible name', async () => {
+  const title = await page.locator('.shot figcaption strong').first().textContent();
+  await open();
+  assert.equal(await page.getByRole('dialog', { name: title }).isVisible(), true);
+});
+
+test('each screenshot opens its own dialog', async () => {
+  const button = page.locator('.shot-open').nth(1);
+  const id = await button.getAttribute('commandfor');
+  assert.notEqual(id, await page.locator('.shot-open').first().getAttribute('commandfor'));
+  await button.click();
+  assert.equal(await openDialogs(), 1);
+  assert.equal(await page.locator('.shot-dialog[open]').getAttribute('id'), id);
 });
 
 test('the Space key opens the dialog', async () => {

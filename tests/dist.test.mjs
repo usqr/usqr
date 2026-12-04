@@ -55,6 +55,14 @@ test('each id is unique on its page (Shot dialogs, anchors)', () => {
   }
 });
 
+test('each Shot figure ends with its figcaption (valid figure content)', () => {
+  for (const { name, html } of pages) {
+    for (const [figure] of html.matchAll(/<figure class="shot[\s"][\s\S]*?<\/figure>/g)) {
+      assert.match(figure, /<\/figcaption>\s*<\/figure>$/, name);
+    }
+  }
+});
+
 test('pages contain no email address and no phone number (private data)', () => {
   for (const { name, html } of pages) {
     assert.doesNotMatch(html, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, `${name}: email`);
