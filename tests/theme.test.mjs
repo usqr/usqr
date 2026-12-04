@@ -81,7 +81,7 @@ test('the logotype and the current nav bar use gold or coal, not gold-text', asy
   for (const colorScheme of ['light', 'dark']) {
     const context = await browser.newContext({ colorScheme });
     const page = await context.newPage();
-    await page.goto(at('/sidequests/brandbook/'));
+    await page.goto(at('/portfolio/brandbook/'));
     colors.push(await page.locator('.bb-title .sq').evaluate((el) => getComputedStyle(el).color));
     colors.push(await page.locator('.nav a[aria-current="page"]').evaluate((el) => getComputedStyle(el, '::before').backgroundColor));
     await context.close();

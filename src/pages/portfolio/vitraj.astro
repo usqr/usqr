@@ -6,7 +6,7 @@ import Stats from '../../components/Stats.astro';
 import HeadLinks from '../../components/HeadLinks.astro';
 import { u } from '../../lib/url';
 import '../../styles/brandbook.css';
-import '../../styles/sidequest.css';
+import '../../styles/project.css';
 
 const repo = 'https://github.com/usqr/vitraj';
 const release = 'https://github.com/usqr/vitraj/releases/tag/v2.0.0';
@@ -72,10 +72,10 @@ const features = [
   ['Plugins', 'A compatibility layer lets plugins for fman work in vitraj.'],
 ] as const;
 ---
-<Base title="vitraj" current="sidequests" description="vitraj: my fork of the fman dual-pane file manager for macOS, with file preview, gallery view, and themes.">
+<Base title="vitraj" current="portfolio" description="vitraj: my fork of the fman dual-pane file manager for macOS, with file preview, gallery view, and themes.">
   <div class="wrap bb">
     <header class="page-head mgrid">
-      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Sidequest</p><p class="count"><a href={u('/sidequests/')}>All sidequests</a></p></div>
+      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Project</p><p class="count"><a href={u('/portfolio/')}>All projects</a></p></div>
       <div>
         <h1>vitraj</h1>
         <p class="lede">A dual-pane file manager for macOS. It is my fork of fman, with file preview, a gallery view, and themes.</p>
@@ -102,13 +102,13 @@ const features = [
     <section class="sec mgrid" id="look" aria-labelledby="look-h">
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num(1)}</span><h2 id="look-h">{sections[1].title}</h2></div>
       <p class="bb-note">The visual test harness of the app took these screenshots, with the Nord theme and a folder of files from this site.</p>
-      <Shot src="/sidequests/vitraj/preview-pdf.avif" width={1440} height={864}
+      <Shot src="/portfolio/vitraj/preview-pdf.avif" width={1440} height={864}
         alt="vitraj with a file list in the left pane and the first page of a CV PDF in the right pane, with page and zoom controls."
         title="File preview" caption="The cursor is on cv.pdf, so the other pane shows page 1 of 2. The bar above the page has the page arrows, the file size, and the zoom." />
-      <Shot src="/sidequests/vitraj/gallery.avif" width={1440} height={864}
+      <Shot src="/portfolio/vitraj/gallery.avif" width={1440} height={864}
         alt="vitraj with a file list on the left and a gallery of image thumbnails on the right, each with its type, size in pixels, and file size."
         title="Gallery view" caption="The right pane shows the brand folder as tiles. Each tile has the file type, the size in pixels, and the file size." />
-      <Shot src="/sidequests/vitraj/preview-svg.avif" width={1440} height={864}
+      <Shot src="/portfolio/vitraj/preview-svg.avif" width={1440} height={864}
         alt="vitraj with a large preview of an SVG ornament in the left pane and the gallery in the right pane."
         title="Preview from the gallery" caption="The preview also works from the gallery. Here it shows an SVG file at 722% zoom." />
     </section>

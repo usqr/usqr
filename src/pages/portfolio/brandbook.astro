@@ -29,10 +29,10 @@ const weights: { id: MarkWeight; name: string; use: string }[] = [
 const markColors = ['gold', 'coal', 'sky', 'lava', 'sun', 'snow'] as const;
 const altSchemes = logoSchemes.filter((s) => s.id !== 'gold-coal');
 ---
-<Base title="Brandbook" current="sidequests" description="The unsquare brandbook: logo, brandmark, color, type, pattern, and the rules that this site obeys.">
+<Base title="Brandbook" current="portfolio" description="The unsquare brandbook: logo, brandmark, color, type, pattern, and the rules that this site obeys.">
   <div class="wrap bb">
     <header class="page-head mgrid">
-      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Sidequest</p><p class="count"><a href={u('/sidequests/')}>All sidequests</a></p></div>
+      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Project</p><p class="count"><a href={u('/portfolio/')}>All projects</a></p></div>
       <div>
         <h1 class="bb-title"><Brandmark weight="main" class="bb-title-mark" /><span><span class="un">un</span><span class="sq">square</span></span> brandbook</h1>
         <p class="lede">A square that is not quite square. This page collects my brand in one place: the print brandbook, the generated assets, and the web rules of this site.</p>
@@ -85,7 +85,7 @@ const altSchemes = logoSchemes.filter((s) => s.id !== 'gold-coal');
             </li>
           ))}
         </ul>
-        <p class="bb-note">When the medium has no grayscale, use solid black or solid white. On this site the wordmark uses <a href={u('/sidequests/lato-var/')}>LatoVar</a> at weight 200, the Thin instance.</p>
+        <p class="bb-note">When the medium has no grayscale, use solid black or solid white. On this site the wordmark uses <a href={u('/portfolio/lato-var/')}>LatoVar</a> at weight 200, the Thin instance.</p>
       </div>
     </section>
 
@@ -145,7 +145,7 @@ const altSchemes = logoSchemes.filter((s) => s.id !== 'gold-coal');
     <section class="sec mgrid" id="type" aria-labelledby="type-h">
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num('type')}</span><h2 id="type-h">{title('type')}</h2></div>
       <div class="bb-flow">
-        <p>Two families. Lato is the voice of the logo and the text. On the web it is <a href={u('/sidequests/lato-var/')}>LatoVar</a>, my variable build of Lato 3: one file with each weight from 100 to 900. Bitter gives the headings, the labels, and the numerals. Bitter is the only serif.</p>
+        <p>Two families. Lato is the voice of the logo and the text. On the web it is <a href={u('/portfolio/lato-var/')}>LatoVar</a>, my variable build of Lato 3: one file with each weight from 100 to 900. Bitter gives the headings, the labels, and the numerals. Bitter is the only serif.</p>
         <div class="bb-specimens">
           <figure class="bb-spec spec-lato">
             <p class="spec-aa spec-var" aria-hidden="true"><span>A</span><span>a</span></p>
@@ -172,7 +172,7 @@ const altSchemes = logoSchemes.filter((s) => s.id !== 'gold-coal');
           <div><dt>2024</dt><dd>Brandbook 026a: Lato and Roboto Slab, as in the print CV.</dd></div>
           <div><dt>17 Nov 2026</dt><dd>This site starts with the same pair: six static Lato 2 files and one variable Roboto Slab file.</dd></div>
           <div><dt>18 Nov 2026</dt><dd>Bitter replaces Roboto Slab. Reason: Bitter has oldstyle figures, so the numbers sit in the line of text. Weights 485 and 715 match the ink of Roboto Slab 400 and 700.</dd></div>
-          <div><dt>27 Nov 2026</dt><dd>LatoVar replaces the static Lato 2 files. Reason: one variable file gives each weight, also the true Thin for “un”, and the two files are smaller than the six. <a href={u('/sidequests/lato-var/')}>Read the LatoVar story</a>.</dd></div>
+          <div><dt>27 Nov 2026</dt><dd>LatoVar replaces the static Lato 2 files. Reason: one variable file gives each weight, also the true Thin for “un”, and the two files are smaller than the six. <a href={u('/portfolio/lato-var/')}>Read the LatoVar story</a>.</dd></div>
         </dl>
       </div>
     </section>

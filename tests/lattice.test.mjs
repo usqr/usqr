@@ -105,7 +105,7 @@ test('two peels on one page have different colors', async () => {
   await page.close();
 });
 
-for (const path of ['/', '/blog/', '/sidequests/', '/colophon/', '/cv/']) {
+for (const path of ['/', '/blog/', '/portfolio/', '/colophon/', '/cv/']) {
   for (const [width, height] of [[2000, 1600], [390, 1800], [390, 500]]) {
     test(`the footer is at the bottom of ${path} at ${width}x${height}`, async () => {
       const page = await browser.newPage({ viewport: { width, height } });

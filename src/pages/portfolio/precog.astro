@@ -6,7 +6,7 @@ import Stats from '../../components/Stats.astro';
 import HeadLinks from '../../components/HeadLinks.astro';
 import { u } from '../../lib/url';
 import '../../styles/brandbook.css';
-import '../../styles/sidequest.css';
+import '../../styles/project.css';
 
 const repo = 'https://github.com/usqr/CLIprecog';
 const release = 'https://github.com/usqr/CLIprecog/releases/tag/v0.1.0';
@@ -63,10 +63,10 @@ const history = [
   ['23 Jun 2026', 'The shell setup stops loading a plugin that no longer exists.'],
 ] as const;
 ---
-<Base title="Precog" current="sidequests" description="Precog: IDE-style autocomplete for zsh, bash, and fish. My fork of the Amazon Q autocomplete, without AWS.">
+<Base title="Precog" current="portfolio" description="Precog: IDE-style autocomplete for zsh, bash, and fish. My fork of the Amazon Q autocomplete, without AWS.">
   <div class="wrap bb">
     <header class="page-head mgrid">
-      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Sidequest</p><p class="count"><a href={u('/sidequests/')}>All sidequests</a></p></div>
+      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Project</p><p class="count"><a href={u('/portfolio/')}>All projects</a></p></div>
       <div>
         <h1>Precog</h1>
         <p class="lede">Autocomplete for the terminal, as in an IDE. A dropdown shows the subcommands, options, and arguments while you type.</p>
