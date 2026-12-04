@@ -16,12 +16,13 @@
 
 /* Full-size image in a modal dialog. The dialog is the size of the image, so a click outside it is a click on the backdrop.
  * A click on the image, a click on the backdrop, or Esc closes it. The UA margin: auto centers the dialog. */
-.shot-dialog { max-inline-size: calc(100% - 2 * var(--space-4)); max-block-size: calc(100dvh - 2 * var(--space-4)); padding: 0; border: 0; background: transparent; overflow: hidden; }
+/* The dialog width comes from the width and height props (--w, --h), so the dialog has its size before the image loads. */
+.shot-dialog { inline-size: min(calc(var(--w) * 1px), calc(100% - 2 * var(--space-4)), calc((100dvh - 2 * var(--space-4)) * var(--w) / var(--h))); max-inline-size: calc(100% - 2 * var(--space-4)); max-block-size: calc(100dvh - 2 * var(--space-4)); padding: 0; border: 0; background: transparent; overflow: hidden; }
 .shot-dialog::backdrop { background: color-mix(in srgb, var(--bg) 92%, transparent); }
-.shot-close { all: unset; display: block; cursor: zoom-out; }
-.shot .shot-dialog img { box-sizing: border-box; inline-size: auto; max-inline-size: 100%; max-block-size: calc(100dvh - 2 * var(--space-4)); margin: 0; border: var(--rule); background: var(--bg); }
+.shot-close { all: unset; display: block; inline-size: 100%; cursor: zoom-out; }
+.shot .shot-dialog img { box-sizing: border-box; inline-size: 100%; block-size: auto; max-block-size: calc(100dvh - 2 * var(--space-4)); object-fit: contain; margin: 0; border: var(--rule); background: var(--bg); }
 /* The stable gutter keeps the page width the same when the dialog locks the page scroll.
- * This file loads only on pages with a Shot. */
+ * The rule applies to each page that loads this file, also to pages without a Shot. */
 html { scrollbar-gutter: stable; }
 html:has(.shot-dialog[open]) { overflow: hidden; }
 .shot-pair { display: grid; align-items: start; gap: var(--space-6) var(--space-5); }

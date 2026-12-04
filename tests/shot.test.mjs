@@ -97,11 +97,23 @@ test('the Space key opens the dialog', async () => {
 
 test('the open dialog locks the page scroll, and the lock goes away after it closes', async () => {
   const overflow = () => page.evaluate(() => getComputedStyle(document.documentElement).overflow);
-  const before = await overflow();
+  const pageWidth = () => page.evaluate(() => document.documentElement.clientWidth);
+  const initial = await overflow();
+  const initialWidth = await pageWidth();
   await open();
   assert.equal(await overflow(), 'hidden');
+  assert.equal(await pageWidth(), initialWidth, 'the page width does not change');
   await page.keyboard.press('Escape');
-  assert.equal(await overflow(), before);
+  assert.equal(await overflow(), initial);
+});
+
+test('the dialog has its full size before the image loads', async () => {
+  // Hold each image request, so the dialog opens before any image is in the cache.
+  await page.route('**/*.avif', () => {});
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await open();
+  const box = await assertFits();
+  assert.ok(box.width > 1000, `dialog image width before the load: ${box.width}`);
 });
 
 test('the full-size image of a narrow (phone) screenshot fits the viewport', async () => {
