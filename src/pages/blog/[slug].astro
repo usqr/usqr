@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Chips from '../../components/Chips.astro';
+import PageHead from '../../components/PageHead.astro';
 import { getSkill } from '../../data/skills';
 import { getPosts, postsFor, type Post } from '../../lib/content';
 import { formatDate, isoDate } from '../../lib/format';
@@ -22,10 +23,7 @@ const more = postsFor(posts, primary.id).filter((p) => p.id !== post.id).slice(0
 ---
 <Base title={data.title} description={data.description} current="blog">
   <article class="wrap" aria-labelledby="post-h">
-    <header class="post-head mgrid">
-      <p class="kicker m"><span class="usq" aria-hidden="true"></span>Post</p>
-      <h1 id="post-h">{data.title}</h1>
-    </header>
+    <PageHead kicker="Post" variant="post" headingId="post-h" title={data.title} />
     <div class="mgrid">
       <aside class="post-meta m" aria-label="Post details">
         <dl>

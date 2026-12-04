@@ -1,0 +1,30 @@
+---
+// The head of an inner page: the kicker and the meta slot in the margin column, the h1 and the lede in the text column.
+// Slots: meta (under the kicker), title (rich h1 content), lede (rich lede), default (after the lede, for example HeadLinks).
+import Kicker from './Kicker.astro';
+
+interface Props {
+  kicker: string;
+  /** Plain h1 text. The title slot replaces it. */
+  title?: string;
+  /** Plain lede text. The lede slot replaces it. */
+  lede?: string;
+  /** post = the head of a blog post: a narrower h1. */
+  variant?: 'page' | 'post';
+  /** The id of the h1, for aria-labelledby. */
+  headingId?: string;
+  h1Class?: string;
+}
+const { kicker, title, lede, variant = 'page', headingId, h1Class } = Astro.props;
+const hasLede = lede || Astro.slots.has('lede');
+// A layout can forward an empty title slot (Project.astro). Then the title prop is the h1 text.
+const richTitle = Astro.slots.has('title') ? (await Astro.slots.render('title')).trim() : '';
+---
+<header class={`${variant}-head mgrid`}>
+  <div class="m"><Kicker>{kicker}</Kicker><slot name="meta" /></div>
+  <div>
+    <h1 id={headingId} class={h1Class}>{richTitle ? <Fragment set:html={richTitle} /> : title}</h1>
+    {hasLede && <p class="lede"><slot name="lede">{lede}</slot></p>}
+    <slot />
+  </div>
+</header>

@@ -1,0 +1,15 @@
+---
+// The unsquare logo: the brandmark and the two-weight wordmark, in a color scheme from the brandbook.
+import Brandmark from './Brandmark.astro';
+import type { LogoScheme } from '../data/brand';
+
+interface Props {
+  scheme: LogoScheme;
+  /** main = in a line, alt = stacked (tall and narrow spaces). */
+  layout?: 'main' | 'alt';
+}
+const { scheme, layout = 'main' } = Astro.props;
+---
+<span class={`logo logo-${layout} c-${scheme.square}`} role="img" aria-label={layout === 'alt' ? 'unsquare logo, stacked' : 'unsquare logo'}>
+  <Brandmark weight="main" class={`logo-mark c-${scheme.mark}`} /><span><span class={`un c-${scheme.un}`}>un</span><span class="sq">square</span></span>
+</span>

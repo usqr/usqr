@@ -1,31 +1,31 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import Section from '../../components/Section.astro';
+import Tags from '../../components/Tags.astro';
 import { projects } from '../../data/portfolio';
 import { countLabel } from '../../lib/format';
 import { u } from '../../lib/url';
 ---
 <Base title="Portfolio" current="portfolio" description="Personal projects, not client work: brand, type, and tools.">
   <div class="wrap">
-    <header class="page-head mgrid">
-      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Portfolio</p><p class="count">{countLabel(projects.length, 'project')}</p></div>
-      <div>
-        <h1>Personal projects</h1>
-        <p class="lede">Work that is not in the CV: my brand, type studies, and small tools. These are personal projects, not client work. My client work is private.</p>
-      </div>
-    </header>
-    <section class="sec mgrid" aria-label="Projects">
-      <ol class="rows" role="list">
+    <PageHead kicker="Portfolio" title="Personal projects"
+      lede="Work that is not in the CV: my brand, type studies, and small tools. These are personal projects, not client work. My client work is private.">
+      <p class="count" slot="meta">{countLabel(projects.length, 'project')}</p>
+    </PageHead>
+    <Section label="Projects">
+      <Rows>
         {projects.map((p) => (
-          <li class="row">
-            <div class="when"><span class="period">{p.year}</span></div>
-            <div class="what">
-              <h2><a class="post-link" href={u(`/portfolio/${p.id}/`)}>{p.title}</a></h2>
-              <p>{p.description}</p>
-              <ul class="tags">{p.kind.map((k) => <li>{k}</li>)}</ul>
-            </div>
-          </li>
+          <Row>
+            <span class="period" slot="when">{p.year}</span>
+            <h2><a class="post-link" href={u(`/portfolio/${p.id}/`)}>{p.title}</a></h2>
+            <p>{p.description}</p>
+            <Tags items={p.kind} />
+          </Row>
         ))}
-      </ol>
-    </section>
+      </Rows>
+    </Section>
   </div>
 </Base>

@@ -1,0 +1,11 @@
+---
+// The light and bold pair from the wordmark: a light word, then a bold word. Put it in a heading or a link.
+import { profile } from '../data/profile';
+
+interface Props {
+  light?: string;
+  bold?: string;
+}
+const { light = profile.firstName, bold = profile.lastName } = Astro.props;
+---
+<span class="light">{light}</span> <span class="bold">{bold}</span>

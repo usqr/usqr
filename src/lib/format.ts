@@ -42,3 +42,15 @@ export function compareRoles(a: Dated, b: Dated): number {
   if (endA !== endB) return endB.localeCompare(endA);
   return b.start.localeCompare(a.start);
 }
+
+/** Section number: 1 → "01" */
+export function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+/** Numbers sections in list order. numberSections([{ id: 'a', title: 'A' }]).a → { id: 'a', title: 'A', num: '01' } */
+export function numberSections<const T extends readonly { id: string; title: string }[]>(
+  list: T,
+): { [K in T[number]['id']]: { id: K; title: string; num: string } } {
+  return Object.fromEntries(list.map((s, i) => [s.id, { id: s.id, title: s.title, num: pad2(i + 1) }])) as never;
+}

@@ -1,5 +1,8 @@
 ---
+// Blog posts as a dated list: the date, the linked title, and the description.
 import Chips from './Chips.astro';
+import Rows from './Rows.astro';
+import Row from './Row.astro';
 import type { Post } from '../lib/content';
 import { formatDate, isoDate } from '../lib/format';
 import { postUrl } from '../lib/url';
@@ -12,15 +15,13 @@ interface Props {
 const { posts, big = false } = Astro.props;
 const Heading = big ? 'h2' : 'h3';
 ---
-<ol class="rows" role="list">
+<Rows>
   {posts.map((post) => (
-    <li class="row">
-      <div class="when"><span class="period"><time datetime={isoDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time></span></div>
-      <div class="what">
-        <Heading><a class="post-link" href={postUrl(post.id)}>{post.data.title}</a></Heading>
-        <p>{post.data.description}</p>
-        {big && <Chips skills={post.data.skills} />}
-      </div>
-    </li>
+    <Row>
+      <span class="period" slot="when"><time datetime={isoDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time></span>
+      <Heading><a class="post-link" href={postUrl(post.id)}>{post.data.title}</a></Heading>
+      <p>{post.data.description}</p>
+      {big && <Chips skills={post.data.skills} />}
+    </Row>
   ))}
-</ol>
+</Rows>

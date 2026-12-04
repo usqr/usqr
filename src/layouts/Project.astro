@@ -1,0 +1,32 @@
+---
+// A portfolio project page: Base, a page head with a back link in the margin column, and the quick links.
+// Slots: title (rich h1 content), default (the sections).
+import Base from './Base.astro';
+import PageHead from '../components/PageHead.astro';
+import HeadLinks from '../components/HeadLinks.astro';
+import { u } from '../lib/url';
+
+interface Props {
+  /** The page title in the browser tab, and the h1 when the title slot is empty. */
+  title: string;
+  description: string;
+  lede: string;
+  /** Quick links under the lede: [text, href] pairs. */
+  links?: readonly (readonly [string, string])[];
+  kicker?: string;
+  /** The link in the margin column. Default: All projects. */
+  back?: { label: string; href: string };
+  h1Class?: string;
+}
+const { title, description, lede, links, kicker = 'Project', back = { label: 'All projects', href: u('/portfolio/') }, h1Class } = Astro.props;
+---
+<Base title={title} current="portfolio" description={description}>
+  <div class="wrap">
+    <PageHead kicker={kicker} title={title} lede={lede} h1Class={h1Class}>
+      <p class="count" slot="meta"><a href={back.href}>{back.label}</a></p>
+      {Astro.slots.has('title') && <Fragment slot="title"><slot name="title" /></Fragment>}
+      {links && <HeadLinks links={links} />}
+    </PageHead>
+    <slot />
+  </div>
+</Base>

@@ -1,0 +1,45 @@
+---
+// A table of design tokens with a preview for each kind: color chips (light and dark), spaces, sizes, fonts, radii, and shadows.
+// The web design system page uses it. The data comes from the CSS files (lib/ds.ts).
+import { resolveValue, type TokenRow } from '../lib/ds';
+
+interface Props {
+  caption: string;
+  rows: TokenRow[];
+  /** Name → value maps for var() in color previews: light values, then dark values. */
+  light: Record<string, string>;
+  dark: Record<string, string>;
+}
+const { caption, rows, light, dark } = Astro.props;
+const hasDark = rows.some((r) => r.dark);
+const hasWider = rows.some((r) => r.wider.length > 0);
+const swatch = (value: string, ...maps: Record<string, string>[]) => `background: ${resolveValue(value, ...maps)}`;
+---
+<div class="table-scroll">
+  <table class="ds-tokens">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr><th scope="col"><span class="sr-only">Preview</span></th><th scope="col">Token</th><th scope="col">Value</th>{hasDark && <th scope="col">Dark</th>}{hasWider && <th scope="col">Wider</th>}<th scope="col">Note</th></tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td class={`ds-pv ds-pv-${r.kind}`} aria-hidden="true">
+            {r.kind === 'color' && <><span class="ds-chip" style={swatch(r.value, light)}></span><span class="ds-chip" style={swatch(r.dark ?? r.value, dark, light)}></span></>}
+            {r.kind === 'space' && <span class="ds-bar" style={`inline-size: var(--${r.name})`}></span>}
+            {r.kind === 'size' && <span style={`font-size: var(--${r.name})`}>Aa</span>}
+            {r.kind === 'font' && <span style={`font-family: var(--${r.name})`}>Aa</span>}
+            {r.kind === 'weight' && <span style={`font-weight: var(--${r.name})`}>Aa</span>}
+            {r.kind === 'radius' && <span class="ds-box" style={`border-radius: var(--${r.name}) var(--${r.name}) 0 0`}></span>}
+            {r.kind === 'shadow' && <span class="ds-box" style={`box-shadow: var(--${r.name})`}></span>}
+          </td>
+          <th scope="row"><code>--{r.name}</code></th>
+          <td><code>{r.value}</code></td>
+          {hasDark && <td>{r.dark && <code>{r.dark}</code>}</td>}
+          {hasWider && <td>{r.wider.map(([w, v]) => <span class="ds-wide">{w}: <code>{v}</code></span>)}</td>}
+          <td class="ds-note">{r.note}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

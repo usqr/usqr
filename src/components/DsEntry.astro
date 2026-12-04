@@ -1,0 +1,44 @@
+---
+// One component on the web design system page: the description, a live example (the slot), the props, the slots, and the pages that use it.
+import type { ComponentDoc } from '../lib/ds';
+import { u } from '../lib/url';
+
+interface Props {
+  doc: ComponentDoc;
+  /** The source file, for example components/Kicker.astro. */
+  file: string;
+  /** Routes ("/blog/") and files ("components/PostList.astro") that use the component. */
+  used: string[];
+}
+const { doc, file, used } = Astro.props;
+const demo = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
+// A route without [params] is a page to link to. Other entries are files or dynamic routes.
+const link = (where: string) => (where.startsWith('/') && !where.includes('[') ? u(where) : undefined);
+---
+<article class="ds-item" id={`c-${doc.name.toLowerCase()}`} aria-labelledby={`c-${doc.name.toLowerCase()}-h`}>
+  <h4 id={`c-${doc.name.toLowerCase()}-h`}><code>&lt;{doc.name}&gt;</code></h4>
+  <p>{doc.description}</p>
+  {demo && <div class="ds-demo"><Fragment set:html={demo} /></div>}
+  {doc.props.length > 0 && (
+    <div class="table-scroll">
+      <table class="ds-props">
+        <caption class="sr-only">Props of {doc.name}</caption>
+        <thead><tr><th scope="col">Prop</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+        <tbody>
+          {doc.props.map((p) => (
+            <tr><th scope="row"><code>{p.name}{p.optional && '?'}</code></th><td><code>{p.type}</code></td><td>{p.doc}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+  <dl class="ds-meta">
+    <div><dt>File</dt><dd><code>src/{file}</code></dd></div>
+    {doc.slots.length > 0 && <div><dt>Slots</dt><dd>{doc.slots.join(', ')}</dd></div>}
+    <div><dt>Used in</dt><dd>
+      {used.length > 0
+        ? <ul class="ds-used">{used.map((w) => <li>{link(w) ? <a href={link(w)}>{w}</a> : <code>{w}</code>}</li>)}</ul>
+        : 'This page only.'}
+    </dd></div>
+  </dl>
+</article>

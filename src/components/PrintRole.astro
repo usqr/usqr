@@ -1,0 +1,20 @@
+---
+// One role on the print CV: the period in the margin column, then the title, the org, the highlights, and the skills.
+import RoleWhen from './RoleWhen.astro';
+import { getSkill } from '../data/skills';
+import type { Role } from '../lib/content';
+
+interface Props {
+  role: Role;
+}
+const { data } = Astro.props.role;
+---
+<li class="pi pg">
+  <p class="when m"><RoleWhen start={data.start} end={data.end} /></p>
+  <div>
+    <h3>{data.title}</h3>
+    <span class="org">{data.note ? `${data.org} · ${data.note}` : data.org}</span>
+    {data.highlights.length > 0 && <ul class="hl">{data.highlights.map((h) => <li>{h}</li>)}</ul>}
+    {data.skills.length > 0 && <p class="skills">{data.skills.map((s) => getSkill(s).name).join(' · ')}</p>}
+  </div>
+</li>

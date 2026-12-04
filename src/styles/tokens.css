@@ -56,9 +56,8 @@
   /* Typography */
   --font-sans: "LatoVar", system-ui, sans-serif;
   --font-serif: "Bitter", system-ui, sans-serif; /* headings, labels, numerals. Bitter is the only serif: no serif fallback. */
-  /* Bitter weights matched to Roboto Slab 400 and 700 (ink density in Chromium: -0.7% and +0.3%). */
-  --w-serif: 485;
-  --w-serif-bold: 715;
+  --w-serif: 485;       /* Bitter, matched to Roboto Slab 400 (ink density in Chromium: -0.7%) */
+  --w-serif-bold: 715;  /* Bitter, matched to Roboto Slab 700 (ink density in Chromium: +0.3%) */
   --font-mono: "LatoVar", system-ui, sans-serif; /* code: the site uses only LatoVar and Bitter */
   --text-xs: 0.8125rem;  /* 13 */
   --text-sm: 0.9375rem;  /* 15 */

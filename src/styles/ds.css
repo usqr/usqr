@@ -1,0 +1,56 @@
+/* Web design system page (/portfolio/brandbook/web/). Loads after site.css, blocks.css, and brandbook.css on this page only. */
+
+.ds-group { margin-top: var(--space-8); }
+.ds-group > h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); font-size: var(--s2); }
+.ds-group > h3 + * { margin-top: var(--space-4); }
+.ds-file { font-family: var(--font-sans); font-weight: 400; font-size: var(--text-sm); color: var(--meta); }
+.ds-steps { list-style: decimal; }
+
+/* Tables: tokens, props, blocks. Each table scrolls in its own box on phones. */
+.ds-group .table-scroll { max-width: 100%; }
+.ds-tokens, .ds-props, .ds-blocks { min-inline-size: 36rem; }
+/* Row heads: the body rule, not the 2px rule of the column heads. Fixed widths keep the columns in line from table to table. */
+.ds-tokens th[scope="row"], .ds-props th[scope="row"], .ds-blocks th[scope="row"] { border-bottom: var(--rule); font-family: var(--font-sans); font-weight: 400; white-space: nowrap; }
+.ds-tokens th[scope="row"] { inline-size: 13rem; }
+.ds-tokens td:nth-child(3) { inline-size: 12rem; }
+.ds-props th[scope="row"], .ds-blocks th[scope="row"] { inline-size: 10rem; }
+.ds-tokens code, .ds-props code, .ds-blocks code { font-size: var(--text-xs); overflow-wrap: break-word; }
+.ds-props td:nth-child(2) { inline-size: 14rem; }
+.ds-blocks td:nth-child(2) { white-space: nowrap; }
+.ds-note { font-size: var(--text-xs); color: var(--fg-2); }
+.ds-wide { display: block; white-space: nowrap; }
+
+/* Token previews */
+.ds-pv { inline-size: 5rem; white-space: nowrap; color: var(--fg); }
+.ds-chip { display: inline-block; inline-size: 1.75rem; block-size: 1.75rem; vertical-align: middle; box-shadow: inset 0 0 0 1px var(--border); }
+.ds-chip + .ds-chip { margin-inline-start: 2px; }
+.ds-bar { display: block; max-inline-size: 5rem; block-size: 0.75rem; background: var(--accent); }
+.ds-box { display: block; inline-size: 2.5rem; block-size: 1.75rem; border: 1px solid var(--border); background: var(--bg); }
+.ds-pv-size span, .ds-pv-font span, .ds-pv-weight span { display: block; max-inline-size: 5rem; overflow: hidden; line-height: 1; }
+.ds-pv-weight span { font-family: var(--font-serif); }
+
+/* Component entries */
+.ds-item { padding-block: var(--space-6); border-top: var(--rule); }
+.ds-group > h3 + .ds-item { border-top: 2px solid var(--fg); }
+.ds-item h4 { margin: 0; font-size: var(--s1); }
+.ds-item h4 code { font-family: var(--font-serif); font-size: inherit; font-weight: var(--w-serif-bold); }
+.ds-item > p { margin-top: var(--space-2); max-width: var(--measure); color: var(--fg-2); }
+.ds-item > * + .table-scroll, .ds-item > .ds-meta { margin-top: var(--space-4); }
+.ds-meta { display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+.ds-meta div { display: grid; gap: 0 var(--space-4); }
+@media (min-width: 768px) { .ds-meta div { grid-template-columns: 6rem minmax(0, 1fr); } }
+.ds-meta dt { color: var(--meta); }
+.ds-meta dd { margin: 0; }
+.ds-used { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+.ds-used a { display: inline-flex; align-items: center; justify-content: center; min-block-size: 24px; min-inline-size: 24px; }
+.ds-used code { display: inline-flex; align-items: center; min-block-size: 24px; font-size: var(--text-xs); }
+
+/* Live examples: a framed box. The examples use the real blocks and tokens. */
+.ds-demo { margin-top: var(--space-4); padding: var(--space-5); border: 1px dashed var(--border); }
+.ds-demo > .chart, .ds-demo > .flow, .ds-demo > .shot { margin: 0; }
+.ds-marks { display: flex; gap: var(--space-4); color: var(--accent); }
+.ds-marks .mark { inline-size: 48px; }
+.ds-brand { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+.ds-brand .usq { --usq: 1.5rem; }
+.ds-fold { inline-size: 6rem; aspect-ratio: 1.25; border: var(--rule); background: var(--surface-warm); }
+.ds-lattice { inline-size: 12rem; block-size: 6rem; border: var(--rule); }

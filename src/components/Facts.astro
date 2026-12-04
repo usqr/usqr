@@ -1,0 +1,10 @@
+---
+// Terms and descriptions on a top rule: facts, history, features.
+// Give plain pairs as items, or Fact children for descriptions with links or code.
+interface Props {
+  /** [term, description] pairs. */
+  items?: readonly (readonly [string, string])[];
+}
+const { items = [] } = Astro.props;
+---
+<dl class="facts">{items.map(([term, text]) => <div><dt>{term}</dt><dd>{text}</dd></div>)}<slot /></dl>

@@ -29,6 +29,7 @@ test('every portfolio project has a page', async () => {
   const { projects } = await import('../src/data/portfolio.ts');
   const { existsSync } = await import('node:fs');
   for (const p of projects) {
-    assert.ok(existsSync(new URL(`../src/pages/portfolio/${p.id}.astro`, import.meta.url)), p.id);
+    const page = (path: string) => existsSync(new URL(`../src/pages/portfolio/${path}`, import.meta.url));
+    assert.ok(page(`${p.id}.astro`) || page(`${p.id}/index.astro`), p.id);
   }
 });

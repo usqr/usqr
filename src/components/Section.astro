@@ -1,0 +1,19 @@
+---
+// A numbered section of an inner page: the number in the margin column, the h2 in the text column.
+// Without a title, the section has no head and gets an aria-label.
+interface Props {
+  id?: string;
+  /** The section number, for example "01" (numberSections in lib/format.ts). */
+  num?: string;
+  title?: string;
+  /** The accessible name of a section without a title. */
+  label?: string;
+  class?: string;
+}
+const { id, num, title, label, class: cls } = Astro.props;
+const headingId = title && id ? `${id}-h` : undefined;
+---
+<section class:list={['sec mgrid', cls]} id={id} aria-labelledby={headingId} aria-label={title ? undefined : label}>
+  {title && <div class="sec-head sub">{num && <span class="num m" aria-hidden="true">{num}</span>}<h2 id={headingId}>{title}</h2></div>}
+  <slot />
+</section>

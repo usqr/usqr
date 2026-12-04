@@ -1,9 +1,11 @@
 ---
 import '../styles/tokens.css';
 import '../styles/site.css';
+import '../styles/blocks.css';
 import sans from '../styles/fonts/latovar.woff2?url';
 import slab from '../styles/fonts/bitter-var.woff2?url';
 import Brandmark from '../components/Brandmark.astro';
+import NamePair from '../components/NamePair.astro';
 import { fullName, profile } from '../data/profile';
 import { u } from '../lib/url';
 
@@ -67,7 +69,7 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
 )}
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href={u('/')}><Brandmark weight="fat" class="brand-mark" /><span class="light">{profile.firstName}</span> <span class="bold">{profile.lastName}</span></a>
+    <a class="brand" href={u('/')}><Brandmark weight="fat" class="brand-mark" /><NamePair /></a>
     <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark theme" hidden data-theme-switch><span class="theme-knob" aria-hidden="true"></span></button>
     <nav aria-label="Main">
       <ul class="nav">
