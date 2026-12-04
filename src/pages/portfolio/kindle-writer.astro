@@ -6,7 +6,7 @@ import Stats from '../../components/Stats.astro';
 import HeadLinks from '../../components/HeadLinks.astro';
 import { u } from '../../lib/url';
 import '../../styles/brandbook.css';
-import '../../styles/sidequest.css';
+import '../../styles/project.css';
 
 const repo = 'https://github.com/usqr/kindle-writer';
 
@@ -46,10 +46,10 @@ const afternoon = [
   ['26 Mar', 'One commit to GitHub with the server, the app, and the pictures of the session.'],
 ] as const;
 ---
-<Base title="Kindle writer" current="sidequests" description="Kindle writer: a Kindle as a distraction-free typewriter, with a Bluetooth keyboard, an Android phone as a relay, and a small Python server.">
+<Base title="Kindle writer" current="portfolio" description="Kindle writer: a Kindle as a distraction-free typewriter, with a Bluetooth keyboard, an Android phone as a relay, and a small Python server.">
   <div class="wrap bb">
     <header class="page-head mgrid">
-      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Sidequest</p><p class="count"><a href={u('/sidequests/')}>All sidequests</a></p></div>
+      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Project</p><p class="count"><a href={u('/portfolio/')}>All projects</a></p></div>
       <div>
         <h1>Kindle writer</h1>
         <p class="lede">A Kindle as a typewriter without distractions. I type on a Bluetooth keyboard, and the text shows on the e-ink screen.</p>
@@ -81,14 +81,14 @@ const afternoon = [
 
     <section class="sec mgrid" id="look" aria-labelledby="look-h">
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num(2)}</span><h2 id="look-h">{sections[2].title}</h2></div>
-      <Shot src="/sidequests/kindle-writer/kindle-webcam.avif" width={884} height={489}
+      <Shot src="/portfolio/kindle-writer/kindle-webcam.avif" width={884} height={489}
         alt="A webcam picture of a Kindle that shows lines of typed test text in a serif font, with a status line at the bottom."
         title="The Kindle, seen by the webcam" caption="This is how the agent checked its work. The text is a keyboard test. The status line shows the line, column, words, and characters." />
       <div class="shot-pair">
-        <Shot narrow margin={false} src="/sidequests/kindle-writer/keyboard-page.avif" width={782} height={1000}
+        <Shot narrow margin={false} src="/portfolio/kindle-writer/keyboard-page.avif" width={782} height={1000}
           alt="The Kindle Writer keyboard page in Chrome on Android: a button to start the keyboard input, a title field, Save, Load, and New buttons, and an empty text area."
           title="Keyboard page in Chrome" caption="The first version: a web page on the phone catches the keys. A tap on the blue button starts it." />
-        <Shot narrow margin={false} src="/sidequests/kindle-writer/android-app.avif" width={900} height={1000}
+        <Shot narrow margin={false} src="/portfolio/kindle-writer/android-app.avif" width={900} height={1000}
           alt="The Kindle Writer Android app: a Stop button, a New button, the server status, the URL for the Kindle, and the typed text."
           title="Android app" caption="The second version: an app runs the server on the phone and shows the address to open on the Kindle." />
       </div>

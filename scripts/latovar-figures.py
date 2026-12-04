@@ -1,4 +1,4 @@
-# Makes the data for the two LatoVar figures on /sidequests/lato-var/: src/data/latovar-figures.json.
+# Makes the data for the two LatoVar figures on /portfolio/lato-var/: src/data/latovar-figures.json.
 # 1. Interpolation: the outline of one glyph at three weights, and the on-curve points of the two masters.
 # 2. Hinting: FreeType pixels of a sample at 12 px, wght 100, before and after the minimum-distance links.
 # The page draws the data as inline SVG, so the figures follow the light and dark themes.

@@ -7,6 +7,10 @@ import { CV_PDF } from '../scripts/cv-pdf-render.mjs';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
+const { projects } = await import('../src/data/portfolio.ts');
+const PROJECTS = projects.map((p) => p.id);
+// The old URLs that astro.config.mjs redirects. Frozen: only these old pages existed.
+const OLD = ['', 'brandbook/', 'lato-var/', 'font-analysis/', 'vitraj/', 'precog/', 'kindle-writer/'];
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -16,7 +20,11 @@ function files(dir) {
 }
 
 const htmlFiles = existsSync(dist) ? files(dist).filter((f) => f.endsWith('.html')) : [];
-const pages = htmlFiles.map((f) => ({ name: relative(dist, f), html: readFileSync(f, 'utf8') }));
+const all = htmlFiles.map((f) => ({ name: relative(dist, f), html: readFileSync(f, 'utf8') }));
+// Old URLs that Astro redirects (astro.config.mjs). They are not pages, so the page tests skip them.
+const isRedirect = ({ name }) => name.startsWith('sidequests/');
+const pages = all.filter((p) => !isRedirect(p));
+const redirects = all.filter(isRedirect);
 
 test('dist exists with the places from the flow', () => {
   for (const p of ['index.html', 'blog/index.html', 'skills/index.html', 'colophon/index.html', '404.html', 'rss.xml', CV_PDF]) {
@@ -86,12 +94,27 @@ test('the serif numerals use oldstyle figures without tabular-nums', () => {
   }
 });
 
-test('the main nav links to Sidequests on every page', () => {
+test('the main nav links to Portfolio on every page', () => {
   for (const { name, html } of pages) {
     const nav = html.match(/<nav aria-label="Main">[\s\S]*?<\/nav>/)?.[0] ?? '';
-    assert.ok(nav.includes(`href="${base}/sidequests/"`), name);
+    assert.ok(nav.includes(`href="${base}/portfolio/"`), name);
   }
-  for (const p of ['sidequests/index.html', 'sidequests/brandbook/index.html', 'sidequests/lato-var/index.html', 'sidequests/font-analysis/index.html', 'sidequests/vitraj/index.html', 'sidequests/precog/index.html', 'sidequests/kindle-writer/index.html']) assert.ok(existsSync(join(dist, p)), `missing ${p}`);
+  for (const p of ['portfolio/index.html', ...PROJECTS.map((id) => `portfolio/${id}/index.html`)]) assert.ok(existsSync(join(dist, p)), `missing ${p}`);
+});
+
+test('each old /sidequests/ URL redirects to its /portfolio/ URL', () => {
+  assert.equal(redirects.length, OLD.length, 'only the old URLs are redirect pages');
+  for (const id of OLD) {
+    const html = redirects.find((p) => p.name === `sidequests/${id}index.html`)?.html ?? '';
+    const target = `${base}/portfolio/${id}`;
+    assert.ok(html.includes(`<meta http-equiv="refresh" content="0;url=${target}">`), `sidequests/${id}`);
+  }
+});
+
+test('the portfolio says that it holds personal projects, not client work', () => {
+  const html = pages.find((p) => p.name === 'portfolio/index.html')?.html ?? '';
+  assert.match(html, /Personal projects/);
+  assert.match(html, /not client work/);
 });
 
 test('the header logo and the favicon are the fat brandmark', () => {
@@ -116,9 +139,9 @@ test('every page has the theme switch, hidden until JS shows it', () => {
   }
 });
 
-test('each project sidequest links its source in the intro and jumps to "Try it"', () => {
+test('each portfolio project links its source in the intro and jumps to "Try it"', () => {
   for (const id of ['lato-var', 'vitraj', 'font-analysis', 'precog', 'kindle-writer']) {
-    const html = pages.find((p) => p.name === `sidequests/${id}/index.html`)?.html ?? '';
+    const html = pages.find((p) => p.name === `portfolio/${id}/index.html`)?.html ?? '';
     const links = html.match(/<ul class="head-links"[^>]*>.*?<\/ul>/s)?.[0] ?? '';
     assert.match(links, /href="https:\/\/github\.com\/usqr\//, id);
     assert.match(links, /href="#try"/, id);

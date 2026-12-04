@@ -1,4 +1,4 @@
-// LatoVar sidequest: the figure data (scripts/latovar-figures.py) and the CSS-only specimen.
+// LatoVar portfolio page: the figure data (scripts/latovar-figures.py) and the CSS-only specimen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -1,6 +1,6 @@
-// Side projects and other experiments. One entry = one row on /sidequests/.
-export interface Sidequest {
-  /** URL segment: /sidequests/<id>/ */
+// Personal projects. One entry = one row on /portfolio/.
+export interface Project {
+  /** URL segment: /portfolio/<id>/ */
   id: string;
   title: string;
   /** Year of the current version. */
@@ -9,7 +9,7 @@ export interface Sidequest {
   kind: string[];
 }
 
-export const sidequests: Sidequest[] = [
+export const projects: Project[] = [
   {
     id: 'brandbook',
     title: 'unsquare brandbook',

@@ -9,7 +9,7 @@ import { AVIF, avifPath, hash, plan, run } from '../scripts/images.mjs';
 const all = () => true;
 
 test('avifPath keeps the folder and changes the extension to .avif', () => {
-  assert.equal(avifPath('sidequests/vitraj/gallery.png'), 'sidequests/vitraj/gallery.avif');
+  assert.equal(avifPath('portfolio/vitraj/gallery.png'), 'portfolio/vitraj/gallery.avif');
   assert.equal(avifPath('brand/portrait.JPEG'), 'brand/portrait.avif');
   assert.equal(avifPath('brand/portrait.avif'), 'brand/portrait.avif');
 });

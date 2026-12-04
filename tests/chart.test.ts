@@ -25,10 +25,10 @@ test('chartPoints gives ratio 0 when all values are 0', () => {
   assert.deepEqual(chartPoints([{ label: 'a', value: 0 }]).map((x) => x.ratio), [0]);
 });
 
-test('every sidequest has a page', async () => {
-  const { sidequests } = await import('../src/data/sidequests.ts');
+test('every portfolio project has a page', async () => {
+  const { projects } = await import('../src/data/portfolio.ts');
   const { existsSync } = await import('node:fs');
-  for (const q of sidequests) {
-    assert.ok(existsSync(new URL(`../src/pages/sidequests/${q.id}.astro`, import.meta.url)), q.id);
+  for (const p of projects) {
+    assert.ok(existsSync(new URL(`../src/pages/portfolio/${p.id}.astro`, import.meta.url)), p.id);
   }
 });

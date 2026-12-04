@@ -1,5 +1,5 @@
 // Converts the original images in images/ to optimized AVIF files in public/.
-// images/sidequests/vitraj/gallery.png -> public/sidequests/vitraj/gallery.avif
+// images/portfolio/vitraj/gallery.png -> public/portfolio/vitraj/gallery.avif
 // The script encodes a file only when one of these conditions is true:
 // the original is new or changed, the AVIF file is missing, or the encoder settings or the libvips version changed.
 // images/avif-lock.json records the hash of each original. Commit it with the AVIF files.

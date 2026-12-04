@@ -9,7 +9,7 @@ import InterpolationFigure from '../../components/InterpolationFigure.astro';
 import PixelFigure from '../../components/PixelFigure.astro';
 import { u } from '../../lib/url';
 import '../../styles/brandbook.css';
-import '../../styles/sidequest.css';
+import '../../styles/project.css';
 import '../../styles/latovar.css';
 
 const repo = 'https://github.com/usqr/lato-var';
@@ -87,10 +87,10 @@ const sizes = [
   { label: 'Now: LatoVar Lite, 2 files', value: 76.4 },
 ];
 ---
-<Base title="LatoVar" current="sidequests" description="LatoVar: Lato as a variable font with every weight from 100 to 900, hinted in FontLab 9 and tested. This site uses it.">
+<Base title="LatoVar" current="portfolio" description="LatoVar: Lato as a variable font with every weight from 100 to 900, hinted in FontLab 9 and tested. This site uses it.">
   <div class="wrap bb">
     <header class="page-head mgrid">
-      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Sidequest</p><p class="count"><a href={u('/sidequests/')}>All sidequests</a></p></div>
+      <div class="m"><p class="kicker"><span class="usq" aria-hidden="true"></span>Project</p><p class="count"><a href={u('/portfolio/')}>All projects</a></p></div>
       <div>
         <h1>LatoVar</h1>
         <p class="lede">Lato as a variable font: one file with every weight from Hairline 100 to Black 900. I made it from the Lato 3 sources, and this site uses it for all its text.</p>
@@ -173,7 +173,7 @@ const sizes = [
       <div class="sec-head sub"><span class="num m" aria-hidden="true">{num(7)}</span><h2 id="site-h">{sections[7].title}</h2></div>
       <div class="bb-flow">
         <p>This site uses the Lite version: the outlines are the same, but the files are smaller. I cut the two files to English and Polish letters and kept the hints. Two files now give every weight and every italic weight.</p>
-        <p>The <a href={u('/sidequests/brandbook/#logo')}>wordmark</a> can at last use the true Thin weight for “un”.</p>
+        <p>The <a href={u('/portfolio/brandbook/#logo')}>wordmark</a> can at last use the true Thin weight for “un”.</p>
       </div>
       <Chart kind="bars" caption="Size of the sans-serif font files on this site" unit="KB" suffix=" KB" data={sizes} mark={[0, 1, 2]}
         note="WOFF2, cut to English and Polish letters. A page loads only the files that it uses." />

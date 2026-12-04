@@ -9,8 +9,9 @@ import { chromium } from 'playwright';
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
 const dist = new URL('../dist/', import.meta.url).pathname;
 
+// Skip the redirect pages for the old /sidequests/ URLs (astro.config.mjs): they navigate away at once.
 const pages = readdirSync(dist, { recursive: true })
-  .filter((f) => f.endsWith('.html'))
+  .filter((f) => f.endsWith('.html') && !f.startsWith('sidequests/'))
   .map((f) => '/' + relative(dist, join(dist, f)).replace(/index\.html$/, ''));
 
 let server;

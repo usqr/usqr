@@ -10,7 +10,7 @@ import { u } from '../lib/url';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'cv' | 'blog' | 'sidequests' | 'colophon';
+  current?: 'cv' | 'blog' | 'portfolio' | 'colophon';
   /** d2 = CV page (√2 type scale), cvp = print CV page. */
   bodyClass?: string;
   mainClass?: string;
@@ -21,7 +21,7 @@ const pageTitle = title ? `${title} — ${fullName}` : `${fullName} — Frontend
 const nav = [
   { id: 'cv', label: 'CV', href: u('/') },
   { id: 'blog', label: 'Blog', href: u('/blog/') },
-  { id: 'sidequests', label: 'Sidequests', href: u('/sidequests/') },
+  { id: 'portfolio', label: 'Portfolio', href: u('/portfolio/') },
   { id: 'colophon', label: 'Colophon', href: u('/colophon/') },
 ] as const;
 const canonical = new URL(Astro.url.pathname, Astro.site);
