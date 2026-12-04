@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { describeComponent, parseBlocks, groupRows, parseProps, resolveValue, routeOf, tokenKind, tokenRows, tokensOf, usedIn } from '../src/lib/ds.ts';
+import { describeComponent, parseBlocks, groupRows, parseProps, resolveValue, routeOf, tokenKind, tokenRows, blockTokens, usedIn } from '../src/lib/ds.ts';
 import { blockGroups } from '../src/data/ds.ts';
 import { numberSections, pad2 } from '../src/lib/format.ts';
 
@@ -22,14 +22,15 @@ test('parseBlocks reads groups from comment lines and notes from trailing commen
 
 test('tokens.css: each light token has a value, and each dark token also exists in light', () => {
   const css = read('styles/tokens.css');
-  const light = tokensOf(css, ':root');
-  const dark = tokensOf(css, ':root[data-theme="dark"]');
+  const blocks = parseBlocks(css);
+  const light = blockTokens(blocks, ':root');
+  const dark = blockTokens(blocks, ':root[data-theme="dark"]');
   assert.ok(light.length > 50, `${light.length} light tokens`);
   assert.ok(dark.length > 5);
   const names = new Set(light.map((t) => t.name));
   for (const t of dark) assert.ok(names.has(t.name), t.name);
   assert.equal(light.find((t) => t.name === 'usqr-gold')?.group, 'Brand palette (brandbook p2)');
-  assert.deepEqual(tokensOf(':root { --a: 1; }\n:root { --b: 2; }', ':root', 'b'), [{ name: 'b', value: '2', note: undefined, group: undefined }]);
+  assert.deepEqual(blockTokens(parseBlocks(':root { --a: 1; }\n:root { --b: 2; }'), ':root', 'b'), [{ name: 'b', value: '2', note: undefined, group: undefined }]);
 });
 
 test('tokenKind sorts tokens by what they control', () => {

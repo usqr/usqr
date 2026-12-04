@@ -58,10 +58,6 @@ export function blockTokens(blocks: CssBlock[], selector: string, has?: string):
   return blocks.find((b) => b.selector === selector && !b.media && (!has || b.tokens.some((t) => t.name === has)))?.tokens ?? [];
 }
 
-export function tokensOf(css: string, selector: string, has?: string): Token[] {
-  return blockTokens(parseBlocks(css), selector, has);
-}
-
 /** Replaces each var(--x) with the value of x from the first map that has it. Unknown names stay. */
 export function resolveValue(value: string, ...maps: Record<string, string>[]): string {
   let out = value;
