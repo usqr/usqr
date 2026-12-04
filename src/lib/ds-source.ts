@@ -31,24 +31,23 @@ export const layoutEntries: Record<string, ComponentEntry> = Object.fromEntries(
 
 const tokenBlocks = parseBlocks(tokensCss);
 const siteBlocks = parseBlocks(siteCss);
-const find = blockTokens;
 const media = (blocks: CssBlock[], selector: string) => blocks.filter((b) => b.media && b.selector.split(/\s*,\s*/).includes(selector));
 
-const dark = [...find(tokenBlocks, ':root[data-theme="dark"]'), ...find(siteBlocks, ':root[data-theme="dark"]')];
-const themeHooks = find(siteBlocks, ':root', 'body-weight');
-const layout = find(siteBlocks, ':root', 'gutter');
-const scale = find(siteBlocks, 'body', 's1');
+const dark = [...blockTokens(tokenBlocks, ':root[data-theme="dark"]'), ...blockTokens(siteBlocks, ':root[data-theme="dark"]')];
+const themeHooks = blockTokens(siteBlocks, ':root', 'body-weight');
+const layout = blockTokens(siteBlocks, ':root', 'gutter');
+const scale = blockTokens(siteBlocks, 'body', 's1');
 
 /** Token tables: tokens.css by its group comments, then the layout and type scale of site.css. */
 export const tokenTables = [
-  ...groupRows(tokenRows(find(tokenBlocks, ':root'), dark), 'Tokens').map((g) => ({ ...g, file: 'tokens.css' })),
+  ...groupRows(tokenRows(blockTokens(tokenBlocks, ':root'), dark), 'Tokens').map((g) => ({ ...g, file: 'tokens.css' })),
   { group: 'Theme hooks', file: 'site.css', rows: tokenRows(themeHooks, dark) },
   { group: 'Layout', file: 'site.css', rows: tokenRows(layout, [], media(siteBlocks, ':root')) },
   { group: 'Type scale (on body)', file: 'site.css', rows: tokenRows(scale, [], media(siteBlocks, 'body')) },
 ];
 
 /** Name → value maps for the var() references in color previews. */
-export const lightValues = toMap([...find(tokenBlocks, ':root'), ...themeHooks, ...layout]);
+export const lightValues = toMap([...blockTokens(tokenBlocks, ':root'), ...themeHooks, ...layout]);
 export const darkValues = toMap(dark);
 
 export const counts = {
