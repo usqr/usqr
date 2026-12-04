@@ -256,7 +256,6 @@ ul.hl li::marker { color: var(--meta); }
   .mgrid > .sub, .sub > .sub, .mgrid > .full { grid-column: margin-start / text-end; }
   .sec-head.sub > * { grid-row: 1; }
 
-  .mgrid > .kicker.m { align-self: start; justify-content: flex-end; padding-top: var(--space-3); }
   .mgrid > .m:has(.kicker) .kicker { justify-content: flex-end; padding-top: var(--space-3); }
 
   .sec-head.sub { align-items: end; margin-bottom: var(--space-8); }

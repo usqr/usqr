@@ -29,6 +29,7 @@ test('tokens.css: each light token has a value, and each dark token also exists 
   const names = new Set(light.map((t) => t.name));
   for (const t of dark) assert.ok(names.has(t.name), t.name);
   assert.equal(light.find((t) => t.name === 'usqr-gold')?.group, 'Brand palette (brandbook p2)');
+  assert.deepEqual(tokensOf(':root { --a: 1; }\n:root { --b: 2; }', ':root', 'b'), [{ name: 'b', value: '2', note: undefined, group: undefined }]);
 });
 
 test('tokenKind sorts tokens by what they control', () => {

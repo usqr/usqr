@@ -1,8 +1,4 @@
 ---
 // A small caps label with the unsquare mark: the first line of a page head and of the CV hero.
-interface Props {
-  class?: string;
-}
-const { class: cls } = Astro.props;
 ---
-<p class:list={['kicker', cls]}><span class="usq" aria-hidden="true"></span><slot /></p>
+<p class="kicker"><span class="usq" aria-hidden="true"></span><slot /></p>

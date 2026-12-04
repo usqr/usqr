@@ -53,9 +53,13 @@ export function parseBlocks(css: string): CssBlock[] {
   return blocks;
 }
 
-/** The tokens of the first block with this selector outside at-rules. */
-export function tokensOf(css: string, selector: string): Token[] {
-  return parseBlocks(css).find((b) => b.selector === selector && !b.media)?.tokens ?? [];
+/** The tokens of the first block with this selector outside at-rules. With `has`, only a block that declares that token. */
+export function blockTokens(blocks: CssBlock[], selector: string, has?: string): Token[] {
+  return blocks.find((b) => b.selector === selector && !b.media && (!has || b.tokens.some((t) => t.name === has)))?.tokens ?? [];
+}
+
+export function tokensOf(css: string, selector: string, has?: string): Token[] {
+  return blockTokens(parseBlocks(css), selector, has);
 }
 
 /** Replaces each var(--x) with the value of x from the first map that has it. Unknown names stay. */
@@ -181,7 +185,8 @@ export interface TokenRow extends Token {
   wider: [string, string][];
 }
 
-const toMap = (tokens: Token[]) => Object.fromEntries(tokens.map((t) => [t.name, t.value]));
+/** Token name → value. */
+export const toMap = (tokens: Token[]) => Object.fromEntries(tokens.map((t) => [t.name, t.value]));
 
 /** One row for each base token, with its dark value and its values in min-width media blocks. */
 export function tokenRows(base: Token[], dark: Token[] = [], media: CssBlock[] = []): TokenRow[] {

@@ -3,7 +3,7 @@
 import tokensCss from '../styles/tokens.css?raw';
 import siteCss from '../styles/site.css?raw';
 import { blockGroups } from '../data/ds';
-import { describeComponent, groupRows, parseBlocks, routeOf, tokenRows, usedIn, type ComponentDoc, type CssBlock, type Token } from './ds';
+import { blockTokens, describeComponent, groupRows, parseBlocks, routeOf, tokenRows, toMap, usedIn, type ComponentDoc, type CssBlock } from './ds';
 
 const components = import.meta.glob<string>('/src/components/*.astro', { query: '?raw', import: 'default', eager: true });
 const layouts = import.meta.glob<string>('/src/layouts/*.astro', { query: '?raw', import: 'default', eager: true });
@@ -31,10 +31,8 @@ export const layoutEntries: Record<string, ComponentEntry> = Object.fromEntries(
 
 const tokenBlocks = parseBlocks(tokensCss);
 const siteBlocks = parseBlocks(siteCss);
-const find = (blocks: CssBlock[], selector: string, has?: string) =>
-  blocks.find((b) => b.selector === selector && !b.media && (!has || b.tokens.some((t) => t.name === has)))?.tokens ?? [];
+const find = blockTokens;
 const media = (blocks: CssBlock[], selector: string) => blocks.filter((b) => b.media && b.selector.split(/\s*,\s*/).includes(selector));
-const toMap = (tokens: Token[]) => Object.fromEntries(tokens.map((t) => [t.name, t.value]));
 
 const dark = [...find(tokenBlocks, ':root[data-theme="dark"]'), ...find(siteBlocks, ':root[data-theme="dark"]')];
 const themeHooks = find(siteBlocks, ':root', 'body-weight');
