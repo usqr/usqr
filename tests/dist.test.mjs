@@ -47,6 +47,22 @@ test('every page has one print shortcut script that points to the print CV', () 
   }
 });
 
+test('each id is unique on its page (Shot dialogs, anchors)', () => {
+  for (const { name, html } of pages) {
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+    assert.deepEqual(dupes, [], name);
+  }
+});
+
+test('each Shot figure ends with its figcaption (valid figure content)', () => {
+  for (const { name, html } of pages) {
+    for (const [figure] of html.matchAll(/<figure class="shot[\s"][\s\S]*?<\/figure>/g)) {
+      assert.match(figure, /<\/figcaption>\s*<\/figure>$/, name);
+    }
+  }
+});
+
 test('pages contain no email address and no phone number (private data)', () => {
   for (const { name, html } of pages) {
     assert.doesNotMatch(html, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, `${name}: email`);
