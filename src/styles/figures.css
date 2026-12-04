@@ -20,6 +20,8 @@
 .shot-dialog { inline-size: min(calc(var(--w) * 1px), calc(100% - 2 * var(--space-4)), calc((100dvh - 2 * var(--space-4)) * var(--w) / var(--h))); max-inline-size: calc(100% - 2 * var(--space-4)); max-block-size: calc(100dvh - 2 * var(--space-4)); padding: 0; border: 0; background: transparent; overflow: hidden; }
 .shot-dialog::backdrop { background: color-mix(in srgb, var(--bg) 92%, transparent); }
 .shot-close { all: unset; display: block; inline-size: 100%; cursor: zoom-out; }
+/* The close button has the size of the dialog, and the dialog clips its overflow. Thus the focus ring goes inside the button. */
+.shot-close:focus-visible { outline-offset: -3px; }
 .shot .shot-dialog img { box-sizing: border-box; inline-size: 100%; block-size: auto; max-block-size: calc(100dvh - 2 * var(--space-4)); object-fit: contain; margin: 0; border: var(--rule); background: var(--bg); }
 /* The stable gutter keeps the page width the same when the dialog locks the page scroll.
  * The rule applies to each page that loads this file, also to pages without a Shot. */

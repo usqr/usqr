@@ -90,6 +90,13 @@ test('the keyboard opens the dialog, and focus goes back to the same screenshot 
   assert.equal(await button.evaluate((b) => getComputedStyle(b).outlineStyle), 'solid');
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.className), 'shot-close');
+  // The dialog clips its overflow, so the focus ring of the close button must be inside the button.
+  const [style, width, offset] = await page.evaluate(() => {
+    const s = getComputedStyle(document.activeElement);
+    return [s.outlineStyle, parseFloat(s.outlineWidth), parseFloat(s.outlineOffset)];
+  });
+  assert.equal(style, 'solid');
+  assert.ok(offset + width <= 0, `the close focus ring is inside the dialog: width ${width}, offset ${offset}`);
   await page.keyboard.press('Escape');
   assert.equal(await isFocused(), true);
 });
