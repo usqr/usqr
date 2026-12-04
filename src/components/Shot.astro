@@ -19,16 +19,18 @@ interface Props {
 }
 const { src, alt, width, height, title, caption, narrow = false, margin = true } = Astro.props;
 // One dialog for each image. The id comes from the image path, so it is stable between builds.
-const id = 'shot-' + src.replace(/\.[a-z0-9]+$/i, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+// tests/dist.test.mjs makes sure that each id is unique on its page.
+const id = 'shot-' + src.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
 ---
 <figure class:list={['shot', { narrow, sub: margin }]}>
   <button type="button" class="shot-open" commandfor={id} command="show-modal" aria-haspopup="dialog">
+    <span class="sr-only">Open the full-size image: </span>
     <img src={u(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async">
   </button>
-  <figcaption><strong>{title}</strong>{caption}</figcaption>
   <dialog id={id} class="shot-dialog" closedby="any" aria-label={title}>
     <button type="button" class="shot-close" commandfor={id} command="close" aria-label="Close the full-size image">
       <img src={u(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async">
     </button>
   </dialog>
+  <figcaption><strong>{title}</strong>{caption}</figcaption>
 </figure>

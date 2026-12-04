@@ -5,22 +5,23 @@
 /* ---------- Screenshot: image in the text column, caption in the margin column (desktop) ---------- */
 .sec > * + .shot, .sec > * + .shot-pair, .sec > * + .chart, .sec > * + .flow, .sec > * + .stats, .sec > * + .term { margin-top: var(--space-8); }
 .shot { margin: 0; }
-.shot-open { all: unset; display: block; box-sizing: border-box; inline-size: 100%; border: var(--rule); background: var(--bg); cursor: zoom-in; }
+.shot-open { all: unset; position: relative; display: block; box-sizing: border-box; inline-size: 100%; border: var(--rule); background: var(--bg); cursor: zoom-in; }
 .shot-open:hover { border-color: var(--fg-2); }
-.shot-open:focus-visible, .shot-close:focus-visible { box-shadow: var(--focus-ring); }
+.shot-open:focus-visible, .shot-close:focus-visible { outline: 3px solid var(--usqr-sky); outline-offset: 2px; }
 .shot img { display: block; inline-size: 100%; block-size: auto; }
 .shot figcaption { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--fg-2); max-width: 46ch; }
 .shot figcaption strong { display: block; font-family: var(--font-serif); font-weight: var(--w-serif-bold); color: var(--fg); }
 .shot.narrow .shot-open img { max-inline-size: 22rem; margin-inline: auto; }
 .shot.narrow .shot-open { padding: var(--space-4); }
 
-/* Full-size image in a modal dialog. A click on the image, a click on the backdrop, or Esc closes it. */
-.shot-dialog { box-sizing: border-box; inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none; margin: 0; padding: var(--space-4); border: 0; background: transparent; }
-.shot-dialog[open] { display: grid; place-items: center; }
+/* Full-size image in a modal dialog. The dialog is the size of the image, so a click outside it is a click on the backdrop.
+ * A click on the image, a click on the backdrop, or Esc closes it. The UA margin: auto centers the dialog. */
+.shot-dialog { max-inline-size: calc(100% - 2 * var(--space-4)); max-block-size: calc(100dvh - 2 * var(--space-4)); padding: 0; border: 0; background: transparent; overflow: hidden; }
 .shot-dialog::backdrop { background: color-mix(in srgb, var(--bg) 92%, transparent); }
-.shot-close { all: unset; display: block; max-inline-size: 100%; max-block-size: 100%; cursor: zoom-out; }
-.shot .shot-dialog img { inline-size: auto; max-inline-size: 100%; max-block-size: calc(100dvh - 2 * var(--space-4)); margin: 0; border: var(--rule); background: var(--bg); }
-html:has(.shot-dialog[open]) { overflow: hidden; }
+.shot-close { all: unset; display: block; cursor: zoom-out; }
+.shot .shot-dialog img { box-sizing: border-box; inline-size: auto; max-inline-size: 100%; max-block-size: calc(100dvh - 2 * var(--space-4)); margin: 0; border: var(--rule); background: var(--bg); }
+/* Lock the page scroll. The stable gutter keeps the page width when the scrollbar goes away. */
+html:has(.shot-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .shot-pair { display: grid; align-items: start; gap: var(--space-6) var(--space-5); }
 @media (min-width: 640px) { .shot-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 

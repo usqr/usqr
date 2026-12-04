@@ -1,10 +1,13 @@
-// Checks the Shot dialog in Chromium: a click on the image opens the full-size image, and a click or Esc closes it. Run `pnpm build` first.
-import { test, before, after } from 'node:test';
+// Checks the Shot dialog in Chromium: a click on the image opens the full-size image.
+// A click on the image, a click on the backdrop, or Esc closes it. Run `pnpm build` first.
+import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
 
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
+const url = () => `http://localhost:${server.port}${base}/portfolio/vitraj/`;
+const GAP = 16; // --space-4: the space between the dialog and the viewport edge.
 
 let server;
 let browser;
@@ -13,8 +16,6 @@ let page;
 before(async () => {
   server = await preview({ logLevel: 'warn' });
   browser = await chromium.launch();
-  page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  await page.goto(`http://localhost:${server.port}${base}/portfolio/vitraj/`);
 });
 
 after(async () => {
@@ -22,32 +23,68 @@ after(async () => {
   await server?.stop();
 });
 
+// Each test gets a new page, so no test depends on an other test.
+beforeEach(async () => {
+  await page?.close();
+  page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.goto(url());
+});
+
 const openDialogs = () => page.locator('.shot-dialog[open]').count();
+const open = () => page.locator('.shot-open').first().click();
+
+async function assertFits() {
+  const box = await page.locator('.shot-dialog[open] img').boundingBox();
+  const [width, height] = await page.evaluate(() => [innerWidth, innerHeight]);
+  assert.ok(box.x >= GAP - 1 && box.y >= GAP - 1, `image starts inside the gap: ${box.x}, ${box.y}`);
+  assert.ok(box.x + box.width <= width - GAP + 1, `image width fits: ${box.width}`);
+  assert.ok(box.y + box.height <= height - GAP + 1, `image height fits: ${box.height}`);
+  // The scrollbar gutter is not in the dialog area, so compare the two margins, not the window edges.
+  const [left, right] = await page.locator('.shot-dialog[open]').evaluate((d) => {
+    const s = getComputedStyle(d);
+    return [parseFloat(s.marginLeft), parseFloat(s.marginRight)];
+  });
+  assert.ok(left >= GAP - 1 && Math.abs(left - right) <= 1, `dialog is centered: ${left}, ${right}`);
+  return box;
+}
 
 test('a click on a screenshot opens its full-size image in a modal dialog', async () => {
-  const shot = page.locator('.shot').first();
-  await shot.locator('.shot-open').click();
-  const dialog = shot.locator('.shot-dialog');
-  assert.equal(await dialog.evaluate((d) => d.open && d.matches(':modal')), true);
-  const box = await dialog.locator('img').boundingBox();
+  await open();
+  const modal = await page.locator('.shot-dialog').first().evaluate((d) => d.open && d.matches(':modal'));
+  assert.equal(modal, true);
+  const box = await assertFits();
   assert.ok(box.width > 1000, `full-size image width: ${box.width}`);
-  assert.ok(box.height <= 800, `image fits the viewport: ${box.height}`);
+});
+
+test('the full-size image fits a phone viewport', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open();
+  await assertFits();
 });
 
 test('a click on the full-size image closes the dialog', async () => {
+  await open();
   await page.locator('.shot-dialog[open] .shot-close').click();
   assert.equal(await openDialogs(), 0);
 });
 
+test('a click on the backdrop closes the dialog', async () => {
+  await open();
+  await page.mouse.click(5, 5);
+  assert.equal(await openDialogs(), 0);
+});
+
 test('Esc closes the dialog', async () => {
-  await page.locator('.shot-open').first().click();
+  await open();
   assert.equal(await openDialogs(), 1);
   await page.keyboard.press('Escape');
   assert.equal(await openDialogs(), 0);
 });
 
-test('each dialog id is unique on the page', async () => {
-  const ids = await page.locator('.shot-dialog').evaluateAll((ds) => ds.map((d) => d.id));
-  assert.ok(ids.length > 1);
-  assert.equal(new Set(ids).size, ids.length);
+test('the keyboard opens the dialog, and focus goes back to the screenshot after it closes', async () => {
+  await page.locator('.shot-open').first().focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.className), 'shot-close');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.activeElement.className), 'shot-open');
 });
