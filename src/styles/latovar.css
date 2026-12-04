@@ -1,4 +1,4 @@
-/* LatoVar project page: the animated specimen and the two figures. Load after project.css.
+/* LatoVar project page: the animated specimen and the two figures. Load after figures.css.
  * The specimen is CSS only. One registered custom property, --wght, drives the text, the axis thumb, and the number.
  * The browser can animate a registered property, and the children inherit its value in each frame.
  */

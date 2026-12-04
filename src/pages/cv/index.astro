@@ -2,10 +2,11 @@
 // Print CV: two A4 sheets (root-2 page grid). The build makes the PDF CV from this page (scripts/cv-pdf.mjs).
 // The sheets are light in every theme. DOM order = reading order: ATS tools read the PDF text in this order.
 import Base from '../../layouts/Base.astro';
-import RoleWhen from '../../components/RoleWhen.astro';
+import NamePair from '../../components/NamePair.astro';
+import PrintRole from '../../components/PrintRole.astro';
 import '../../styles/print.css';
 import { fullName, profile } from '../../data/profile';
-import { areas, getSkill } from '../../data/skills';
+import { areas } from '../../data/skills';
 import { getEducation, getRoles } from '../../lib/content';
 import { shortUrl } from '../../lib/format';
 
@@ -23,7 +24,7 @@ const website = new URL(import.meta.env.BASE_URL, Astro.site).href;
   <div class="sheet">
     <div class="sheet-body">
       <header class="cv-head pg">
-        <h1 class="name full"><span class="light">{profile.firstName}</span> <span class="bold">{profile.lastName}</span></h1>
+        <h1 class="name full"><NamePair /></h1>
         <p class="hybrid">{profile.hybrid.join(' · ')}</p>
         <p class="standfirst">{profile.statement}</p>
         <p class="contact">
@@ -44,15 +45,7 @@ const website = new URL(import.meta.env.BASE_URL, Astro.site).href;
         <span class="pnum m" aria-hidden="true">02</span>
         <h2 id="p-exp">Experience</h2>
         <ol class="p-list pg" role="list">
-          {sheets[0].map(({ data }) => <li class="pi pg">
-            <p class="when m"><RoleWhen start={data.start} end={data.end} /></p>
-            <div>
-              <h3>{data.title}</h3>
-              <span class="org">{data.note ? `${data.org} · ${data.note}` : data.org}</span>
-              {data.highlights.length > 0 && <ul class="hl">{data.highlights.map((h) => <li>{h}</li>)}</ul>}
-              {data.skills.length > 0 && <p class="skills">{data.skills.map((s) => getSkill(s).name).join(' · ')}</p>}
-            </div>
-          </li>)}
+          {sheets[0].map((role) => <PrintRole role={role} />)}
         </ol>
       </section>
     </div>
@@ -65,15 +58,7 @@ const website = new URL(import.meta.env.BASE_URL, Astro.site).href;
         <section class="ps pg" aria-label="Experience, continued">
           <p class="cont">Experience, continued</p>
           <ol class="p-list pg" role="list">
-            {sheets[1].map(({ data }) => <li class="pi pg">
-              <p class="when m"><RoleWhen start={data.start} end={data.end} /></p>
-              <div>
-                <h3>{data.title}</h3>
-                <span class="org">{data.org}</span>
-                {data.highlights.length > 0 && <ul class="hl">{data.highlights.map((h) => <li>{h}</li>)}</ul>}
-                {data.skills.length > 0 && <p class="skills">{data.skills.map((s) => getSkill(s).name).join(' · ')}</p>}
-              </div>
-            </li>)}
+            {sheets[1].map((role) => <PrintRole role={role} />)}
           </ol>
         </section>
       )}

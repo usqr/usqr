@@ -1,8 +1,6 @@
-/* Portfolio project pages: screenshots, charts, flows, and stats. Load after site.css and brandbook.css.
+/* Figure components: Shot, Chart, Flow, Stats, HeadLinks, and the terminal drawing. Each component imports this file.
  * No JavaScript: hover uses CSS and the native title tooltip. Charts are tables, so screen readers get the data.
  */
-
-.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Screenshot: image in the text column, caption in the margin column (desktop) ---------- */
 .sec > * + .shot, .sec > * + .shot-pair, .sec > * + .chart, .sec > * + .flow, .sec > * + .stats, .sec > * + .term { margin-top: var(--space-8); }

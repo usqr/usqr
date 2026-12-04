@@ -1,0 +1,151 @@
+---
+// The web design system: every token, component, layout, and block of this site, read from the source at build time.
+import Project from '../../../layouts/Project.astro';
+import DsDemo from '../../../components/DsDemo.astro';
+import DsEntry from '../../../components/DsEntry.astro';
+import Fact from '../../../components/Fact.astro';
+import Facts from '../../../components/Facts.astro';
+import Section from '../../../components/Section.astro';
+import Stats from '../../../components/Stats.astro';
+import TokenTable from '../../../components/TokenTable.astro';
+import { blockGroups } from '../../../data/ds';
+import { componentEntries, counts, darkValues, layoutEntries, lightValues, tokenTables } from '../../../lib/ds-source';
+import { numberSections } from '../../../lib/format';
+import { u } from '../../../lib/url';
+import '../../../styles/brandbook.css';
+import '../../../styles/ds.css';
+
+const s = numberSections([
+  { id: 'overview', title: 'Overview' },
+  { id: 'tokens', title: 'Tokens' },
+  { id: 'components', title: 'Components' },
+  { id: 'layouts', title: 'Layouts' },
+  { id: 'blocks', title: 'Blocks' },
+  { id: 'add', title: 'Add a part' },
+] as const);
+
+// The order of the components on this page. The build stops when a component file is not in a group.
+const groups = [
+  { group: 'Brand', names: ['Brandmark', 'Logo', 'NamePair', 'Kicker'] },
+  { group: 'Page structure', names: ['PageHead', 'Section', 'CvSection', 'Rows', 'Row', 'PrintRole'] },
+  { group: 'Lists and data', names: ['Facts', 'Fact', 'Tags', 'Chips', 'PostList', 'RoleWhen', 'Accordion', 'HeadLinks'] },
+  { group: 'Figures', names: ['Stats', 'Chart', 'Flow', 'Shot', 'VarSpecimen', 'InterpolationFigure', 'PixelFigure'] },
+  { group: 'This page', names: ['DsEntry', 'DsDemo', 'TokenTable'] },
+];
+const listed = new Set(groups.flatMap((g) => g.names));
+const missing = Object.keys(componentEntries).filter((name) => !listed.has(name));
+const unknown = [...listed].filter((name) => !componentEntries[name]);
+if (missing.length || unknown.length) {
+  throw new Error(`web.astro: add the components ${missing.join(', ') || '-'} to a group, remove ${unknown.join(', ') || '-'}.`);
+}
+
+const files = [
+  ['tokens.css', 'The tokens: brand colors, theme colors, type, space, shape, elevation, motion. Light and dark values.'],
+  ['site.css', 'The base styles, the layout tokens and grids, the header, the footer, and the page parts.'],
+  ['blocks.css', 'The shared blocks: text column, notes, bullets, facts, folded corner, screen-reader text.'],
+  ['figures.css', 'The figure components: Shot, Chart, Flow, Stats, HeadLinks. Each of them imports this file.'],
+  ['brandbook.css', 'The brandbook pages only: tiles, logo, swatches, specimens, ornaments.'],
+  ['print.css', 'The print CV and the PDF: A4 sheets on a root-2 grid.'],
+  ['latovar.css', 'The LatoVar page only: the animated specimen and the figures.'],
+] as const;
+---
+<Project title="Web design system" kicker="Brandbook" back={{ label: 'Brandbook', href: u('/portfolio/brandbook/') }}
+  description="The web design system of this site: all tokens, components, layouts, and blocks, read from the source files."
+  lede="The tokens, components, and blocks of this site. The build reads this page from the source files, so the page and the code always agree.">
+
+  <Section {...s.overview}>
+    <div class="copy">
+      <p>The system has three levels. Tokens are CSS custom properties. Blocks are CSS classes. Components are Astro files that write the HTML for the blocks. A page uses components first, then blocks, and never a raw value.</p>
+      <p>The CSS files load in a fixed order. Each file can use the files above it.</p>
+      <Facts>
+        {files.map(([file, text]) => <Fact term={file}>{text}</Fact>)}
+      </Facts>
+    </div>
+    <Stats items={[['Tokens', String(counts.tokens)], ['Components', String(counts.components)], ['Layouts', String(counts.layouts)], ['Blocks', String(counts.blocks)]]} />
+  </Section>
+
+  <Section {...s.tokens}>
+    <div class="copy">
+      <p>Each value of the site comes from these tokens. The color chips show the light theme on the left and the dark theme on the right. A color token that has the same value in the two themes shows two equal chips.</p>
+      <p class="note">Contrast ratios in the notes are WCAG 2 ratios against the background of the theme.</p>
+    </div>
+    {tokenTables.map((t) => (
+      <div class="ds-group">
+        <h3>{t.group} <span class="ds-file">{t.file}</span></h3>
+        <TokenTable caption={`${t.group}: ${t.rows.length} tokens`} rows={t.rows} light={lightValues} dark={darkValues} />
+      </div>
+    ))}
+  </Section>
+
+  <Section {...s.components}>
+    <div class="copy">
+      <p>Each component is one file in <code>src/components/</code>. The description, the props, and the slots on this page come from the file itself. The examples use sample data.</p>
+    </div>
+    {groups.map((g) => (
+      <div class="ds-group">
+        <h3>{g.group}</h3>
+        {g.names.map((name) => {
+          const c = componentEntries[name];
+          return <DsEntry doc={c.doc} file={c.file} used={c.used}><DsDemo name={name} /></DsEntry>;
+        })}
+      </div>
+    ))}
+  </Section>
+
+  <Section {...s.layouts}>
+    <div class="copy">
+      <p>A layout is the frame of a page. Each page uses one layout.</p>
+    </div>
+    <div class="ds-group">
+      <h3>Layouts</h3>
+      {Object.values(layoutEntries).map((c) => <DsEntry doc={c.doc} file={c.file} used={c.used} />)}
+    </div>
+  </Section>
+
+  <Section {...s.blocks}>
+    <div class="copy">
+      <p>Blocks are CSS classes without a component. Use them directly in the HTML. A test makes sure that each block on this list is in its file.</p>
+    </div>
+    {blockGroups.map((g) => (
+      <div class="ds-group">
+        <h3>{g.group}</h3>
+        <div class="table-scroll">
+          <table class="ds-blocks">
+            <caption class="sr-only">{g.group} blocks</caption>
+            <thead><tr><th scope="col">Class</th><th scope="col">File</th><th scope="col">Use</th></tr></thead>
+            <tbody>{g.blocks.map((b) => <tr><th scope="row"><code>{b.selector}</code></th><td><code>{b.file}</code></td><td>{b.use}</td></tr>)}</tbody>
+          </table>
+        </div>
+        {g.group === 'Brand' && (
+          <div class="ds-demo ds-brand" aria-hidden="true">
+            <span class="usq"></span>
+            <div class="ds-fold fold"></div>
+            <div class="ds-lattice lattice"></div>
+          </div>
+        )}
+        {g.group === 'Text' && (
+          <div class="ds-demo copy">
+            <p class="standfirst">A standfirst: a large serif statement with a gold rule.</p>
+            <p class="note">A note: small secondary text.</p>
+            <ul class="bullets"><li>Bullets: square markers</li><li>in a quiet color</li></ul>
+          </div>
+        )}
+      </div>
+    ))}
+  </Section>
+
+  <Section {...s.add}>
+    <div class="copy">
+      <p>Before you add a part, look for a token, a block, or a component that does the job. If a part is used on one page only, keep it on that page.</p>
+      <ol class="bullets ds-steps">
+        <li>Put the component in <code>src/components/</code>, with one file for each component.</li>
+        <li>Start the frontmatter with a comment line that tells what the component is.</li>
+        <li>Write each prop in <code>interface Props</code>, with a doc comment when the name is not clear.</li>
+        <li>Use tokens for each value. If a value is new, add a token to <code>tokens.css</code> first.</li>
+        <li>Add the component to a group on this page. If you do not, the build stops.</li>
+        <li>Add an example to <code>DsDemo.astro</code> when the component works with sample data.</li>
+      </ol>
+      <p class="note">The colors, the type, and the rules of the brand are in the <a href={u('/portfolio/brandbook/')}>brandbook</a>.</p>
+    </div>
+  </Section>
+</Project>

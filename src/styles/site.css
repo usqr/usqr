@@ -256,7 +256,6 @@ ul.hl li::marker { color: var(--meta); }
   .mgrid > .sub, .sub > .sub, .mgrid > .full { grid-column: margin-start / text-end; }
   .sec-head.sub > * { grid-row: 1; }
 
-  .mgrid > .kicker.m { align-self: start; justify-content: flex-end; padding-top: var(--space-3); }
   .mgrid > .m:has(.kicker) .kicker { justify-content: flex-end; padding-top: var(--space-3); }
 
   .sec-head.sub { align-items: end; margin-bottom: var(--space-8); }
@@ -418,8 +417,6 @@ th { font-family: var(--font-serif); font-weight: var(--w-serif-bold); border-bo
 .skill-list a, .go-links a { flex: 1; display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-serif); font-weight: var(--w-serif-bold); }
 .skill-list .cnt { font-size: var(--text-xs); color: var(--meta); white-space: nowrap; }
 .empty { color: var(--fg-2); max-width: var(--measure); }
-.prose-p { max-width: var(--measure); }
-.flow > * + * { margin-top: var(--space-4); }
 /* Accordion: native details with a shared name, no JS. The marker turns from + to −. */
 .accordion { border-top: 1px solid var(--border); }
 .accordion details { border-bottom: 1px solid var(--border); }

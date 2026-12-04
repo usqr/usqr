@@ -1,0 +1,14 @@
+---
+// A numbered section of the CV page (D2): a vertical label on the 6-grid, the body on the 4-grid.
+interface Props {
+  id: string;
+  /** The section number, for example "01". */
+  num: string;
+  title: string;
+}
+const { id, num, title } = Astro.props;
+---
+<section class="sec cgrid" id={id} aria-labelledby={`${id}-h`}>
+  <div class="sec-label"><span class="num" aria-hidden="true">{num}</span><h2 id={`${id}-h`}>{title}</h2></div>
+  <div class="sec-body"><slot /></div>
+</section>

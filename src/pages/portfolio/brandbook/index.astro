@@ -1,0 +1,257 @@
+---
+import Project from '../../../layouts/Project.astro';
+import Brandmark from '../../../components/Brandmark.astro';
+import Fact from '../../../components/Fact.astro';
+import Facts from '../../../components/Facts.astro';
+import Logo from '../../../components/Logo.astro';
+import NamePair from '../../../components/NamePair.astro';
+import Section from '../../../components/Section.astro';
+import Stats from '../../../components/Stats.astro';
+import { logoSchemes, palette, type MarkWeight } from '../../../data/brand';
+import { counts } from '../../../lib/ds-source';
+import { numberSections } from '../../../lib/format';
+import { u } from '../../../lib/url';
+import '../../../styles/brandbook.css';
+
+const sec = numberSections([
+  { id: 'idea', title: 'Idea' },
+  { id: 'logo', title: 'Logo' },
+  { id: 'mark', title: 'Brandmark' },
+  { id: 'color', title: 'Color' },
+  { id: 'type', title: 'Type' },
+  { id: 'pattern', title: 'Pattern' },
+  { id: 'ornament', title: 'Ornament' },
+  { id: 'portrait', title: 'Portrait' },
+  { id: 'web', title: 'Web design system' },
+  { id: 'rules', title: 'Rules' },
+] as const);
+
+const weights: { id: MarkWeight; name: string; use: string }[] = [
+  { id: 'main', name: 'Main', use: 'Thin ring. With the wordmark, at 48 px and larger.' },
+  { id: 'fat', name: 'Fat', use: 'Thick ring. Alone at small sizes: the favicon and the header of this site.' },
+  { id: 'full', name: 'Full', use: 'Solid. Dots and bullets, smaller than 16 px.' },
+];
+const markColors = ['gold', 'coal', 'sky', 'lava', 'sun', 'snow'] as const;
+const altSchemes = logoSchemes.filter((s) => s.id !== 'gold-coal');
+---
+<Project title="Brandbook" h1Class="bb-title" description="The unsquare brandbook: logo, brandmark, color, type, pattern, and the rules that this site obeys."
+  lede="A square that is not quite square. This page collects my brand in one place: the print brandbook, the generated assets, and the web rules of this site.">
+  <Fragment slot="title"><Brandmark weight="main" class="bb-title-mark" /><span><span class="un">un</span><span class="sq">square</span></span> brandbook</Fragment>
+
+  <Section {...sec.idea}>
+    <div class="copy">
+      <p>The idea is in the name. The brandmark has four soft sides and no right angle. It is a square that is almost square, and the small difference makes it a mark.</p>
+      <p>The same idea gives the first rule of this site: one deliberate break in each view. A rotation, a bleed, or a jump in scale. One break makes a focal point.</p>
+      <Facts>
+        <Fact term="Name">unsquare, short form usqr</Fact>
+        <Fact term="First files">2016</Fact>
+        <Fact term="Asset set">May 2021, 8 colors for each logo and mark</Fact>
+        <Fact term="Brandbook">Version 026a, April 2024</Fact>
+        <Fact term="Web edition">This page, 2026: tokens, text-safe colors, dark theme</Fact>
+      </Facts>
+    </div>
+  </Section>
+
+  <Section {...sec.logo}>
+    <div class="copy">
+      <p>The logo is the brandmark and the wordmark. The wordmark has two weights: “un” in Lato Thin and “square” in Lato Regular. The light half is the joke, the strong half is the word.</p>
+      <h3>Main layout</h3>
+      <ul class="bb-tiles bb-tiles-2" role="list">
+        {logoSchemes.map((s) => (
+          <li>
+            <figure class={`bb-tile on-${s.ground}`}>
+              <Logo scheme={s} />
+            </figure>
+            <p class="bb-cap">{s.label}</p>
+          </li>
+        ))}
+      </ul>
+      <h3>Alternative layout</h3>
+      <p>Use the stacked version when the space is tall and narrow. Use it sparingly.</p>
+      <ul class="bb-tiles bb-tiles-3" role="list">
+        {altSchemes.map((s) => (
+          <li>
+            <figure class={`bb-tile on-${s.ground}`}>
+              <Logo scheme={s} layout="alt" />
+            </figure>
+            <p class="bb-cap">{s.label}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="note">When the medium has no grayscale, use solid black or solid white. On this site the wordmark uses <a href={u('/portfolio/lato-var/')}>LatoVar</a> at weight 200, the Thin instance.</p>
+    </div>
+  </Section>
+
+  <Section {...sec.mark}>
+    <div class="copy">
+      <p>The brandmark has one outer shape and three weights. The ring gets thicker as the mark gets smaller, so the shape stays clear.</p>
+      <ul class="bb-weights" role="list">
+        {weights.map((w) => (
+          <li>
+            <div class="bb-weight-sizes" aria-hidden="true">
+              <Brandmark weight={w.id} class="s96" /><Brandmark weight={w.id} class="s48" /><Brandmark weight={w.id} class="s24" /><Brandmark weight={w.id} class="s16" />
+            </div>
+            <h3>{w.name}</h3>
+            <p>{w.use}</p>
+          </li>
+        ))}
+      </ul>
+      <h3>Colors</h3>
+      <p>Each weight comes in the brand colors and in solid black and white. Gold is the default.</p>
+      <ul class="bb-mark-colors" role="list">
+        {markColors.map((c) => (
+          <li class={c === 'snow' ? 'on-coal' : 'on-snow'}><Brandmark weight="fat" class={`c-${c}`} label={`Fat brandmark in ${c}`} /><span>{c}</span></li>
+        ))}
+      </ul>
+      <p class="note"><a class="bb-dl" href={u('/favicon.svg')} download="unsquare-brandmark-fat-gold.svg">Download the fat brandmark (SVG, gold)</a></p>
+    </div>
+  </Section>
+
+  <Section {...sec.color}>
+    <div class="copy">
+      <p>Three main colors, three secondary colors, and one warm gray. The web edition adds a dark ground and text-safe versions of gold, sky, and lava.</p>
+      {palette.map((g) => (
+        <div class="bb-group">
+          <h3>{g.group}</h3>
+          <p class="note">{g.note}</p>
+          <ul class="bb-swatches" role="list">
+            {g.swatches.map((s) => (
+              <li class="bb-swatch fold">
+                <div class={`chip c-bg-${s.id} c-${s.on}`}><span>{s.id}</span></div>
+                <dl>
+                  <Fact term="HEX"><code>{s.hex}</code></Fact>
+                  <Fact term="RGB">{s.rgb}</Fact>
+                  {s.cmyk && <Fact term="CMYK">{s.cmyk}</Fact>}
+                  <Fact term="Token"><code>--usqr-{s.id}</code></Fact>
+                </dl>
+                <p>{s.use}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section {...sec.type}>
+    <div class="copy">
+      <p>Two families. Lato is the voice of the logo and the text. On the web it is <a href={u('/portfolio/lato-var/')}>LatoVar</a>, my variable build of Lato 3: one file with each weight from 100 to 900. Bitter gives the headings, the labels, and the numerals. Bitter is the only serif.</p>
+      <div class="bb-specimens">
+        <figure class="bb-spec spec-lato">
+          <p class="spec-aa spec-var" aria-hidden="true"><span>A</span><span>a</span></p>
+          <figcaption><strong>LatoVar</strong> 100–900, one variable file. Text 300 · 400 · 700, wordmark 200.</figcaption>
+          <p class="spec-row spec-ramp" aria-label="Nine weights from Hairline to Black">{[100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => <span style={`font-weight: ${w}`}>{w}</span>)}</p>
+        </figure>
+        <figure class="bb-spec spec-bitter">
+          <p class="spec-aa" aria-hidden="true">Aa</p>
+          <figcaption><strong>Bitter</strong> 485 · 715. Headings, labels, numerals.</figcaption>
+          <p class="spec-row spec-num">1 2 3 4 5 6 7 8 9 0</p>
+        </figure>
+      </div>
+      <h3>The light and bold pair</h3>
+      <p>The wordmark sets the pattern: a light word, then a bold word. The site uses it for my name.</p>
+      <p class="bb-pair" aria-hidden="true"><NamePair /></p>
+      <h3>Scale</h3>
+      <p>Each size comes from a ratio: 1.125 on phones, 1.25 on large screens, and 1.414 on the CV page, the same ratio as an A4 sheet.</p>
+      <ol class="bb-scale" role="list" aria-label="Type scale on this screen">
+        <li style="font-size: var(--s5)">s5</li><li style="font-size: var(--s4)">s4</li><li style="font-size: var(--s3)">s3</li><li style="font-size: var(--s2)">s2</li><li style="font-size: var(--s1)">s1</li><li style="font-size: var(--text-md)">body</li>
+      </ol>
+      <h3>History of the type</h3>
+      <p>The families changed two times on the web. Each change had one reason.</p>
+      <Facts>
+        <Fact term="2024">Brandbook 026a: Lato and Roboto Slab, as in the print CV.</Fact>
+        <Fact term="17 Nov 2026">This site starts with the same pair: six static Lato 2 files and one variable Roboto Slab file.</Fact>
+        <Fact term="18 Nov 2026">Bitter replaces Roboto Slab. Reason: Bitter has oldstyle figures, so the numbers sit in the line of text. Weights 485 and 715 match the ink of Roboto Slab 400 and 700.</Fact>
+        <Fact term="27 Nov 2026">LatoVar replaces the static Lato 2 files. Reason: one variable file gives each weight, also the true Thin for “un”, and the two files are smaller than the six. <a href={u('/portfolio/lato-var/')}>Read the LatoVar story</a>.</Fact>
+      </Facts>
+    </div>
+  </Section>
+
+  <Section {...sec.pattern}>
+    <div class="copy">
+      <p>Two repeating patterns on the 45° axis: the classic checkerboard and the lines only. The site uses the lines, at low contrast, in the hero and the footer.</p>
+      <ul class="bb-tiles bb-tiles-2" role="list">
+        <li><figure class="bb-tile bb-pat pat-check" aria-hidden="true"></figure><p class="bb-cap">Checkerboard</p></li>
+        <li><figure class="bb-tile bb-pat lattice" aria-hidden="true"></figure><p class="bb-cap">Lines only (lattice)</p></li>
+      </ul>
+    </div>
+  </Section>
+
+  <Section {...sec.ornament}>
+    <div class="copy">
+      <p>Small details from the brandbook pages. Each one is decoration: it never carries meaning alone.</p>
+      <ul class="bb-orns" role="list">
+        <li>
+          <figure class="bb-orn"><img src={u('/brand/peel-gold.svg')} alt="" width="56" height="48" loading="lazy" decoding="async"></figure>
+          <h3>Peel</h3>
+          <p>A page corner that turns up. It marks a cell of the lattice in the print brandbook, in the CV hero, and in the footer.</p>
+        </li>
+        <li>
+          <figure class="bb-orn"><div class="fold-demo fold"></div></figure>
+          <h3>Folded corner</h3>
+          <p>The flat version of the peel: a solid triangle on the top-right corner of a card. The color swatches above use it.</p>
+        </li>
+        <li>
+          <figure class="bb-orn bb-corner" aria-hidden="true"><span>Logo</span></figure>
+          <h3>Corner label</h3>
+          <p>A section name on a 45° line in the page corner. One for each page. The CV page scales it up to a band.</p>
+        </li>
+        <li>
+          <figure class="bb-orn" aria-hidden="true"><span class="counter"><i></i><i></i><i></i><i></i><i></i></span></figure>
+          <h3>Counter</h3>
+          <p>Five soft squares, filled from the bottom. A brand asset only: this site does not rate skills.</p>
+        </li>
+      </ul>
+    </div>
+  </Section>
+
+  <Section {...sec.portrait}>
+    <div class="copy bb-portrait">
+      <img src={u('/brand/portrait.avif')} alt="Line drawing of my face: swept hair, round glasses, and a beard." width="720" height="720" loading="lazy" decoding="async">
+      <p>A line portrait. The versions are from 2021 and 2024. Use it for avatars and for places where a photo is too much. In the dark theme, the lines change to light.</p>
+    </div>
+  </Section>
+
+  <Section {...sec.web}>
+    <div class="copy">
+      <p>On the web, the brand is a design system: tokens, blocks, and components. The <a href={u('/portfolio/brandbook/web/')}>web design system page</a> lists each of them, with live examples. The build reads that page from the source files.</p>
+      <p>Where the brand shows on this site:</p>
+      <ul class="bullets">
+        <li><strong>Header:</strong> the fat brandmark and my name as a light and bold pair.</li>
+        <li><strong>Flowline:</strong> a 2 px gold line under the header and above the footer.</li>
+        <li><strong>Standfirst:</strong> a thick gold rule at the start of the CV statement.</li>
+        <li><strong>Lattice:</strong> the lines pattern in the CV hero and the footer.</li>
+        <li><strong>Corner band:</strong> the corner label, scaled up, on the CV page.</li>
+        <li><strong>Favicon:</strong> the fat brandmark in gold.</li>
+      </ul>
+      <p>Light and dark themes use the same tokens. See also the <a href={u('/colophon/')}>colophon</a>.</p>
+      <p><a class="more" href={u('/portfolio/brandbook/web/')}>Open the web design system →</a></p>
+    </div>
+    <Stats items={[['Tokens', String(counts.tokens)], ['Components', String(counts.components)], ['Blocks', String(counts.blocks)]]} />
+  </Section>
+
+  <Section {...sec.rules}>
+    <div class="copy bb-rules">
+      <div>
+        <h3>Do</h3>
+        <ul class="bullets">
+          <li>Keep gold small and deliberate: marks, rules, the logo.</li>
+          <li>Use gold-text (<code>#9e6600</code>) when gold must be text on snow.</li>
+          <li>Use one secondary color in one view.</li>
+          <li>Use the fat brandmark below 48 px.</li>
+          <li>Keep one unsquare break in each view.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Do not</h3>
+        <ul class="bullets bb-dont">
+          <li>Set text or thin meaningful lines in gold on snow (1.88 : 1).</li>
+          <li>Fill large areas with gold.</li>
+          <li>Put the lattice or a corner label behind reading text.</li>
+          <li>Put links or meta text on the gray surface.</li>
+          <li>Use gradients, glass effects, or stock photos.</li>
+        </ul>
+      </div>
+    </div>
+  </Section>
+</Project>
