@@ -15,13 +15,13 @@ import { u } from '../../lib/url';
     </header>
     <section class="sec mgrid" aria-label="Projects">
       <ol class="rows" role="list">
-        {projects.map((q) => (
+        {projects.map((p) => (
           <li class="row">
-            <div class="when"><span class="period">{q.year}</span></div>
+            <div class="when"><span class="period">{p.year}</span></div>
             <div class="what">
-              <h2><a class="post-link" href={u(`/portfolio/${q.id}/`)}>{q.title}</a></h2>
-              <p>{q.description}</p>
-              <ul class="tags">{q.kind.map((k) => <li>{k}</li>)}</ul>
+              <h2><a class="post-link" href={u(`/portfolio/${p.id}/`)}>{p.title}</a></h2>
+              <p>{p.description}</p>
+              <ul class="tags">{p.kind.map((k) => <li>{k}</li>)}</ul>
             </div>
           </li>
         ))}

@@ -1,7 +1,7 @@
 // Checks every page on a phone in Chromium: reflow, landmarks, text size, and target size. Run `pnpm build` first.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
@@ -9,10 +9,9 @@ import { chromium } from 'playwright';
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
 const dist = new URL('../dist/', import.meta.url).pathname;
 
-// Skip the redirect pages for old URLs (astro.config.mjs): they navigate away at once.
+// Skip the redirect pages for the old /sidequests/ URLs (astro.config.mjs): they navigate away at once.
 const pages = readdirSync(dist, { recursive: true })
-  .filter((f) => f.endsWith('.html'))
-  .filter((f) => !/<meta http-equiv="refresh"/i.test(readFileSync(join(dist, f), 'utf8')))
+  .filter((f) => f.endsWith('.html') && !f.startsWith('sidequests/'))
   .map((f) => '/' + relative(dist, join(dist, f)).replace(/index\.html$/, ''));
 
 let server;

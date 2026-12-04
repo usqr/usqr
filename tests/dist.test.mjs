@@ -7,7 +7,10 @@ import { CV_PDF } from '../scripts/cv-pdf-render.mjs';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
-const PROJECTS = ['brandbook', 'lato-var', 'font-analysis', 'vitraj', 'precog', 'kindle-writer'];
+const { projects } = await import('../src/data/portfolio.ts');
+const PROJECTS = projects.map((p) => p.id);
+// The old URLs that astro.config.mjs redirects. Frozen: only these old pages existed.
+const OLD = ['', 'brandbook/', 'lato-var/', 'font-analysis/', 'vitraj/', 'precog/', 'kindle-writer/'];
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -19,7 +22,7 @@ function files(dir) {
 const htmlFiles = existsSync(dist) ? files(dist).filter((f) => f.endsWith('.html')) : [];
 const all = htmlFiles.map((f) => ({ name: relative(dist, f), html: readFileSync(f, 'utf8') }));
 // Old URLs that Astro redirects (astro.config.mjs). They are not pages, so the page tests skip them.
-const isRedirect = ({ html }) => /<meta http-equiv="refresh"/i.test(html);
+const isRedirect = ({ name }) => name.startsWith('sidequests/');
 const pages = all.filter((p) => !isRedirect(p));
 const redirects = all.filter(isRedirect);
 
@@ -100,10 +103,11 @@ test('the main nav links to Portfolio on every page', () => {
 });
 
 test('each old /sidequests/ URL redirects to its /portfolio/ URL', () => {
-  for (const id of ['', ...PROJECTS.map((id) => `${id}/`)]) {
+  assert.equal(redirects.length, OLD.length, 'only the old URLs are redirect pages');
+  for (const id of OLD) {
     const html = redirects.find((p) => p.name === `sidequests/${id}index.html`)?.html ?? '';
     const target = `${base}/portfolio/${id}`;
-    assert.match(html, new RegExp(`<meta http-equiv="refresh" content="0;url=${target}"`), `sidequests/${id}`);
+    assert.ok(html.includes(`<meta http-equiv="refresh" content="0;url=${target}">`), `sidequests/${id}`);
   }
 });
 

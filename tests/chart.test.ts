@@ -28,7 +28,7 @@ test('chartPoints gives ratio 0 when all values are 0', () => {
 test('every portfolio project has a page', async () => {
   const { projects } = await import('../src/data/portfolio.ts');
   const { existsSync } = await import('node:fs');
-  for (const q of projects) {
-    assert.ok(existsSync(new URL(`../src/pages/portfolio/${q.id}.astro`, import.meta.url)), q.id);
+  for (const p of projects) {
+    assert.ok(existsSync(new URL(`../src/pages/portfolio/${p.id}.astro`, import.meta.url)), p.id);
   }
 });
