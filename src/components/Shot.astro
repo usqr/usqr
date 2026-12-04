@@ -28,7 +28,8 @@ const id = 'shot-' + src.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
     <img src={u(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async">
   </button>
   <dialog id={id} class="shot-dialog" closedby="any" aria-label={title}>
-    <button type="button" class="shot-close" commandfor={id} command="close" aria-label="Close the full-size image">
+    <button type="button" class="shot-close" commandfor={id} command="close">
+      <span class="sr-only">Close the full-size image: </span>
       <img src={u(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async">
     </button>
   </dialog>

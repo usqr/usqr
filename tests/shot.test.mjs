@@ -88,3 +88,24 @@ test('the keyboard opens the dialog, and focus goes back to the screenshot after
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.activeElement.className), 'shot-open');
 });
+
+test('the Space key opens the dialog', async () => {
+  await page.locator('.shot-open').first().focus();
+  await page.keyboard.press('Space');
+  assert.equal(await openDialogs(), 1);
+});
+
+test('the open dialog locks the page scroll, and the lock goes away after it closes', async () => {
+  const overflow = () => page.evaluate(() => getComputedStyle(document.documentElement).overflow);
+  const before = await overflow();
+  await open();
+  assert.equal(await overflow(), 'hidden');
+  await page.keyboard.press('Escape');
+  assert.equal(await overflow(), before);
+});
+
+test('the full-size image of a narrow (phone) screenshot fits the viewport', async () => {
+  await page.goto(`http://localhost:${server.port}${base}/portfolio/kindle-writer/`);
+  await page.locator('.shot.narrow .shot-open').first().click();
+  await assertFits();
+});
