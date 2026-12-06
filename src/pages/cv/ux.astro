@@ -1,0 +1,6 @@
+---
+// The print CV, UX first. The build makes its PDF (scripts/cv-pdf.mjs).
+import PrintCv from '../../layouts/PrintCv.astro';
+import { CV_VARIANTS } from '../../data/cv-variants.mjs';
+---
+<PrintCv variant={CV_VARIANTS.find((v) => v.id === 'ux')!} />

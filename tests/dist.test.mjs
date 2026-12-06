@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { CV_PDF } from '../scripts/cv-pdf-render.mjs';
+import { CV_VARIANTS } from '../scripts/cv-pdf-render.mjs';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
@@ -27,14 +27,15 @@ const pages = all.filter((p) => !isRedirect(p));
 const redirects = all.filter(isRedirect);
 
 test('dist exists with the places from the flow', () => {
-  for (const p of ['index.html', 'blog/index.html', 'skills/index.html', 'colophon/index.html', '404.html', 'rss.xml', CV_PDF]) {
+  for (const p of ['index.html', 'blog/index.html', 'skills/index.html', 'colophon/index.html', '404.html', 'rss.xml', ...CV_VARIANTS.map((v) => v.pdf), ...CV_VARIANTS.map((v) => `${v.path}index.html`)]) {
     assert.ok(existsSync(join(dist, p)), `missing ${p}`);
   }
 });
 
 test('pages ship no JavaScript except count.js, the print shortcut, the sticky header, the theme switch, and the lattice peel (NoLoJS)', () => {
   for (const { name, html } of pages) {
-    const scripts = html.match(/<script\b[^>]*>/gi) ?? [];
+    // JSON-LD is data, not JavaScript: the browser does not run it.
+    const scripts = (html.match(/<script\b[^>]*>/gi) ?? []).filter((tag) => !/type="application\/ld\+json"/.test(tag));
     for (const tag of scripts) assert.match(tag, /src="https:\/\/gc\.zgo\.at\/count\.js"|data-print-shortcut|data-nav-script|data-theme-init|data-theme-script|data-lattice-script/, `${name}: ${tag}`);
   }
 });
@@ -63,12 +64,12 @@ test('each Shot figure ends with its figcaption (valid figure content)', () => {
   }
 });
 
-// The one public email: the CV alias, on the print CV only (the PDF is made from it). ATS tools need a contact.
+// The one public email: the CV alias, on the print CV pages only (the PDFs are made from them). ATS tools need a contact.
 const CV_EMAIL = 'datkowski.lukasz+cv@gmail.com';
 
 test('pages contain no email address and no phone number (private data)', () => {
   for (const { name, html } of pages) {
-    const rest = name === 'cv/index.html' ? html.replaceAll(CV_EMAIL, '') : html;
+    const rest = CV_VARIANTS.some((v) => name === `${v.path}index.html`) ? html.replaceAll(CV_EMAIL, '') : html;
     assert.doesNotMatch(rest, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, `${name}: email`);
     assert.doesNotMatch(html, /\+?\d{2,3}[ -]?\d{3}[ -]?\d{3}[ -]?\d{3}\b/, `${name}: phone`);
   }
@@ -175,10 +176,34 @@ test('the print CV links the website', () => {
 });
 
 test('the PDF CV links download the file', () => {
-  for (const name of ['index.html', 'colophon/index.html']) {
+  for (const name of ['index.html', 'colophon/index.html', ...CV_VARIANTS.map((v) => `${v.path}index.html`)]) {
     const html = pages.find((p) => p.name === name)?.html ?? '';
-    const links = html.match(new RegExp(`<a [^>]*href="${base}/${CV_PDF}"[^>]*>`, 'g')) ?? [];
-    assert.ok(links.length > 0, name);
-    for (const a of links) assert.match(a, /\sdownload[\s>=]/, name);
+    for (const { pdf } of CV_VARIANTS) {
+      const links = html.match(new RegExp(`<a [^>]*href="${base}/${pdf}"[^>]*>`, 'g')) ?? [];
+      assert.ok(links.length > 0, `${name}: ${pdf}`);
+      for (const a of links) assert.match(a, /\sdownload[\s>=]/, name);
+    }
   }
+});
+
+test('each print CV version has its own headline', () => {
+  for (const v of CV_VARIANTS) {
+    const html = pages.find((p) => p.name === `${v.path}index.html`)?.html ?? '';
+    assert.ok(html.includes(`<p class="hybrid">${v.headline.join(' · ')}</p>`), v.id);
+  }
+});
+
+test('the home page has schema.org Person data, without email or phone', () => {
+  const html = pages.find((p) => p.name === 'index.html')?.html ?? '';
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  assert.equal(blocks.length, 1);
+  const person = JSON.parse(blocks[0][1]);
+  assert.equal(person['@type'], 'Person');
+  assert.equal(person.name, 'Łukasz Datkowski');
+  assert.equal(person.address.addressLocality, 'Warsaw');
+  assert.ok(person.jobTitle && person.worksFor?.name, 'current role');
+  assert.ok(person.knowsAbout.includes('JavaScript'));
+  assert.ok(person.sameAs.some((h) => h.includes('linkedin.com')));
+  assert.equal(person.email, undefined);
+  assert.equal(person.telephone, undefined);
 });

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
-import { CV_PDF } from '../scripts/cv-pdf-render.mjs';
+import { CV_VARIANTS } from '../scripts/cv-pdf-render.mjs';
 
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
 let server;
@@ -42,7 +42,7 @@ function layeredTextBoxes() {
   return [...out];
 }
 
-for (const path of ['/', '/cv/']) {
+for (const path of ['/', ...CV_VARIANTS.map((v) => `/${v.path}`)]) {
   test(`print ${path}: text paints in source order (no positioned, transformed, or floated text boxes)`, async () => {
     const page = await browser.newPage();
     await page.goto(at(path));
@@ -51,9 +51,9 @@ for (const path of ['/', '/cv/']) {
   });
 }
 
-test('print CV: the visible text starts with the name, then the sections in order', async () => {
+for (const v of CV_VARIANTS) test(`print CV ${v.id}: the visible text starts with the name, then the sections in order`, async () => {
   const page = await browser.newPage();
-  await page.goto(at('/cv/'));
+  await page.goto(at(`/${v.path}`));
   await page.emulateMedia({ media: 'print' });
   const text = await page.evaluate(() => document.querySelector('main').innerText);
   const order = ['Łukasz Datkowski', 'Summary', 'Skills', 'Experience', 'Education', 'Languages'].map((s) => text.indexOf(s));
@@ -77,15 +77,15 @@ test('print CV: the sheets stay light in the dark theme, on screen and in print'
   assert.deepEqual([print.color, print.bg], ['rgb(64, 63, 76)', '#fff']);
 });
 
-test('the PDF CV has two A4 pages at most', () => {
-  const pdf = readFileSync(new URL(`../dist/${CV_PDF}`, import.meta.url), 'latin1');
+for (const { pdf: file } of CV_VARIANTS) test(`the PDF CV has two A4 pages at most: ${file}`, () => {
+  const pdf = readFileSync(new URL(`../dist/${file}`, import.meta.url), 'latin1');
   const pages = pdf.match(/\/Type\s*\/Page\b(?!s)/g)?.length ?? 0;
   assert.ok(pages >= 1 && pages <= 2, `${pages} pages`);
   assert.match(pdf, /\/MediaBox\s*\[0 0 59[45]\.\d+ 841\.\d+\]/);
 });
 
-test('the PDF CV embeds LatoVar and Bitter and no other font', () => {
-  const pdf = readFileSync(new URL(`../dist/${CV_PDF}`, import.meta.url), 'latin1');
+for (const { pdf: file } of CV_VARIANTS) test(`the PDF CV embeds LatoVar and Bitter and no other font: ${file}`, () => {
+  const pdf = readFileSync(new URL(`../dist/${file}`, import.meta.url), 'latin1');
   const fonts = [...new Set([...pdf.matchAll(/\/FontName\s*\/(?:[A-Z]{6}\+)?([\w-]+)/g)].map((m) => m[1]))];
   assert.ok(fonts.some((f) => /^LatoVar/.test(f)), fonts.join());
   assert.ok(fonts.some((f) => /^Bitter/.test(f)), fonts.join());
@@ -93,9 +93,11 @@ test('the PDF CV embeds LatoVar and Bitter and no other font', () => {
   assert.match(pdf, /\/FontFile2|\/FontFile3/);
 });
 
-test('the PDF CV embeds LatoVar as real TrueType fonts, not as Type 3 drawings', () => {
-  const pdf = readFileSync(new URL(`../dist/${CV_PDF}`, import.meta.url), 'latin1');
+for (const { pdf: file } of CV_VARIANTS) test(`the PDF CV embeds LatoVar as real TrueType fonts, not as Type 3 drawings: ${file}`, () => {
+  const pdf = readFileSync(new URL(`../dist/${file}`, import.meta.url), 'latin1');
   const lato = [...pdf.matchAll(/\/Subtype\s*\/(\w+)\s*\/BaseFont\s*\/(?:[A-Z]{6}\+)?(LatoVar[\w-]*)/g)];
   assert.ok(lato.length >= 3, `LatoVar fonts: ${lato.length}`);
   for (const [, type, name] of lato) assert.equal(type, 'Type0', name);
+  // Bitter too (headings): some ATS parsers drop the text of Type 3 fonts.
+  assert.doesNotMatch(pdf, /\/Subtype\s*\/Type3/);
 });

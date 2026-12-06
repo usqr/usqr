@@ -1,0 +1,113 @@
+---
+// Print CV: two A4 sheets (root-2 page grid). The build makes a PDF CV from each version (scripts/cv-pdf.mjs).
+// The sheets are light in every theme. DOM order = reading order: ATS tools read the PDF text in this order.
+// Headings use the words that ATS parsers map to fields: Summary, Skills, Experience, Education, Languages.
+import Base from './Base.astro';
+import NamePair from '../components/NamePair.astro';
+import PrintRole from '../components/PrintRole.astro';
+import '../styles/print.css';
+import { fullName, profile } from '../data/profile';
+import { getArea, skills, type AreaId } from '../data/skills';
+import { getEducation, getRoles } from '../lib/content';
+import { shortUrl } from '../lib/format';
+import { u } from '../lib/url';
+import { CV_VARIANTS, type CvVariant } from '../data/cv-variants.mjs';
+
+interface Props {
+  variant: CvVariant;
+}
+const { variant } = Astro.props;
+const areas = variant.areas.map((id) => getArea(id as AreaId));
+const others = CV_VARIANTS.filter((v) => v.id !== variant.id);
+
+// Sheet 1: head, summary, skills, and the newest roles. Sheet 2: the other roles, education, languages.
+const ROLES_ON_SHEET_1 = 3;
+const [allRoles, education] = await Promise.all([getRoles(), getEducation()]);
+// Newest start first: one timeline for parsers. (The web CV puts current roles first, so a side role
+// that started in 2019 would sit between two later roles.)
+const roles = allRoles.toSorted((a, b) => b.data.start.localeCompare(a.data.start));
+const sheets = [roles.slice(0, ROLES_ON_SHEET_1), roles.slice(ROLES_ON_SHEET_1)];
+const pages = sheets.length;
+// The web version of the CV, so a reader of the PDF or the print can find the site.
+const website = new URL(import.meta.env.BASE_URL, Astro.site).href;
+const title = variant === CV_VARIANTS[0] ? 'Print CV' : `Print CV, ${variant.label}`;
+---
+<Base title={title} bodyClass="cvp" mainClass="sheets" description={`${fullName}: CV in two A4 pages, ready to print or save as a PDF.`}>
+  <p class="cvp-note screen-only">Two A4 pages. Use the print command of your browser to print this page or to save it as a PDF.
+    This is the {variant.label.toLowerCase()} version (<a href={u(`/${variant.pdf}`)} download>PDF</a>).
+    {others.map((o) => <>Also: <a href={u(`/${o.path}`)}>{o.label.toLowerCase()}</a> (<a href={u(`/${o.pdf}`)} download>PDF</a>).</>)}</p>
+
+  <div class="sheet">
+    <div class="sheet-body">
+      <header class="cv-head pg">
+        <h1 class="name full"><NamePair /></h1>
+        <p class="hybrid">{variant.headline.join(' · ')}</p>
+        <p class="standfirst">{profile.statement}</p>
+        <p class="contact">
+          <span>{profile.location.city}, {profile.location.country}</span>
+          <span>Email: <a href={`mailto:${profile.email}`}>{profile.email}</a></span>
+          <span>Website: <a href={website}>{shortUrl(website)}</a></span>
+          {profile.links.map((l) => <span>{l.label}: <a href={l.href}>{shortUrl(l.href)}</a></span>)}
+        </p>
+      </header>
+
+      <section class="ps pg" aria-labelledby="p-what">
+        <span class="pnum m" aria-hidden="true">01</span>
+        <h2 id="p-what">Summary</h2>
+        <ul class="p-areas">
+          {areas.map((a) => <li><strong>{a.name}.</strong> {a.statement}</li>)}
+        </ul>
+      </section>
+
+      <section class="ps pg" aria-labelledby="p-skills">
+        <span class="pnum m" aria-hidden="true">02</span>
+        <h2 id="p-skills">Skills</h2>
+        <ul class="p-areas">
+          {areas.map((a) => <li><strong>{a.name}:</strong> {skills.filter((s) => s.area === a.id).map((s) => s.name).join(', ')}</li>)}
+        </ul>
+      </section>
+
+      <section class="ps pg" aria-labelledby="p-exp">
+        <span class="pnum m" aria-hidden="true">03</span>
+        <h2 id="p-exp">Experience</h2>
+        <ol class="p-list pg" role="list">
+          {sheets[0].map((role) => <PrintRole role={role} />)}
+        </ol>
+      </section>
+    </div>
+    <div class="sheet-foot screen-only" aria-hidden="true"><span>{fullName} · CV</span><span>Page 1 of {pages}</span></div>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-body">
+      {sheets[1].length > 0 && (
+        <section class="ps pg" aria-label="Experience, continued">
+          <p class="cont">Experience, continued</p>
+          <ol class="p-list pg" role="list">
+            {sheets[1].map((role) => <PrintRole role={role} />)}
+          </ol>
+        </section>
+      )}
+
+      <section class="ps pg" aria-labelledby="p-edu">
+        <span class="pnum m" aria-hidden="true">04</span>
+        <h2 id="p-edu">Education</h2>
+        <ol class="p-list pg" role="list">
+          {education.map(({ data }) => <li class="pi pg">
+            <p class="when m"><time datetime={String(data.start)}>{data.start}</time> – <time datetime={String(data.end)}>{data.end}</time></p>
+            <div><h3>{data.program}</h3><span class="org">{data.school}</span></div>
+          </li>)}
+        </ol>
+      </section>
+
+      <section class="ps pg" aria-labelledby="p-lang">
+        <span class="pnum m" aria-hidden="true">05</span>
+        <h2 id="p-lang">Languages</h2>
+        <dl class="p-langs">
+          {profile.languages.map((l) => <div><dt>{l.name}:</dt> <dd>{l.level}</dd></div>)}
+        </dl>
+      </section>
+    </div>
+    <div class="sheet-foot screen-only" aria-hidden="true"><span>{fullName} · CV</span><span>Page 2 of {pages}</span></div>
+  </div>
+</Base>
