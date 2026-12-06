@@ -56,7 +56,7 @@ test('print CV: the visible text starts with the name, then the sections in orde
   await page.goto(at('/cv/'));
   await page.emulateMedia({ media: 'print' });
   const text = await page.evaluate(() => document.querySelector('main').innerText);
-  const order = ['Łukasz Datkowski', 'What I do', 'Experience', 'Education', 'Languages'].map((s) => text.indexOf(s));
+  const order = ['Łukasz Datkowski', 'Summary', 'Skills', 'Experience', 'Education', 'Languages'].map((s) => text.indexOf(s));
   assert.equal(order[0], 0, text.slice(0, 80));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
 });

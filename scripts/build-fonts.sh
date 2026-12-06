@@ -62,6 +62,14 @@ uvx -q --from fonttools --with brotli pyftsubset "$TMP/bitter-485.ttf" \
   --output-file="$OUT/bitter-outline.woff2" --flavor=woff2 \
   --text="0123456789" --layout-features="kern,lnum,onum,pnum,tnum" --no-hinting --desubroutinize
 
+# Static Bitter instances for the PDF CV only, at the two site weights (--w-serif, --w-serif-bold).
+# Same reason as LatoVar: a variable font goes into the PDF as Type 3 glyph drawings.
+for w in 485 715; do
+  uvx -q --from fonttools --with skia-pathops fonttools varLib.instancer -q --remove-overlaps \
+    "$SRC/Bitter/Bitter-VariableFont_wght.ttf" "wght=$w" -o "$TMP/bitter-$w.ttf"
+  OUT="$PDF_OUT" subset "$TMP/bitter-$w.ttf" "bitter-$w"
+done
+
 # Name the instances. The instancer keeps the name of the default instance ("Bitter Thin"),
 # and the PDF and the browser show that name. Bitter has no STAT value for 485, so --update-name-table fails.
 rename() { # $1 = woff2 file, $2 = family, $3 = PostScript name
@@ -80,6 +88,8 @@ font.save(path)' "$1" "$2" "$3"
 }
 rename "$OUT/bitter-var.woff2" "Bitter" "Bitter-Regular"
 rename "$OUT/bitter-outline.woff2" "Bitter Outline" "BitterOutline-Regular"
+rename "$PDF_OUT/bitter-485.woff2" "Bitter" "Bitter-Regular"
+rename "$PDF_OUT/bitter-715.woff2" "Bitter" "Bitter-Bold"
 
 rm -f "$OUT/Lato-OFL.txt"
 cp "$LATOVAR_OFL" "$OUT/LatoVar-OFL.txt"

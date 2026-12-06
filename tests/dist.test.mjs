@@ -63,9 +63,13 @@ test('each Shot figure ends with its figcaption (valid figure content)', () => {
   }
 });
 
+// The one public email: the CV alias, on the print CV only (the PDF is made from it). ATS tools need a contact.
+const CV_EMAIL = 'datkowski.lukasz+cv@gmail.com';
+
 test('pages contain no email address and no phone number (private data)', () => {
   for (const { name, html } of pages) {
-    assert.doesNotMatch(html, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, `${name}: email`);
+    const rest = name === 'cv/index.html' ? html.replaceAll(CV_EMAIL, '') : html;
+    assert.doesNotMatch(rest, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, `${name}: email`);
     assert.doesNotMatch(html, /\+?\d{2,3}[ -]?\d{3}[ -]?\d{3}[ -]?\d{3}\b/, `${name}: phone`);
   }
 });

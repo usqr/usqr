@@ -90,6 +90,12 @@
   @bottom-left { content: "Łukasz Datkowski · CV"; font-family: var(--font-sans); font-size: 8pt; color: var(--meta); vertical-align: middle; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: var(--font-sans); font-size: 8pt; color: var(--meta); vertical-align: middle; }
 }
+/* No footer on page 1: Chromium writes the margin boxes before the page text, and a parser that takes
+ * the first line of the PDF as the name would read "Page 1 of 2". */
+@page :first {
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
 @media print {
   html:root:root { --bg: #fff; --fg: var(--usqr-coal); --fg-2: #5c5b68; --meta: #6b6a76; --border: #d6d5dc; --border-soft: #e6e5ea;
                    --link: var(--usqr-coal); --accent-text: var(--usqr-gold-text); --body-weight: 400; --body-leading: 1.45; color-scheme: light; }

@@ -9,6 +9,12 @@ const trim = (base) => base.replace(/\/$/, '');
 /** The LatoVar weights that the print CV uses, as static files. scripts/build-fonts.sh makes them. */
 export const PDF_WEIGHTS = [300, 400, 700];
 
+/** The Bitter weights that the print CV uses (--w-serif, --w-serif-bold), as static files. */
+export const PDF_SERIF_WEIGHTS = [485, 715];
+
+/** The PDF title. ATS tools and PDF viewers show it, so it says who and what, not "Print CV". */
+export const PDF_TITLE = 'Łukasz Datkowski — CV — Senior Frontend Developer, UX Designer';
+
 /**
  * CSS for the PDF: static LatoVar instances as data URLs, in their own family. Chromium embeds a variable font
  * in a PDF as Type 3 glyph drawings, but a static font as a real TrueType font. A static face in the family
@@ -16,11 +22,17 @@ export const PDF_WEIGHTS = [300, 400, 700];
  */
 export async function pdfFontCss() {
   const { readFile } = await import('node:fs/promises');
-  const faces = await Promise.all(PDF_WEIGHTS.map(async (w) => {
-    const data = await readFile(new URL(`./pdf-fonts/latovar-${w}.woff2`, import.meta.url));
-    return `@font-face { font-family: "LatoVar PDF"; font-style: normal; font-weight: ${w}; src: url(data:font/woff2;base64,${data.toString('base64')}) format("woff2"); }`;
-  }));
-  return `${faces.join('\n')}\n:root { --font-sans: "LatoVar PDF", "LatoVar", system-ui, sans-serif !important; }`;
+  const face = async (family, file, w) => {
+    const data = await readFile(new URL(`./pdf-fonts/${file}-${w}.woff2`, import.meta.url));
+    return `@font-face { font-family: "${family}"; font-style: normal; font-weight: ${w}; src: url(data:font/woff2;base64,${data.toString('base64')}) format("woff2"); }`;
+  };
+  // Bitter is variable too. As Type 3 fonts, the headings lose their font box, and some parsers drop Type 3 text.
+  const faces = await Promise.all([
+    ...PDF_WEIGHTS.map((w) => face('LatoVar PDF', 'latovar', w)),
+    ...PDF_SERIF_WEIGHTS.map((w) => face('Bitter PDF', 'bitter', w)),
+  ]);
+  return `${faces.join('\n')}\n:root { --font-sans: "LatoVar PDF", "LatoVar", system-ui, sans-serif !important;`
+    + ` --font-serif: "Bitter PDF", "Bitter", system-ui, sans-serif !important; }`;
 }
 
 /** Open the print CV at `url` and return the PDF bytes. */
@@ -36,7 +48,10 @@ export async function renderCvPdf(url) {
     await page.addStyleTag({ content: await pdfFontCss() });
     // Wait for the fonts, so that the PDF uses LatoVar and Bitter and not the fallback.
     await page.evaluate(() => document.fonts.ready);
-    return await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    // Chromium writes the document title as the PDF title.
+    await page.evaluate((title) => { document.title = title; }, PDF_TITLE);
+    // tagged: a structure tree (headings, lists) for parsers and screen readers. outline: bookmarks from the headings.
+    return await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
   } finally {
     await browser.close();
   }
