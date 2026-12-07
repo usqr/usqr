@@ -1,0 +1,56 @@
+---
+// The live example of one component on the web design system page. A component without an example renders nothing.
+// The examples use sample data, not the CV data.
+import Accordion from './Accordion.astro';
+import Brandmark from './Brandmark.astro';
+import Chart from './Chart.astro';
+import Chips from './Chips.astro';
+import Facts from './Facts.astro';
+import Fact from './Fact.astro';
+import Flow from './Flow.astro';
+import Kicker from './Kicker.astro';
+import Logo from './Logo.astro';
+import NamePair from './NamePair.astro';
+import RoleWhen from './RoleWhen.astro';
+import Row from './Row.astro';
+import Rows from './Rows.astro';
+import Shot from './Shot.astro';
+import Stats from './Stats.astro';
+import Tags from './Tags.astro';
+import { logoSchemes } from '../data/brand';
+
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+---
+{name === 'Brandmark' && <p class="ds-marks"><Brandmark weight="main" /><Brandmark weight="fat" /><Brandmark weight="full" /></p>}
+{name === 'Logo' && <div class="bb-tile on-snow"><Logo scheme={logoSchemes[0]} /></div>}
+{name === 'NamePair' && <p class="bb-pair"><NamePair /></p>}
+{name === 'Kicker' && <Kicker>Project</Kicker>}
+{name === 'Facts' && <Facts items={[['Started', 'March 2026'], ['Stack', 'Astro, HTML, and CSS']]} />}
+{name === 'Fact' && <Facts><Fact term="Source"><a href="https://github.com/usqr/usqr">usqr/usqr</a> on GitHub</Fact></Facts>}
+{name === 'Tags' && <Tags items={['Brand', 'Identity', 'Design system']} />}
+{name === 'Chips' && <Chips skills={['html', 'css', 'typescript']} />}
+{name === 'RoleWhen' && <p><RoleWhen start="2021-03" end="2024-06" /> · <RoleWhen start="2024-07" /></p>}
+{name === 'Rows' && (
+  <Rows>
+    <Row><span class="period" slot="when">2026</span><p><strong>A row</strong></p><p>The when column, then the what column.</p></Row>
+    <Row><span class="period" slot="when">2025</span><p><strong>A second row</strong></p></Row>
+  </Rows>
+)}
+{name === 'Accordion' && (
+  <Accordion name="ds-demo" items={[
+    { title: 'First item', text: 'The first item is open at the start.' },
+    { title: 'Second item', text: 'Open it, and the first item closes.' },
+  ]} />
+)}
+{name === 'Stats' && <Stats items={[['Sample count', '1,234'], ['Sample ratio', '56%']]} />}
+{name === 'Chart' && (
+  <Chart caption="Sample: commits for each month" unit="commits" data={[{ label: 'Sep', value: 4 }, { label: 'Oct', value: 9 }, { label: 'Nov', value: 16 }]} />
+)}
+{name === 'Flow' && <Flow label="Sample flow" steps={[['Tokens', 'CSS custom properties.'], ['Blocks', 'CSS classes.'], ['Components', 'Astro files.']]} />}
+{name === 'Shot' && (
+  <Shot margin={false} src="/portfolio/kindle-writer/kindle-webcam.avif" width={884} height={489}
+    alt="A webcam picture of a Kindle that shows lines of typed text." title="Sample screenshot" caption="A click on the image opens the full-size file in a dialog." />
+)}

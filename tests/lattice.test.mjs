@@ -1,0 +1,202 @@
+// Checks in Chromium that the peel on a random lattice cell fits the lattice and stays off the text. Run `pnpm build` first.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { preview } from 'astro';
+import { chromium } from 'playwright';
+import sharp from 'sharp';
+
+const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
+let server;
+let browser;
+
+before(async () => {
+  server = await preview({ logLevel: 'warn' });
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  await server?.stop();
+});
+
+// Runs in the page. The padding box is the origin of the lattice tiles.
+// 72 and 48 are the right and bottom edges of the peel at the full scroll lift.
+// In the hero, the parallax moves the peel up to 12px up or down. The first half row (y < 32) stays empty.
+const measure = () => [...document.querySelectorAll('.hero-d2, .site-foot')].map((box) => {
+  const b = box.getBoundingClientRect();
+  const drift = box.matches('.hero-d2') ? 12 : 0;
+  const [x, y] = ['--cell-x', '--cell-y'].map((v) => parseFloat(box.style.getPropertyValue(v)));
+  const [left, top] = [b.left + box.clientLeft + x, b.top + box.clientTop + y];
+  const overlaps = [...box.querySelectorAll('.wrap > *, .band')].map((el) => el.getBoundingClientRect())
+    .some((r) => left + 12 < r.right && left + 72 > r.left && top - drift < r.bottom && top + 48 + drift > r.top);
+  return {
+    x, y, overlaps,
+    inside: x >= 0 && y >= 32 && x + 72 <= box.clientWidth && y + 48 + drift <= box.clientHeight,
+    visible: box.dataset.peel !== 'none',
+  };
+});
+
+const settle = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
+for (const width of [360, 391, 768, 1280, 1537]) {
+  test(`the peel fits the lattice and stays off the text at ${width}px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    for (let load = 0; load < 5; load++) {
+      await page.goto(`http://localhost:${server.port}${base}/`);
+      await page.evaluate(() => document.fonts.ready);
+      for (const w of [width, width + 13]) {
+        await page.setViewportSize({ width: w, height: 800 });
+        await settle(page);
+        const cells = await page.evaluate(measure);
+        assert.equal(cells.length, 2);
+        for (const cell of cells.filter((c) => c.visible)) {
+          assert.ok(cell.x % 32 === 0 && cell.y % 32 === 0 && (cell.x + cell.y) % 64 === 32, `on the lattice at ${w}px`);
+          assert.ok(cell.inside, `inside at ${w}px`);
+          assert.ok(!cell.overlaps, `off the text at ${w}px`);
+        }
+        assert.ok(cells.at(-1).visible, `the footer peel shows at ${w}px`);
+        // On phones the hero has few free positions, and the peel can stay hidden.
+        if (w >= 768) assert.ok(cells[0].visible, `the hero peel shows at ${w}px`);
+      }
+    }
+    await page.close();
+  });
+}
+
+// Raster test: the dark edge of the peel touches the lattice line along the full right edge of the cell.
+// The lines are black, so a light pixel between the line and the peel is a gap.
+const rasterCase = (color, scale, width) => test(`the ${color} peel fits its cell at ${width}px and ${scale}x`, async () => {
+  const page = await browser.newPage({ viewport: { width, height: 800 }, deviceScaleFactor: scale });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  // Keep only the footer, with an empty area, at a whole offset. Cell at 64px, 96px: the top corner is at 96px, 96px.
+  await page.addStyleTag({ content: 'body > :not(.site-foot) { display: none !important; } .site-foot { --pattern-line: #000 !important; --bg: #fff; border: 0; margin: 0 !important; position: fixed; inset: 0; } .site-foot > * { visibility: hidden; }' });
+  await settle(page);
+  await page.evaluate((c) => {
+    const box = document.querySelector('.site-foot');
+    box.dataset.peel = c;
+    box.style.setProperty('--cell-x', '64px');
+    box.style.setProperty('--cell-y', '96px');
+  }, color);
+  await page.waitForLoadState('networkidle');
+  await settle(page);
+  const { data, info } = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const isLight = (x, y) => Math.min(...data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)) > 160;
+  for (let dy = 6 * scale; dy < 28 * scale; dy++) {
+    const line = 96 * scale + dy; // the line from the top corner goes 1 right for each 1 down
+    const y = 96 * scale + dy;
+    for (let x = line - 3 * scale; x <= line; x++) assert.ok(!isLight(x, y), `gap at ${line - x} device px from the line, row ${dy}`);
+    assert.ok(isLight(line + 2 * scale, y), `the peel stays in its cell, row ${dy}`);
+  }
+  // Below the peel, the cell is empty.
+  assert.ok(isLight(96 * scale, 150 * scale), 'the bottom of the cell has no fill');
+  await page.close();
+});
+for (const color of ['gold', 'sky', 'lava', 'sun']) rasterCase(color, 2, 1281);
+rasterCase('gold', 1, 1280);
+rasterCase('gold', 1, 391);
+rasterCase('gold', 3, 391);
+
+test('two peels on one page have different colors', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  for (let load = 0; load < 20; load++) {
+    await page.goto(`http://localhost:${server.port}${base}/`);
+    await settle(page);
+    const colors = await page.locator('[data-peel]').evaluateAll((els) => els.map((el) => el.dataset.peel));
+    assert.equal(colors.length, 2);
+    assert.notEqual(colors[0], colors[1]);
+  }
+  await page.close();
+});
+
+for (const path of ['/', '/blog/', '/portfolio/', '/colophon/', '/cv/']) {
+  for (const [width, height] of [[2000, 1600], [390, 1800], [390, 500]]) {
+    test(`the footer is at the bottom of ${path} at ${width}x${height}`, async () => {
+      const page = await browser.newPage({ viewport: { width, height } });
+      await page.goto(`http://localhost:${server.port}${base}${path}`);
+      await page.evaluate(() => document.fonts.ready);
+      await settle(page);
+      const m = await page.evaluate(() => {
+        const r = document.querySelector('.site-foot').getBoundingClientRect();
+        const main = document.querySelector('main').getBoundingClientRect();
+        const root = document.documentElement;
+        return { bottom: r.bottom + scrollY, page: root.scrollHeight, view: innerHeight, foot: r.width, main: main.width, client: root.clientWidth };
+      });
+      assert.ok(Math.abs(m.bottom - m.page) <= 1 && m.page >= m.view, JSON.stringify(m));
+      assert.deepEqual([m.foot, m.main], [m.client, m.client], 'full width');
+      await page.close();
+    });
+  }
+}
+
+test('without JavaScript there is no peel', async () => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  assert.equal(await page.locator('[data-peel]').count(), 0);
+  await page.close();
+});
+
+test('the peel hides when the text leaves no free position', async () => {
+  const page = await browser.newPage();
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.addStyleTag({ content: '.site-foot .band { display: block; position: absolute; inset: 0; width: auto; aspect-ratio: auto; }' });
+  await page.evaluate(() => document.querySelector('.site-foot').insertAdjacentHTML('beforeend', '<div class="band"></div>'));
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.waitForFunction(() => document.querySelector('.site-foot').dataset.peel === 'none');
+  await page.close();
+});
+
+test('the peel does not print', async () => {
+  const page = await browser.newPage();
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.emulateMedia({ media: 'print' });
+  const styles = await page.locator('.hero-d2, .site-foot').evaluateAll((els) => els.map((el) =>
+    [getComputedStyle(el).backgroundImage, getComputedStyle(el, '::before').display]));
+  assert.deepEqual(styles, [['none', 'none'], ['none', 'none']]);
+  await page.close();
+});
+
+const lift = (page) => page.locator('.site-foot').evaluate((el) => el.style.getPropertyValue('--lift'));
+
+test('the peel lifts when you scroll and springs back when the scroll stops', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 600 } });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.mouse.wheel(0, 400);
+  await page.waitForFunction(() => parseFloat(document.querySelector('.site-foot').style.getPropertyValue('--lift')) > 0);
+  await page.waitForFunction(() => document.querySelector('.site-foot').style.getPropertyValue('--lift') === '0.00');
+  const scale = await page.locator('.site-foot').evaluate((el) => getComputedStyle(el, '::before').transitionProperty);
+  assert.equal(scale, 'transform');
+  await page.close();
+});
+
+test('with reduced motion the peel does not move', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 600 }, reducedMotion: 'reduce' });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.mouse.wheel(0, 400);
+  await page.waitForFunction(() => scrollY > 0);
+  await settle(page);
+  assert.equal(await lift(page), '');
+  const transform = await page.locator('.site-foot').evaluate((el) => getComputedStyle(el, '::before').transform);
+  assert.equal(transform, 'none');
+  await page.close();
+});
+
+test('a scroll at a constant speed writes --lift only when the value changes', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 600 } });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.evaluate(() => {
+    window.writes = 0;
+    new MutationObserver((list) => { window.writes += list.length; })
+      .observe(document.querySelector('.site-foot'), { attributes: true, attributeFilter: ['style'] });
+  });
+  // Each step is 100px, more than the 40px for the full lift, thus --lift stays at 1.00 for all steps.
+  // All steps run in one evaluate with one frame between them, thus the 150ms rest timer does not fire between steps.
+  await page.evaluate(async () => {
+    for (let step = 1; step <= 6; step++) {
+      window.scrollTo(0, step * 100);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+    }
+  });
+  assert.equal(await lift(page), '1.00');
+  assert.equal(await page.evaluate(() => window.writes), 1);
+  await page.close();
+});

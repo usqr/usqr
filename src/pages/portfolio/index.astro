@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Row from '../../components/Row.astro';
+import Rows from '../../components/Rows.astro';
+import Section from '../../components/Section.astro';
+import Tags from '../../components/Tags.astro';
+import { projects } from '../../data/portfolio';
+import { countLabel } from '../../lib/format';
+import { u } from '../../lib/url';
+---
+<Base title="Portfolio" current="portfolio" description="Personal projects, not client work: brand, type, and tools.">
+  <div class="wrap">
+    <PageHead kicker="Portfolio" title="Personal projects"
+      lede="Work that is not in the CV: my brand, type studies, and small tools. These are personal projects, not client work. My client work is private.">
+      <p class="count" slot="meta">{countLabel(projects.length, 'project')}</p>
+    </PageHead>
+    <Section label="Projects">
+      <Rows>
+        {projects.map((p) => (
+          <Row>
+            <span class="period" slot="when">{p.year}</span>
+            <h2><a class="post-link" href={u(`/portfolio/${p.id}/`)}>{p.title}</a></h2>
+            <p>{p.description}</p>
+            <Tags items={p.kind} />
+          </Row>
+        ))}
+      </Rows>
+    </Section>
+  </div>
+</Base>

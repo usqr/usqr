@@ -1,16 +1,19 @@
 ---
 import '../styles/tokens.css';
 import '../styles/site.css';
-import lato400 from '../styles/fonts/lato-400.woff2?url';
+import '../styles/blocks.css';
+import sans from '../styles/fonts/latovar.woff2?url';
 import slab from '../styles/fonts/bitter-var.woff2?url';
 import Brandmark from '../components/Brandmark.astro';
+import NamePair from '../components/NamePair.astro';
 import { fullName, profile } from '../data/profile';
 import { u } from '../lib/url';
+import { CV_VARIANTS } from '../data/cv-variants.mjs';
 
 interface Props {
   title?: string;
   description?: string;
-  current?: 'cv' | 'blog' | 'sidequests' | 'colophon';
+  current?: 'cv' | 'blog' | 'portfolio' | 'colophon';
   /** d2 = CV page (√2 type scale), cvp = print CV page. */
   bodyClass?: string;
   mainClass?: string;
@@ -21,7 +24,7 @@ const pageTitle = title ? `${title} — ${fullName}` : `${fullName} — Frontend
 const nav = [
   { id: 'cv', label: 'CV', href: u('/') },
   { id: 'blog', label: 'Blog', href: u('/blog/') },
-  { id: 'sidequests', label: 'Sidequests', href: u('/sidequests/') },
+  { id: 'portfolio', label: 'Portfolio', href: u('/portfolio/') },
   { id: 'colophon', label: 'Colophon', href: u('/colophon/') },
 ] as const;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -51,7 +54,7 @@ const year = new Date().getFullYear();
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title={`${fullName} — Blog`} href={u('/rss.xml')}>
 <link rel="sitemap" href={u('/sitemap-index.xml')}>
-<link rel="preload" href={lato400} as="font" type="font/woff2" crossorigin>
+<link rel="preload" href={sans} as="font" type="font/woff2" crossorigin>
 <link rel="preload" href={slab} as="font" type="font/woff2" crossorigin>
 {goatcounter && <script is:inline async data-goatcounter={`https://${goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>}
 <script is:inline data-theme-init>
@@ -67,18 +70,24 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
 )}
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href={u('/')}><Brandmark weight="fat" class="brand-mark" /><span class="light">{profile.firstName}</span> <span class="bold">{profile.lastName}</span></a>
+    <a class="brand" href={u('/')}><Brandmark weight="fat" class="brand-mark" /><NamePair /></a>
     <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark theme" hidden data-theme-switch><span class="theme-knob" aria-hidden="true"></span></button>
     <nav aria-label="Main">
       <ul class="nav">
         {nav.map((item) => (
-          <li><a href={item.href} aria-current={item.id === current ? 'page' : undefined}>{item.label}</a></li>
+          <>
+            <li><a href={item.href} aria-current={item.id === current ? 'page' : undefined}>{item.label}</a></li>
+            {item.id === 'cv' && (
+              <li class="print-chip" hidden data-print-chip>
+                <a href={u('/cv/')} aria-label="Print CV, Ctrl P" aria-keyshortcuts="Control+P" data-hint="Print CV"><kbd>Ctrl P</kbd></a>
+              </li>
+            )}
+          </>
         ))}
       </ul>
     </nav>
   </div>
 </header>
-<slot name="before-main" />
 <main id="main" class={mainClass}>
   <slot />
 </main>
@@ -94,18 +103,60 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
     <p class="foot-meta">© {year} {fullName} · Static HTML and CSS. No cookies.</p>
   </div>
 </footer>
-<script is:inline data-print-shortcut define:vars={{ cv: u('/cv/') }}>
+<script is:inline data-print-shortcut define:vars={{ cv: u('/cv/'), cvPages: CV_VARIANTS.map((v) => u(`/${v.path}`)) }}>
 // Progressive enhancement: Cmd/Ctrl+P opens the print CV and its print dialog. Without JS, the browser prints the current page.
-if (location.pathname !== cv) {
+// The nav chip shows the shortcut. It stays hidden without JS, because then the shortcut does not open the print CV.
+// On any print CV page (/cv/, /cv/ux/), the shortcut and the chip print that page: they do not open the default version.
+const onCv = cvPages.includes(location.pathname);
+const chip = document.querySelector('[data-print-chip]');
+if (chip) {
+  // The accessible name repeats the visible key label (WCAG 2.5.3 Label in Name).
+  if (/Mac|iPhone|iPad|macOS|iOS/.test(navigator.userAgentData?.platform ?? navigator.platform)) {
+    const a = chip.querySelector('a');
+    chip.querySelector('kbd').textContent = '⌘ P';
+    a.setAttribute('aria-label', 'Print CV, ⌘ P');
+    a.setAttribute('aria-keyshortcuts', 'Meta+P');
+  }
+  // A plain click does what the shortcut does. Cmd/Ctrl/Shift-click keeps the default and opens /cv/ without the dialog.
+  chip.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (onCv) print(); else location.href = cv + '#print';
+  });
+  chip.hidden = false;
+}
+if (!onCv) {
   addEventListener('keydown', (e) => {
     if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
     e.preventDefault();
     location.href = cv + '#print';
   });
 } else if (location.hash === '#print') {
-  history.replaceState(null, '', cv);
+  history.replaceState(null, '', location.pathname);
   addEventListener('load', () => document.fonts.ready.then(() => print()));
 }
+</script>
+<script is:inline data-nav-script>
+// Progressive enhancement: the header sticks to the top. It hides when you scroll down and shows again when you scroll up.
+// Without JS, the header stays at the top of the page and moves off the screen with the page.
+(() => {
+  const head = document.querySelector('.site-head');
+  if (!head) return;
+  const root = document.documentElement;
+  let last = scrollY;
+  let h = 0;
+  // CSS uses this height for scroll-padding and for the sticky section labels.
+  new ResizeObserver(() => { h = head.offsetHeight; root.style.setProperty('--head-h', `${h}px`); }).observe(head);
+  root.dataset.nav = 'show';
+  addEventListener('scroll', () => {
+    // Clamp: the iOS bounce at the page end must not count as a scroll up.
+    const y = Math.min(scrollY, root.scrollHeight - innerHeight);
+    if (Math.abs(y - last) < 8) return;
+    const state = y > last && y > h ? 'hide' : 'show';
+    if (root.dataset.nav !== state) root.dataset.nav = state;
+    last = y;
+  }, { passive: true });
+})();
 </script>
 <script is:inline data-theme-script>
 // Progressive enhancement: the switch shows only with JS. Its start position is the current theme (saved or system).
@@ -127,6 +178,74 @@ if (location.pathname !== cv) {
   mq.addEventListener('change', sync);
   sync();
   btn.hidden = false;
+})();
+</script>
+<script is:inline data-lattice-script>
+// Decoration: peel one random lattice cell in the hero and in the footer. Each peel on the page has a different color.
+// The peel is a pseudo-element on the 64px tile. A new position is necessary only when the peel touches the text.
+// When you scroll, the peel opens more (--lift from 0 to 1). When the scroll stops, CSS springs it back.
+(() => {
+  const colors = ['gold', 'sky', 'lava', 'sun'];
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const half = 32;
+  // The peel with its shadow at the full lift (scale 1.25 from the fold corner), from the top left of the cell.
+  // In the hero, CSS moves the lattice and the peel up to 12px up or down on scroll (--lattice-y), thus the box is 12px taller at each end.
+  const freeCells = (box) => {
+    const drift = box.matches('.hero-d2') ? 12 : 0;
+    const peel = { left: 12, right: 72, top: -drift, bottom: 48 + drift };
+    const b = box.getBoundingClientRect();
+    const [left, top] = [b.left + box.clientLeft, b.top + box.clientTop];
+    const texts = [...box.querySelectorAll('.wrap > *, .band')].map((el) => el.getBoundingClientRect());
+    const touches = (x, y) => texts.some((r) => left + x + peel.left < r.right && left + x + peel.right > r.left
+      && top + y + peel.top < r.bottom && top + y + peel.bottom > r.top);
+    const cells = [];
+    // The first half row is skipped. In the hero, the parallax can move a peel there above the top edge of the box.
+    // In the footer, the peel there covers the gold rule on the top edge (the peel starts 4px above its cell).
+    for (let y = half; y + peel.bottom <= box.clientHeight; y += half) {
+      // The cells of adjacent half rows are offset by a half tile.
+      for (let x = y % (2 * half) ? 0 : half; x + peel.right <= box.clientWidth; x += 2 * half) {
+        if (!touches(x, y)) cells.push(`${x}px ${y}px`);
+      }
+    }
+    return cells;
+  };
+  for (const box of document.querySelectorAll('.hero-d2, .site-foot')) {
+    const color = pick(colors);
+    colors.splice(colors.indexOf(color), 1);
+    let cell;
+    new ResizeObserver(() => {
+      const cells = freeCells(box);
+      if (!cells.includes(cell)) cell = pick(cells);
+      const [x, y] = cell?.split(' ') ?? [];
+      box.dataset.peel = cell ? color : 'none';
+      box.style.setProperty('--cell-x', x ?? '0px');
+      box.style.setProperty('--cell-y', y ?? '0px');
+    }).observe(box);
+  }
+})();
+// Peel lift: a fast scroll sets --lift near 1, and 150ms after the last scroll event it goes back to 0.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const boxes = document.querySelectorAll('.hero-d2, .site-foot');
+  let current = '';
+  const setLift = (lift) => {
+    if (lift === current) return;
+    current = lift;
+    boxes.forEach((box) => box.style.setProperty('--lift', lift));
+  };
+  let lastY = scrollY;
+  let frame = 0;
+  let rest = 0;
+  addEventListener('scroll', () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      setLift(Math.min(Math.abs(scrollY - lastY) / 40, 1).toFixed(2));
+      lastY = scrollY;
+      clearTimeout(rest);
+      rest = setTimeout(() => setLift('0.00'), 150);
+    });
+  }, { passive: true });
 })();
 </script>
 </body>

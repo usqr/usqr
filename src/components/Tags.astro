@@ -1,0 +1,14 @@
+---
+// A line of small caps labels with dot separators. An item with an href is a link (24px target).
+interface Props {
+  items: readonly (string | { label: string; href: string })[];
+  /** The accessible name of the list. */
+  label?: string;
+}
+const { items, label } = Astro.props;
+---
+{items.length > 0 && (
+  <ul class="tags" aria-label={label}>
+    {items.map((item) => <li>{typeof item === 'string' ? item : <a href={item.href}>{item.label}</a>}</li>)}
+  </ul>
+)}

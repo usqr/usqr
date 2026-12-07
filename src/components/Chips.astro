@@ -1,12 +1,12 @@
 ---
+// Skill links: Tags with one link for each skill page.
+import Tags from './Tags.astro';
 import { getSkill, type SkillId } from '../data/skills';
 import { skillUrl } from '../lib/url';
 
-interface Props { skills: readonly SkillId[] }
+interface Props {
+  skills: readonly SkillId[];
+}
 const { skills } = Astro.props;
 ---
-{skills.length > 0 && (
-  <ul class="tags" aria-label="Skills">
-    {skills.map((id) => <li><a href={skillUrl(id)}>{getSkill(id).name}</a></li>)}
-  </ul>
-)}
+<Tags label="Skills" items={skills.map((id) => ({ label: getSkill(id).name, href: skillUrl(id) }))} />

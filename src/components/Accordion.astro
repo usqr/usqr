@@ -1,0 +1,19 @@
+---
+// A native accordion: details elements with a shared name, so one item is open at a time. HTML and CSS only.
+interface Props {
+  /** The shared name. Use one name for each accordion on the page. */
+  name: string;
+  items: readonly { title: string; text: string }[];
+  /** The index of the item that is open at the start. */
+  open?: number;
+}
+const { name, items, open = 0 } = Astro.props;
+---
+<div class="accordion">
+  {items.map((item, i) => (
+    <details name={name} open={i === open}>
+      <summary>{item.title}</summary>
+      <p>{item.text}</p>
+    </details>
+  ))}
+</div>

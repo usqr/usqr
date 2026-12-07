@@ -3,10 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { CV_PDF } from '../scripts/cv-pdf-render.mjs';
+import { CV_VARIANTS } from '../scripts/cv-pdf-render.mjs';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
+const { projects } = await import('../src/data/portfolio.ts');
+const PROJECTS = projects.map((p) => p.id);
+// The old URLs that astro.config.mjs redirects. Frozen: only these old pages existed.
+const OLD = ['', 'brandbook/', 'lato-var/', 'font-analysis/', 'vitraj/', 'precog/', 'kindle-writer/'];
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -16,18 +20,23 @@ function files(dir) {
 }
 
 const htmlFiles = existsSync(dist) ? files(dist).filter((f) => f.endsWith('.html')) : [];
-const pages = htmlFiles.map((f) => ({ name: relative(dist, f), html: readFileSync(f, 'utf8') }));
+const all = htmlFiles.map((f) => ({ name: relative(dist, f), html: readFileSync(f, 'utf8') }));
+// Old URLs that Astro redirects (astro.config.mjs). They are not pages, so the page tests skip them.
+const isRedirect = ({ name }) => name.startsWith('sidequests/');
+const pages = all.filter((p) => !isRedirect(p));
+const redirects = all.filter(isRedirect);
 
 test('dist exists with the places from the flow', () => {
-  for (const p of ['index.html', 'blog/index.html', 'skills/index.html', 'colophon/index.html', '404.html', 'rss.xml', CV_PDF]) {
+  for (const p of ['index.html', 'blog/index.html', 'skills/index.html', 'colophon/index.html', '404.html', 'rss.xml', ...CV_VARIANTS.map((v) => v.pdf), ...CV_VARIANTS.map((v) => `${v.path}index.html`)]) {
     assert.ok(existsSync(join(dist, p)), `missing ${p}`);
   }
 });
 
-test('pages ship no JavaScript except count.js, the print shortcut, and the theme switch (NoLoJS)', () => {
+test('pages ship no JavaScript except count.js, the print shortcut, the sticky header, the theme switch, and the lattice peel', () => {
   for (const { name, html } of pages) {
-    const scripts = html.match(/<script\b[^>]*>/gi) ?? [];
-    for (const tag of scripts) assert.match(tag, /src="https:\/\/gc\.zgo\.at\/count\.js"|data-print-shortcut|data-theme-init|data-theme-script/, `${name}: ${tag}`);
+    // JSON-LD is data, not JavaScript: the browser does not run it.
+    const scripts = (html.match(/<script\b[^>]*>/gi) ?? []).filter((tag) => !/type="application\/ld\+json"/.test(tag));
+    for (const tag of scripts) assert.match(tag, /src="https:\/\/gc\.zgo\.at\/count\.js"|data-print-shortcut|data-nav-script|data-theme-init|data-theme-script|data-lattice-script/, `${name}: ${tag}`);
   }
 });
 
@@ -39,9 +48,29 @@ test('every page has one print shortcut script that points to the print CV', () 
   }
 });
 
+test('each id is unique on its page (Shot dialogs, anchors)', () => {
+  for (const { name, html } of pages) {
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+    assert.deepEqual(dupes, [], name);
+  }
+});
+
+test('each Shot figure ends with its figcaption (valid figure content)', () => {
+  for (const { name, html } of pages) {
+    for (const [figure] of html.matchAll(/<figure class="shot[\s"][\s\S]*?<\/figure>/g)) {
+      assert.match(figure, /<\/figcaption>\s*<\/figure>$/, name);
+    }
+  }
+});
+
+// The one public email: the CV alias, on the print CV pages only (the PDFs are made from them). ATS tools need a contact.
+const CV_EMAIL = 'datkowski.lukasz+cv@gmail.com';
+
 test('pages contain no email address and no phone number (private data)', () => {
   for (const { name, html } of pages) {
-    assert.doesNotMatch(html, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, `${name}: email`);
+    const rest = CV_VARIANTS.some((v) => name === `${v.path}index.html`) ? html.replaceAll(CV_EMAIL, '') : html;
+    assert.doesNotMatch(rest, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, `${name}: email`);
     assert.doesNotMatch(html, /\+?\d{2,3}[ -]?\d{3}[ -]?\d{3}[ -]?\d{3}\b/, `${name}: phone`);
   }
 });
@@ -86,12 +115,27 @@ test('the serif numerals use oldstyle figures without tabular-nums', () => {
   }
 });
 
-test('the main nav links to Sidequests on every page', () => {
+test('the main nav links to Portfolio on every page', () => {
   for (const { name, html } of pages) {
     const nav = html.match(/<nav aria-label="Main">[\s\S]*?<\/nav>/)?.[0] ?? '';
-    assert.ok(nav.includes(`href="${base}/sidequests/"`), name);
+    assert.ok(nav.includes(`href="${base}/portfolio/"`), name);
   }
-  for (const p of ['sidequests/index.html', 'sidequests/brandbook/index.html', 'sidequests/font-analysis/index.html', 'sidequests/vitraj/index.html', 'sidequests/precog/index.html', 'sidequests/kindle-writer/index.html']) assert.ok(existsSync(join(dist, p)), `missing ${p}`);
+  for (const p of ['portfolio/index.html', ...PROJECTS.map((id) => `portfolio/${id}/index.html`)]) assert.ok(existsSync(join(dist, p)), `missing ${p}`);
+});
+
+test('each old /sidequests/ URL redirects to its /portfolio/ URL', () => {
+  assert.equal(redirects.length, OLD.length, 'only the old URLs are redirect pages');
+  for (const id of OLD) {
+    const html = redirects.find((p) => p.name === `sidequests/${id}index.html`)?.html ?? '';
+    const target = `${base}/portfolio/${id}`;
+    assert.ok(html.includes(`<meta http-equiv="refresh" content="0;url=${target}">`), `sidequests/${id}`);
+  }
+});
+
+test('the portfolio says that it holds personal projects, not client work', () => {
+  const html = pages.find((p) => p.name === 'portfolio/index.html')?.html ?? '';
+  assert.match(html, /Personal projects/);
+  assert.match(html, /not client work/);
 });
 
 test('the header logo and the favicon are the fat brandmark', () => {
@@ -116,9 +160,9 @@ test('every page has the theme switch, hidden until JS shows it', () => {
   }
 });
 
-test('each project sidequest links its source in the intro and jumps to "Try it"', () => {
-  for (const id of ['vitraj', 'font-analysis', 'precog', 'kindle-writer']) {
-    const html = pages.find((p) => p.name === `sidequests/${id}/index.html`)?.html ?? '';
+test('each portfolio project links its source in the intro and jumps to "Try it"', () => {
+  for (const id of ['lato-var', 'vitraj', 'font-analysis', 'precog', 'kindle-writer']) {
+    const html = pages.find((p) => p.name === `portfolio/${id}/index.html`)?.html ?? '';
     const links = html.match(/<ul class="head-links"[^>]*>.*?<\/ul>/s)?.[0] ?? '';
     assert.match(links, /href="https:\/\/github\.com\/usqr\//, id);
     assert.match(links, /href="#try"/, id);
@@ -132,10 +176,45 @@ test('the print CV links the website', () => {
 });
 
 test('the PDF CV links download the file', () => {
-  for (const name of ['index.html', 'colophon/index.html']) {
+  for (const name of ['index.html', 'colophon/index.html', ...CV_VARIANTS.map((v) => `${v.path}index.html`)]) {
     const html = pages.find((p) => p.name === name)?.html ?? '';
-    const links = html.match(new RegExp(`<a [^>]*href="${base}/${CV_PDF}"[^>]*>`, 'g')) ?? [];
-    assert.ok(links.length > 0, name);
-    for (const a of links) assert.match(a, /\sdownload[\s>=]/, name);
+    for (const { pdf } of CV_VARIANTS) {
+      const links = html.match(new RegExp(`<a [^>]*href="${base}/${pdf}"[^>]*>`, 'g')) ?? [];
+      assert.ok(links.length > 0, `${name}: ${pdf}`);
+      for (const a of links) assert.match(a, /\sdownload[\s>=]/, name);
+    }
+  }
+});
+
+test('each print CV version has its own headline', () => {
+  for (const v of CV_VARIANTS) {
+    const html = pages.find((p) => p.name === `${v.path}index.html`)?.html ?? '';
+    assert.ok(html.includes(`<p class="hybrid">${v.headline.join(' · ')}</p>`), v.id);
+  }
+});
+
+test('the home page has schema.org Person data, without email or phone', () => {
+  const html = pages.find((p) => p.name === 'index.html')?.html ?? '';
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  assert.equal(blocks.length, 1);
+  const person = JSON.parse(blocks[0][1]);
+  assert.equal(person['@type'], 'Person');
+  assert.equal(person.name, 'Łukasz Datkowski');
+  assert.equal(person.address.addressLocality, 'Warsaw');
+  assert.ok(person.jobTitle && person.worksFor?.name, 'current role');
+  assert.ok(person.knowsAbout.includes('JavaScript'));
+  assert.ok(person.sameAs.some((h) => h.includes('linkedin.com')));
+  assert.equal(person.email, undefined);
+  assert.equal(person.telephone, undefined);
+});
+
+test('each print CV ends with the consent clause in Polish (klauzula RODO)', () => {
+  for (const v of CV_VARIANTS) {
+    const html = pages.find((p) => p.name === `${v.path}index.html`)?.html ?? '';
+    const consent = html.match(/<p class="consent" lang="pl">([^<]+)<\/p>/);
+    assert.ok(consent, v.id);
+    assert.match(consent[1], /^Wyrażam zgodę na przetwarzanie moich danych osobowych.*\(RODO\)\.$/);
+    // Last text of the CV: after Languages, so ATS tools read it last.
+    assert.ok(html.indexOf(consent[0]) > html.indexOf('id="p-lang"'), v.id);
   }
 });

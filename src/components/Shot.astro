@@ -1,9 +1,11 @@
 ---
-// A screenshot with a caption. The image links to the full-size file.
+// A screenshot with a caption. A click on the image opens the full-size image in a native <dialog>.
+// No JavaScript: the buttons use invoker commands (commandfor + command).
+import '../styles/figures.css';
 import { u } from '../lib/url';
 
 interface Props {
-  /** Site path of the image, for example /sidequests/vitraj/gallery.avif */
+  /** Site path of the image, for example /portfolio/vitraj/gallery.avif */
   src: string;
   alt: string;
   width: number;
@@ -16,8 +18,20 @@ interface Props {
   margin?: boolean;
 }
 const { src, alt, width, height, title, caption, narrow = false, margin = true } = Astro.props;
+// One dialog for each image. The id comes from the image path, so it is stable between builds.
+// tests/dist.test.mjs makes sure that each id is unique on its page.
+const id = 'shot-' + src.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
 ---
 <figure class:list={['shot', { narrow, sub: margin }]}>
-  <a href={u(src)}><img src={u(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async"></a>
+  <button type="button" class="shot-open" commandfor={id} command="show-modal" aria-haspopup="dialog">
+    <span class="sr-only">Open the full-size image: </span>
+    <img src={u(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async">
+  </button>
+  <dialog id={id} class="shot-dialog" closedby="any" aria-label={title} style={`--w: ${width}; --h: ${height}`}>
+    <button type="button" class="shot-close" commandfor={id} command="close">
+      <span class="sr-only">Close the full-size image: </span>
+      <img src={u(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async">
+    </button>
+  </dialog>
   <figcaption><strong>{title}</strong>{caption}</figcaption>
 </figure>

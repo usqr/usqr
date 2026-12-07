@@ -1,4 +1,4 @@
-/* Brandbook page (/sidequests/brandbook/). Loads after site.css on this page only.
+/* Brandbook page (/portfolio/brandbook/). Loads after site.css on this page only.
  * Tiles and swatches show fixed brand colors (--usqr-*): they do not change with the theme. */
 
 /* ---------- Brand color helpers ---------- */
@@ -27,26 +27,13 @@
 .bb-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.3em; }
 .bb-title > span { font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
 .bb-title-mark { inline-size: 0.95em; color: var(--accent); }
-.un { font-family: var(--font-sans); font-weight: 300; }
+.un { font-family: var(--font-sans); font-weight: 200; } /* LatoVar Thin, as Lato Thin in the print brandbook */
 .sq { font-family: var(--font-sans); font-weight: 400; }
 /* Logotype: the original gold in the two themes. WCAG 1.4.3 has no contrast minimum for logotypes. */
 .bb-title .sq { color: var(--usqr-gold); }
 
-.bb-flow { max-width: var(--measure); }
-.bb-flow > * + * { margin-top: var(--space-4); }
-.bb-flow h3 { margin-top: var(--space-8); font-size: var(--s1); }
-.bb-flow h3 + * { margin-top: var(--space-3); }
-.bb-note { font-size: var(--text-sm); color: var(--fg-2); }
+.bb-dl { display: inline-block; padding-block: 0.1875rem; } /* a link alone on its line: 24px target (WCAG 2.5.8) */
 .bb-cap { margin-top: var(--space-2); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--meta); }
-.bb-list { padding-inline-start: 1.2em; list-style: square; }
-.bb-list li + li { margin-top: var(--space-2); }
-.bb-list li::marker { color: var(--meta); }
-
-.bb-facts { display: grid; gap: var(--space-2) var(--space-5); padding-top: var(--space-4); border-top: 2px solid var(--fg); }
-.bb-facts div { display: grid; gap: 0 var(--space-5); }
-@media (min-width: 768px) { .bb-facts div { grid-template-columns: 9rem minmax(0, 1fr); } }
-.bb-facts dt { font-family: var(--font-serif); font-weight: var(--w-serif-bold); }
-.bb-facts dd { margin: 0; color: var(--fg-2); }
 
 /* ---------- Tiles: logo and pattern ---------- */
 .bb-tiles { display: grid; gap: var(--space-4); }
@@ -71,7 +58,7 @@
 /* ---------- Brandmark ---------- */
 .bb-weights { display: grid; gap: var(--space-6); }
 @media (min-width: 768px) { .bb-weights { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.bb-weights h3 { margin-top: var(--space-3); }
+.copy .bb-weights h3 { margin-top: var(--space-3); }
 .bb-weights p { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--fg-2); }
 .bb-weight-sizes { display: flex; align-items: flex-end; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--rule); color: var(--accent); }
 .s96 { inline-size: 96px; } .s48 { inline-size: 48px; } .s24 { inline-size: 24px; } .s16 { inline-size: 16px; }
@@ -83,14 +70,11 @@
 .bb-mark-colors .mark { inline-size: 40px; }
 
 /* ---------- Color swatches: folded-corner cards (brandbook p2) ---------- */
-.fold { position: relative; }
-.fold::after { content: ""; position: absolute; inset-block-start: 0; inset-inline-end: 0;
-  border-style: solid; border-width: 0 var(--corner-fold) var(--corner-fold) 0; border-color: transparent var(--fg) transparent transparent; }
-.bb-group h3 { margin-top: var(--space-6); }
+.copy .bb-group h3 { margin-top: var(--space-6); }
 .bb-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
 .bb-swatch { padding: var(--space-2) var(--space-2) var(--space-3); border: var(--rule); background: var(--bg); }
 .bb-swatch .chip { display: flex; align-items: flex-end; aspect-ratio: 1.25; padding: var(--space-2) var(--space-3); }
-/* Swatch name: Lato Light, large text (3 : 1 contrast or more on its color) */
+/* Swatch name: LatoVar Light, large text (3 : 1 contrast or more on its color) */
 .bb-swatch .chip span { font-family: var(--font-sans); font-weight: 300; font-size: 1.75rem; line-height: 1; }
 .bb-swatch dl { display: grid; gap: 0; margin-top: var(--space-3); padding-inline: var(--space-1); font-size: var(--text-xs); }
 .bb-swatch dl div { display: flex; gap: var(--space-2); }
@@ -110,18 +94,26 @@
 .bb-spec figcaption strong { color: var(--fg); }
 .spec-row { margin-top: var(--space-2); font-size: var(--s1); }
 .spec-bitter .spec-num { font-weight: var(--w-serif); font-variant-numeric: oldstyle-nums; letter-spacing: 0.06em; }
-.w300 { font-weight: 300; } .w700 { font-weight: 700; }
+/* LatoVar: the "Aa" sweeps from Hairline to Black. Static when the user prefers reduced motion. */
+@property --spec-w { syntax: "<number>"; inherits: true; initial-value: 400; }
+@keyframes spec-w { from { --spec-w: 100; } to { --spec-w: 900; } }
+.spec-var span { font-weight: var(--spec-w); }
+.spec-var { animation: spec-w 5s ease-in-out infinite alternate; }
+.spec-var span + span { animation: spec-w 5s ease-in-out -5s infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .spec-var, .spec-var span + span { animation: none; } .spec-var span:first-child { --spec-w: 200; } .spec-var span + span { --spec-w: 700; } }
+.spec-ramp { display: flex; flex-wrap: wrap; gap: 0 0.5em; font-variant-numeric: lining-nums; }
 .bb-pair { font-family: var(--font-sans); font-size: var(--s4); line-height: 1.1; }
+.bb-pair .light { font-weight: 300; } .bb-pair .bold { font-weight: 700; }
 .bb-scale { display: grid; gap: var(--space-2); font-family: var(--font-serif); font-weight: var(--w-serif-bold); line-height: 1.1; }
 .bb-scale li { padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-soft); }
 
 /* ---------- Ornaments ---------- */
 .bb-orns { display: grid; gap: var(--space-6) var(--space-5); }
 @media (min-width: 640px) { .bb-orns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.bb-orns h3 { margin-top: var(--space-3); }
+.copy .bb-orns h3 { margin-top: var(--space-3); }
 .bb-orns p { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--fg-2); }
 .bb-orn { display: grid; place-items: center; margin: 0; block-size: 9rem; box-shadow: inset 0 0 0 1px var(--border); background: var(--bg); }
-.bb-orn img { inline-size: 7rem; block-size: auto; }
+.bb-orn img { inline-size: 8rem; block-size: auto; }
 .fold-demo { inline-size: 6rem; aspect-ratio: 1.25; border: var(--rule); background: var(--surface-warm); }
 /* Corner label: the brandbook page header, small */
 .bb-corner { position: relative; overflow: hidden; }
@@ -140,8 +132,8 @@
 :root[data-theme="dark"] .bb-portrait img { filter: invert(1); mix-blend-mode: screen; }
 
 /* ---------- Rules ---------- */
-.bb-rules { display: grid; gap: var(--space-6); max-width: none; }
-.bb-rules > * + * { margin-top: 0; }
+.bb-rules.copy { display: grid; gap: var(--space-6); max-width: none; }
+.bb-rules.copy > * + * { margin-top: 0; }
 @media (min-width: 768px) { .bb-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.bb-rules h3 { margin-top: 0; padding-top: var(--space-3); border-top: 2px solid var(--fg); }
+.bb-rules.copy h3 { margin-top: 0; padding-top: var(--space-3); border-top: 2px solid var(--fg); }
 .bb-dont li::marker { color: var(--danger); }

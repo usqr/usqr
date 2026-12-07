@@ -1,0 +1,8 @@
+---
+// One item of a dated list (Rows): the when column (year, period, org) and the what column (title, text, tags).
+interface Props {
+  id?: string;
+}
+const { id } = Astro.props;
+---
+<li class="row" id={id}><div class="when"><slot name="when" /></div><div class="what"><slot /></div></li>

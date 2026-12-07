@@ -1,0 +1,122 @@
+---
+import Project from '../../layouts/Project.astro';
+import Facts from '../../components/Facts.astro';
+import Fact from '../../components/Fact.astro';
+import Section from '../../components/Section.astro';
+import Chart from '../../components/Chart.astro';
+import Flow from '../../components/Flow.astro';
+import Stats from '../../components/Stats.astro';
+import { numberSections } from '../../lib/format';
+import '../../styles/figures.css';
+
+const repo = 'https://github.com/usqr/CLIprecog';
+const release = 'https://github.com/usqr/CLIprecog/releases/tag/v0.1.0';
+const upstream = 'https://github.com/aws/amazon-q-developer-cli-autocomplete';
+const fig = 'https://github.com/withfig/autocomplete';
+
+const s = numberSections([
+  { id: 'story', title: 'Story' },
+  { id: 'look', title: 'How it looks' },
+  { id: 'how', title: 'How it works' },
+  { id: 'history', title: 'History' },
+  { id: 'try', title: 'Try it' },
+] as const);
+
+const stats = [
+  ['Upstream commits', '879'],
+  ['My commits', '20'],
+  ['Lines removed', '211k'],
+  ['Completion specs', '700+'],
+] as const;
+
+const steps = [
+  ['Your shell', 'zsh, bash, or fish, with a small hook.'],
+  ['figterm', 'A pseudo-terminal around the shell. It reads the command line at each key.'],
+  ['fig_desktop', 'A native app (Tao + Wry) draws a window at the cursor.'],
+  ['Autocomplete', 'A React view reads the specs and shows the suggestions.'],
+] as const;
+
+const quarters = [
+  { label: 'Q4 2024', value: 111 },
+  { label: 'Q1 2025', value: 239 },
+  { label: 'Q2 2025', value: 426 },
+  { label: 'Q3 2025', value: 72 },
+  { label: 'Q4 2025', value: 31 },
+  { label: 'Q1 2026', value: 0 },
+  { label: 'Q2 2026', value: 27 },
+];
+
+const removed = [
+  { label: 'Login and AWS clients', value: 204272 },
+  { label: 'Updater', value: 4029 },
+  { label: 'Old test snapshots', value: 2832 },
+  { label: 'Chat, Inline, Translate', value: 224 },
+];
+
+const history = [
+  ['Before 2024', 'Fig makes IDE-style autocomplete for the terminal. Amazon buys Fig in 2023, and the code becomes part of Amazon Q Developer CLI.'],
+  ['Oct 2024', 'AWS releases the source under MIT or Apache 2.0.'],
+  ['2025', 'Most upstream work goes into the AI chat and agent features. The autocomplete stays, but it needs an AWS login.'],
+  ['6–7 May 2026', 'I fork it, rename it to Precog, and release v0.1.0. The goal: only the local dropdown, without AWS.'],
+  ['19 May 2026', 'I remove the updater and then the login. The login removal deletes about 204,000 lines, most of them generated AWS clients.'],
+  ['29 May – 3 Jun 2026', 'The popup icons show again. A patch for Wry fixes the webview on macOS. All CI jobs are green on Rust 1.88. The Chat, Inline, and Translate tabs go away.'],
+  ['23 Jun 2026', 'The shell setup stops loading a plugin that no longer exists.'],
+] as const;
+---
+<Project title="Precog" description="Precog: IDE-style autocomplete for zsh, bash, and fish. My fork of the Amazon Q autocomplete, without AWS."
+  lede="Autocomplete for the terminal, as in an IDE. A dropdown shows the subcommands, options, and arguments while you type."
+  links={[['Release v0.1.0', release], ['Source on GitHub', repo]]}>
+
+  <Section {...s.story}>
+    <div class="copy">
+      <p>Fig made a good autocomplete for the terminal. After Amazon bought Fig, the dropdown became part of <a href={upstream}>Amazon Q Developer CLI</a>, and it needed an AWS login. I only wanted the dropdown.</p>
+      <p>The source is open, so I forked it and named the fork Precog. Then I removed all parts that talk to AWS: the login, the updater, the telemetry clients, and the AI tabs.</p>
+      <p>The repository is large: Rust crates, TypeScript packages, and a vendored webview. Most of my work was to delete code with care and keep the build and the tests green.</p>
+      <Facts>
+        <Fact term="Forked">May 2026, from the Amazon Q autocomplete (originally <a href={fig}>withfig/autocomplete</a>)</Fact>
+        <Fact term="Stack">Rust 1.88, Tao + Wry, React, TypeScript, protobuf</Fact>
+        <Fact term="Shells">zsh, bash, fish on macOS and Linux</Fact>
+        <Fact term="License">MIT or Apache 2.0, as upstream. Not affiliated with AWS.</Fact>
+      </Facts>
+    </div>
+    <Stats items={stats} />
+  </Section>
+
+  <Section {...s.look}>
+    <figure class="term">
+      <div class="term-win" aria-hidden="true">
+        <p><span class="term-prompt">~/usqr $</span> git ch<span class="term-caret"></span></p>
+        <div class="term-pop">
+          <ul role="list">
+            <li aria-current="true"><span class="ico">›</span><b>checkout</b><i>Switch branches or restore working tree files</i></li>
+            <li><span class="ico">›</span><b>cherry-pick</b><i>Apply the changes introduced by some existing commits</i></li>
+          </ul>
+          <p class="desc">Switch branches or restore working tree files</p>
+        </div>
+      </div>
+      <figcaption><strong>The dropdown, after “git ch”.</strong> This is a drawing in HTML, not a screenshot. The two suggestions and their descriptions come from the git spec in the repository. Tab or Enter puts the selected word on the command line.</figcaption>
+    </figure>
+  </Section>
+
+  <Section {...s.how}>
+    <Flow label="From a key press to the dropdown" steps={steps}
+      caption="The parts send messages to each other with protobuf. The specs are files that describe each command: its subcommands, options, and arguments." />
+  </Section>
+
+  <Section {...s.history}>
+    <div class="copy">
+      <Facts items={history} />
+    </div>
+    <Chart caption="Commits in the repository for each quarter" unit="commits" data={quarters} mark={[2, 6]}
+      note="The commits until 2025 are upstream work by AWS. The 27 commits in Q2 2026 are mine (20) and their merges." />
+    <Chart kind="bars" caption="Lines that I removed, by part" unit="lines" data={removed} mark={[0, 1, 2, 3]}
+      note="The login removal is large because it deleted the generated AWS API clients." />
+  </Section>
+
+  <Section {...s.try}>
+    <div class="copy">
+      <p>There are no binaries yet, so build it from the source with Rust, Node, and pnpm. Then run <code>precog setup</code> and open a new terminal. <a href={release}>Release v0.1.0</a> marks the first version of the fork.</p>
+      <p>For the build steps, <a href={repo}>read the source on GitHub</a>.</p>
+    </div>
+  </Section>
+</Project>

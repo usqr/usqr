@@ -1,0 +1,8 @@
+---
+// One item of Facts with a rich description: the slot is the description.
+interface Props {
+  term: string;
+}
+const { term } = Astro.props;
+---
+<div><dt>{term}</dt><dd><slot /></dd></div>

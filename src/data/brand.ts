@@ -67,3 +67,4 @@ export const logoSchemes = [
   { id: 'coal-snow', label: 'Supplementary on snow', ground: 'snow', mark: 'coal', un: 'gold', square: 'coal' },
   { id: 'snow-coal', label: 'Supplementary on coal', ground: 'coal', mark: 'snow', un: 'gold', square: 'snow' },
 ] as const;
+export type LogoScheme = (typeof logoSchemes)[number];

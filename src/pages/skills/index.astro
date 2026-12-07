@@ -1,8 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Section from '../../components/Section.astro';
 import { areas } from '../../data/skills';
 import { getSkillsWithPages } from '../../lib/content';
-import { countLabel } from '../../lib/format';
+import { countLabel, pad2 } from '../../lib/format';
 import { skillUrl } from '../../lib/url';
 
 const withPages = await getSkillsWithPages();
@@ -10,19 +12,15 @@ const sections = areas.map((area) => ({ area, items: withPages.filter(({ skill }
 ---
 <Base title="Skills" description="Skills grouped by area, with the posts and roles that show each one.">
   <div class="wrap">
-    <header class="page-head mgrid">
-      <p class="kicker m"><span class="usq" aria-hidden="true"></span>Skills</p>
-      <div><h1>What I work with</h1><p class="lede">Skills grouped by area. Each skill links to the posts and roles that show it.</p></div>
-    </header>
+    <PageHead kicker="Skills" title="What I work with" lede="Skills grouped by area. Each skill links to the posts and roles that show it." />
     {sections.map(({ area, items }, i) => (
-      <section class="sec mgrid" id={area.id} aria-labelledby={`${area.id}-h`}>
-        <div class="sec-head sub"><span class="num m" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h2 id={`${area.id}-h`}>{area.name}</h2></div>
+      <Section id={area.id} num={pad2(i + 1)} title={area.name}>
         <ul class="skill-list" role="list">
           {items.map(({ skill, posts }) => (
             <li><a href={skillUrl(skill.id)}>{skill.name}</a><span class="cnt">{posts.length > 0 && countLabel(posts.length, 'post')}</span></li>
           ))}
         </ul>
-      </section>
+      </Section>
     ))}
   </div>
 </Base>

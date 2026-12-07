@@ -46,6 +46,12 @@ body { font-variant-numeric: oldstyle-nums;
   font-family: var(--font-sans); font-size: var(--text-md); font-weight: var(--body-weight); line-height: var(--body-leading);
   overflow-x: clip; overflow-wrap: break-word;
 }
+/* A short page: the main area grows, and the footer stays at the bottom of the viewport. */
+@media screen {
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  body > * { flex: none; }
+  body > main { flex: 1 0 auto; }
+}
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 :where(ul, ol)[class] { list-style: none; padding: 0; }
 h1, h2, h3 { font-family: var(--font-serif); font-weight: var(--w-serif-bold); line-height: var(--leading-heading); text-wrap: balance; }
@@ -53,7 +59,7 @@ p { text-wrap: pretty; }
 strong, b { font-weight: 700; }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--usqr-sky); outline-offset: 2px; border-radius: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   a { transition: color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), text-decoration-color var(--motion-fast) var(--ease-standard); }
 }
@@ -70,10 +76,43 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 /* Unsquare mark: a square with one rounded corner (brandbook). Decoration only. */
 .usq { display: inline-block; flex: none; width: var(--usq); height: var(--usq); background: var(--accent); border-radius: 0 calc(var(--usq) * 0.5) 0 0; }
 
-/* Brand lattice: 45° lines with hard stops (no visual gradient). Hero and footer only. */
-.lattice { background-color: var(--bg); background-image:
-  repeating-linear-gradient(45deg, var(--pattern-line) 0 1px, transparent 1px 24px),
-  repeating-linear-gradient(-45deg, var(--pattern-line) 0 1px, transparent 1px 24px); }
+/* Brand lattice: 45° lines with hard stops (no visual gradient). Hero and footer only.
+   The 64px tile is a whole number of pixels, so each crossing and each line rasterizes in the same way.
+   ::before is the brandbook peel on one random cell. The script sets data-peel, --cell-x, and --cell-y.
+   The artwork is 56px by 48px. The top corner of the peel is 20px from its left and 4px from its top, plus half of the line.
+   The fold is on the lattice line through the top corner, so a scale from that corner keeps the fold on the line.
+   When you scroll, the script sets --lift from 0 to 1: the peel opens more. When the scroll stops, a spring takes it back.
+   z-index: -1 in the isolated box puts the peel below the text and above the lines. */
+.lattice {
+  --line: transparent calc(50% - 0.5px), var(--pattern-line) 0 calc(50% + 0.5px), transparent 0;
+  isolation: isolate;
+  background:
+    linear-gradient(45deg, var(--line)) 0 var(--lattice-y, 0px) / 64px 64px,
+    linear-gradient(-45deg, var(--line)) 0 var(--lattice-y, 0px) / 64px 64px,
+    var(--bg);
+}
+.lattice[data-peel]::before {
+  content: "";
+  position: absolute; z-index: -1;
+  left: calc(var(--cell-x, 0px) + 12px); top: calc(var(--cell-y, 0px) + var(--lattice-y, 0px) - 4px);
+  width: 56px; height: 48px;
+  background: var(--peel, none) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+  transform-origin: 20px 4.5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The spring is a linear() curve. A browser without linear() keeps the cubic-bezier() line, a single overshoot. */
+  .lattice[data-peel]::before {
+    transform: scale(calc(1 + var(--lift, 0) * 0.25));
+    transition: transform var(--motion-slow) cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-timing-function: linear(0, 0.433, 0.907, 1.205, 1.284, 1.209, 1.081, 0.977, 0.93, 0.933, 0.962, 0.994, 1.014, 1.019, 1.014, 1.005, 0.998, 0.995, 0.995, 0.998, 1);
+  }
+}
+[data-peel="gold"] { --peel: url("/brand/peel-gold.svg"); }
+[data-peel="sky"] { --peel: url("/brand/peel-sky.svg"); }
+[data-peel="lava"] { --peel: url("/brand/peel-lava.svg"); }
+[data-peel="sun"] { --peel: url("/brand/peel-sun.svg"); }
+.hero-d2, .site-foot { position: relative; }
 
 /* ---------- Header and nav (gold flowline under the header) ---------- */
 .site-head { border-bottom: 2px solid var(--accent); }
@@ -84,17 +123,23 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 .brand .light { font-weight: 300; }
 .brand .bold { font-weight: 700; }
 .nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
-.nav a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding-inline: var(--space-1);
+.nav a { --gap: var(--space-2); position: relative; display: inline-flex; align-items: center; gap: var(--gap); min-height: 44px; padding-inline: var(--space-1);
          color: var(--fg-2); text-decoration: none; font-size: var(--text-sm); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 /* Vertical bar before the label, as the standfirst border. Each link keeps the space, so the labels do not move. */
 .nav a::before { content: ""; flex: none; inline-size: 4px; block-size: 1.25em; background: transparent; }
 /* Phones: four items stay on one line (358px at a 390px viewport). Tap targets keep 44px height. */
 @media (max-width: 479px) {
   .nav { gap: 0; }
-  .nav a { gap: var(--space-1); font-size: var(--text-xs); letter-spacing: 0.04em; }
+  .nav a { --gap: var(--space-1); font-size: var(--text-xs); letter-spacing: 0.04em; }
 }
 .nav a:hover { color: var(--fg); }
-.nav a:hover::before { background: var(--border); }
+/* A touch screen keeps :hover after a tap, thus only a mouse or a trackpad gets the underline on hover. */
+/* Hover and keyboard focus: a gold line under the label. It draws from left to right (Motion, below).
+   It starts after the bar and the gap, so it is only under the text. The print chip uses ::after for its hint. */
+.nav li:not(.print-chip) a::after { content: ""; position: absolute; left: calc(var(--space-1) + 4px + var(--gap)); right: var(--space-1);
+                                    bottom: 10px; block-size: 2px; background: var(--accent); scale: 0 1; transform-origin: left; }
+.nav li:not(.print-chip) a:focus-visible::after { scale: 1 1; }
+@media (hover: hover) { .nav li:not(.print-chip) a:hover::after { scale: 1 1; } }
 /* Current page: coal in light (gold on snow is 1.88, below 3:1 non-text contrast), original gold in dark (7.62). */
 .nav a[aria-current="page"] { color: var(--fg); }
 .nav a[aria-current="page"]::before { background: var(--current-bar); }
@@ -116,6 +161,30 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 .theme-switch[aria-checked="true"] .theme-knob { transform: translateX(16px); background: var(--accent); }
 .theme-switch:hover::before { border-color: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .theme-knob { transition: none; } }
+
+/* Semi-sticky header: only with JS (data-nav on <html>). It hides on scroll down and shows on scroll up.
+   Keyboard focus in the header always shows it. scroll-padding keeps anchor targets and focus below the header. */
+:root[data-nav] { scroll-padding-top: var(--head-h, 0px); }
+:root[data-nav] .site-head { position: sticky; top: 0; z-index: 5; background: var(--bg);
+                             transition: translate var(--motion-base) var(--ease-standard); }
+:root[data-nav="hide"] .site-head:not(:focus-within) { translate: 0 -100%; }
+
+/* Print chip: the Cmd/Ctrl+P key label after "CV". It is a link to the print CV.
+   JS removes [hidden]. Only devices with a mouse or a trackpad show it. It never prints. */
+.print-chip { display: none; }
+@media (hover: hover) and (pointer: fine) { .print-chip:not([hidden]) { display: flex; } }
+.nav .print-chip a { position: relative; padding-inline: 0; }
+.nav .print-chip a::before { content: none; }
+.print-chip kbd { padding: 0.1em 0.45em; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 0 0.5em 0 0;
+                  background: var(--bg); color: var(--fg-2); font: 600 var(--text-xs)/1.4 var(--font-sans); letter-spacing: 0.04em; white-space: nowrap; }
+.print-chip a:hover kbd, .print-chip a:focus-visible kbd { border-color: var(--fg-2); color: var(--fg); }
+/* Hint: "Print CV" under the chip on hover and keyboard focus. It repeats the link name and covers no content,
+   so it has no Esc dismiss (WCAG 1.4.13 risk accepted). */
+.print-chip a::after { content: attr(data-hint); position: absolute; top: calc(100% - 0.25rem); left: 50%; translate: -50% 0; z-index: 1;
+                       padding: 0.2em 0.5em; border-radius: 0 0.5em 0 0; background: var(--fg); color: var(--bg);
+                       font-size: var(--text-xs); letter-spacing: 0.04em; white-space: nowrap; pointer-events: none;
+                       opacity: 0; transition: opacity var(--motion-base) var(--ease-standard); }
+.print-chip a:hover::after, .print-chip a:focus-visible::after { opacity: 1; }
 
 /* ---------- Shared type pieces ---------- */
 .kicker { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-serif); font-weight: var(--w-serif); font-size: var(--text-xs);
@@ -213,7 +282,6 @@ ul.hl li::marker { color: var(--meta); }
   .mgrid > .sub, .sub > .sub, .mgrid > .full { grid-column: margin-start / text-end; }
   .sec-head.sub > * { grid-row: 1; }
 
-  .mgrid > .kicker.m { align-self: start; justify-content: flex-end; padding-top: var(--space-3); }
   .mgrid > .m:has(.kicker) .kicker { justify-content: flex-end; padding-top: var(--space-3); }
 
   .sec-head.sub { align-items: end; margin-bottom: var(--space-8); }
@@ -224,7 +292,7 @@ ul.hl li::marker { color: var(--meta); }
    D2 bold diagonal (CV page): compound 6 & 4 grid (Gerstner), √2 scale, one 45° band
    12 tracks. 6-grid lines: 0 2 4 6 8 10 12. 4-grid lines: 0 3 6 9 12.
    ===================================================================== */
-.hero-d2 { position: relative; overflow: clip; border-bottom: var(--rule); }
+.hero-d2 { overflow: clip; border-bottom: var(--rule); }
 .hero-d2 .wrap { padding-block: var(--space-8); }
 .hero-d2 .wrap > * + * { margin-top: var(--space-5); }
 .hero-d2 .name { font-size: var(--s7); }
@@ -264,7 +332,9 @@ ul.hl li::marker { color: var(--meta); }
 
   /* Sections: vertical label on the 6-grid, body on the 4-grid */
   .d2 .sec-label { grid-column: s6-1 / s6-2; align-self: start; position: sticky; top: var(--space-6);
-                   flex-direction: column; align-items: flex-start; margin-bottom: 0; }
+                   flex-direction: column; align-items: flex-start; margin-bottom: 0;
+                   transition: top var(--motion-base) var(--ease-standard); }
+  :root[data-nav="show"] .d2 .sec-label { top: calc(var(--head-h, 0px) + var(--space-6)); }
   .d2 .sec-label h2 { writing-mode: vertical-rl; font-size: var(--s2); letter-spacing: 0.08em; text-transform: uppercase; }
   .d2 .sec-label .num { font-size: var(--s3); }
   .d2 .sec-body { grid-column: s6-2 / end; display: grid; grid-template-columns: subgrid; row-gap: var(--space-6); }
@@ -373,7 +443,18 @@ th { font-family: var(--font-serif); font-weight: var(--w-serif-bold); border-bo
 .skill-list a, .go-links a { flex: 1; display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-serif); font-weight: var(--w-serif-bold); }
 .skill-list .cnt { font-size: var(--text-xs); color: var(--meta); white-space: nowrap; }
 .empty { color: var(--fg-2); max-width: var(--measure); }
-.prose-p { max-width: var(--measure); }
+/* Accordion: native details with a shared name, no JS. The marker turns from + to −. */
+.accordion { border-top: 1px solid var(--border); }
+.accordion details { border-bottom: 1px solid var(--border); }
+.accordion summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 44px;
+                     font-family: var(--font-serif); font-weight: var(--w-serif-bold); list-style: none; cursor: pointer; }
+.accordion summary::-webkit-details-marker { display: none; }
+.accordion summary::after { content: "+"; content: "+" / ""; flex: none; color: var(--accent-text); }
+.accordion details[open] > summary::after { content: "−"; content: "−" / ""; }
+.accordion summary:hover { color: var(--accent-text); }
+.accordion summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.accordion details > p { padding-block-end: var(--space-4); }
+@media print { .accordion details::details-content { content-visibility: visible; block-size: auto; } .accordion summary::after { display: none; } }
 
 /* ---------- Print (web pages). The designed PDF is /cv/ with print.css. ---------- */
 @page { size: A4; margin: 16mm 16mm 18mm; }
@@ -384,11 +465,62 @@ th { font-family: var(--font-serif); font-weight: var(--w-serif-bold); border-bo
   body { font-size: 10.5pt; }
   .site-head, .site-foot, .skip, .band, .proof, .gc { display: none !important; }
   .lattice { background-image: none; }
+  .lattice::before { display: none; }
   .hero-d2 { position: static; }
   .sec { break-inside: auto; padding-block: 4mm; }
   .row { break-inside: avoid; }
   .sec-label { position: static !important; }
   .row .year { color: var(--fg-2); -webkit-text-stroke: 0; }
 }
+
+/* ---------- Motion: only when the visitor allows it. Never in print. ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Page transitions (same-origin navigation): the page cross-fades, the header stays in place. */
+  @view-transition { navigation: auto; }
+  .site-head { view-transition-name: site-head; }
+  ::view-transition-old(root) { animation: var(--motion-base) var(--ease-standard) both vt-out; }
+  ::view-transition-new(root) { animation: var(--motion-slow) var(--ease-standard) both vt-in; }
+
+  .nav li:not(.print-chip) a::after { transition: scale var(--motion-base) var(--ease-standard); }
+
+  /* Section heads: the number and the heading move up and fade in when they come into view.
+     A head that is already in view at load is in its end state. */
+  /* Use longhands for scroll-driven animations. The minifier merges a shorthand and animation-timeline into one shorthand, and Chromium drops it. */
+  @supports (animation-timeline: view()) {
+    :is(.sec-head, .sec-label) > * { animation-name: reveal; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    :is(.sec-head, .sec-label) > h2 { animation-range: entry 20% entry 100%; }
+    /* Lattice parallax in the CV hero: the lines and the peel move 24px down while the hero crosses the viewport, so they scroll slower than the page.
+       The peel uses the same --lattice-y, thus it stays on its cell. The footer has no space for a peel that moves, thus it does not drift. */
+    .hero-d2.lattice { animation-name: lattice-drift; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
+  }
+
+  /* Reading progress on a blog post: a line on the header rule fills from left to right as you scroll the page. */
+  @supports (animation-timeline: scroll()) {
+    .post-page .site-head { position: relative; }
+    .post-page .site-head::after {
+      content: ""; position: absolute; inset-inline: 0; inset-block-end: -2px; block-size: 2px;
+      background: var(--fg); transform-origin: left; scale: 0 1;
+      animation-name: read-progress; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root);
+      transition: translate var(--motion-base) var(--ease-standard);
+    }
+    /* When the header hides, the line moves 2px down, to the top edge of the viewport. Thus it stays visible. */
+    :root[data-nav="hide"] .post-page .site-head:not(:focus-within)::after { translate: 0 100%; }
+  }
+
+  /* Folded-corner cards: on hover the card moves up 2px and the fold opens a little more. Only for a mouse or a trackpad. */
+  @media (hover: hover) {
+    .fold { transition: translate var(--motion-fast) var(--ease-standard); }
+    .fold::after { transition: border-width var(--motion-fast) var(--ease-standard); }
+    .fold:hover { translate: 0 -2px; }
+    .fold:hover::after { border-width: 0 calc(var(--corner-fold) + 6px) calc(var(--corner-fold) + 6px) 0; }
+  }
+}
+@property --lattice-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes reveal { from { opacity: 0; translate: 0 0.75em; } }
+@keyframes lattice-drift { from { --lattice-y: -12px; } to { --lattice-y: 12px; } }
+@keyframes read-progress { to { scale: 1 1; } }
+@media print { :is(.sec-head, .sec-label) > *, .hero-d2.lattice { animation: none; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

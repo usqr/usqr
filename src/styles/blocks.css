@@ -1,0 +1,33 @@
+/* Shared blocks: small CSS patterns that any page can use. Load after tokens.css and site.css (Base.astro does it).
+ * Each block is listed on the web design system page (/portfolio/brandbook/web/), with its file.
+ * tests/ds.test.ts fails when a listed block is not in its file.
+ */
+
+/* Text column: the reading measure and a vertical rhythm. h3 starts a new group. */
+.copy { max-width: var(--measure); }
+.copy > * + * { margin-top: var(--space-4); }
+.copy h3 { margin-top: var(--space-8); font-size: var(--s1); }
+.copy h3 + * { margin-top: var(--space-3); }
+
+/* Small secondary text: a short comment on the section, a source, a warning. */
+.note { font-size: var(--text-sm); color: var(--fg-2); }
+
+/* Square bullets with quiet markers. */
+.bullets { padding-inline-start: 1.2em; list-style: square; }
+.bullets li + li { margin-top: var(--space-2); }
+.bullets li::marker { color: var(--meta); }
+
+/* Terms and descriptions on a top rule: facts, history, features (Facts.astro). */
+.facts { display: grid; gap: var(--space-2) var(--space-5); padding-top: var(--space-4); border-top: 2px solid var(--fg); }
+.facts div { display: grid; gap: 0 var(--space-5); }
+@media (min-width: 768px) { .facts div { grid-template-columns: 9rem minmax(0, 1fr); } }
+.facts dt { font-family: var(--font-serif); font-weight: var(--w-serif-bold); }
+.facts dd { margin: 0; color: var(--fg-2); }
+
+/* Folded corner (brandbook p2): a solid triangle on the top-right corner of a card. Decoration only. */
+.fold { position: relative; }
+.fold::after { content: ""; position: absolute; inset-block-start: 0; inset-inline-end: 0;
+  border-style: solid; border-width: 0 var(--corner-fold) var(--corner-fold) 0; border-color: transparent var(--fg) transparent transparent; }
+
+/* Text for screen readers only. */
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
