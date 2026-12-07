@@ -9,7 +9,7 @@
     - I migrate legacy pages to the design system, one block at a time, in small stacked pull requests.
     - I moved a blog to a dark theme and kept the light theme safe with Playwright parity tests.
     - "I run an AI-assisted review workflow: triage each finding, add a regression test for each fix, keep diffs small."
-  skills: [design-tokens, css, playwright, code-review]
+  skills: [design-tokens, css, playwright, code-review, accessibility, adobe-cc]
 - id: ckeditor
   title: Frontend Developer / UX Designer
   org: CKEditor
@@ -18,7 +18,7 @@
   highlights:
     - I designed and built web pages and UI, from the first sketch to production code.
     - I worked with designers and developers on shared components and tokens.
-  skills: [ux-research, ui-design, html, typescript]
+  skills: [ux-research, ui-design, html, typescript, accessibility, adobe-cc]
 - id: self-employed
   title: Web design and frontend
   org: Self-employed
@@ -33,12 +33,13 @@
   highlights:
     - I built a static HTML generator for more than 80 landing pages.
     - I made the print version of a PIM Core product catalog.
-  skills: [html, css, pim-core]
+  skills: [html, css, pim-core, adobe-cc]
 - id: displate
   title: Senior Web Developer
   org: Displate, via GWD concept
   start: "2019-02"
   end: "2019-05"
+  skills: [adobe-cc]
 - id: lionbridge-senior
   title: Senior Web Developer
   org: Lionbridge, for Cisco
@@ -46,7 +47,7 @@
   end: "2019-02"
   highlights:
     - I was the acting team lead. I onboarded and mentored new developers.
-  skills: [mentoring]
+  skills: [mentoring, adobe-cc]
 - id: lionbridge
   title: Web Developer
   org: Lionbridge, for Cisco
@@ -55,7 +56,7 @@
   highlights:
     - I built EMEAR pages for Cisco.com in AEM and checked them against the brand guidelines.
     - I gave trainings on typography and on AEM.
-  skills: [aem, typography, mentoring]
+  skills: [aem, typography, mentoring, adobe-cc]
 - id: zgoda
   title: IT Specialist / Assistant architect
   org: zgoda.net · Krzysztof Polkowski Architektura

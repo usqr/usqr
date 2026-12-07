@@ -108,6 +108,7 @@ const title = variant === CV_VARIANTS[0] ? 'Print CV' : `Print CV, ${variant.lab
         </dl>
       </section>
     </div>
+    <p class="consent" lang={profile.consent.lang}>{profile.consent.text}</p>
     <div class="sheet-foot screen-only" aria-hidden="true"><span>{fullName} · CV</span><span>Page 2 of {pages}</span></div>
   </div>
 </Base>

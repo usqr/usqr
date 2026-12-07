@@ -18,7 +18,7 @@ export const skills = [
   { id: 'typescript', name: 'TypeScript', area: 'frontend' },
   { id: 'astro', name: 'Astro', area: 'frontend' },
   { id: 'svg', name: 'SVG', area: 'frontend' },
-  { id: 'accessibility', name: 'Accessibility', area: 'frontend' },
+  { id: 'accessibility', name: 'Accessibility (WCAG)', area: 'frontend' },
   { id: 'web-performance', name: 'Web performance', area: 'frontend' },
   { id: 'playwright', name: 'Playwright', area: 'frontend' },
   { id: 'testing', name: 'Testing', area: 'frontend' },

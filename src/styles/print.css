@@ -70,6 +70,8 @@
 .p-langs { display: flex; flex-wrap: wrap; gap: 0 8mm; }
 .p-langs dt { display: inline; font-weight: 700; }
 .p-langs dd { display: inline; margin: 0; color: var(--fg-2); }
+/* Consent clause (klauzula RODO): the last text of the CV, at the foot of the last sheet, in small type. */
+.consent { padding-top: 2mm; border-top: 1px solid var(--border); font-size: 6.5pt; line-height: 1.35; color: var(--meta); text-wrap: pretty; }
 
 /* Phones and narrow windows: one column, no horizontal scroll */
 @media screen and (max-width: 860px) {
@@ -80,7 +82,7 @@
   .pg > *, .pg > .m, .pg > .full, .pg > .pg { grid-column: 1 / -1; text-align: start; }
   .ps > .pnum, .ps > h2, .pi > * { grid-row: auto; }
   .pnum { font-size: var(--p2); }
-  .pi .when, .skills, .sheet-foot { font-size: var(--text-xs); } /* 8–8.5pt is for paper. 13px on a phone. */
+  .pi .when, .skills, .sheet-foot, .consent { font-size: var(--text-xs); } /* 8–8.5pt is for paper. 13px on a phone. */
 }
 
 /* ---------- Print ---------- */
@@ -104,6 +106,9 @@
   .sheets { display: block; padding: 0; }
   .sheet { width: auto; min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; break-after: page; }
   .sheet:last-child { break-after: auto; }
+  /* The last sheet fills its page, so the consent clause sits at the foot, above the page footer.
+   * 266 mm = 297 mm - the @page margins (14 + 16 mm) - 1 mm, so the sheet never spills onto a third page. */
+  .sheet:last-child { min-height: 266mm; }
   .sheet-foot { display: none; }
   .pi, .ps > h2 { break-inside: avoid; }
   .ps > h2 { break-after: avoid; }

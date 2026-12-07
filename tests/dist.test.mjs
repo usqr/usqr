@@ -207,3 +207,14 @@ test('the home page has schema.org Person data, without email or phone', () => {
   assert.equal(person.email, undefined);
   assert.equal(person.telephone, undefined);
 });
+
+test('each print CV ends with the consent clause in Polish (klauzula RODO)', () => {
+  for (const v of CV_VARIANTS) {
+    const html = pages.find((p) => p.name === `${v.path}index.html`)?.html ?? '';
+    const consent = html.match(/<p class="consent" lang="pl">([^<]+)<\/p>/);
+    assert.ok(consent, v.id);
+    assert.match(consent[1], /^Wyrażam zgodę na przetwarzanie moich danych osobowych.*\(RODO\)\.$/);
+    // Last text of the CV: after Languages, so ATS tools read it last.
+    assert.ok(html.indexOf(consent[0]) > html.indexOf('id="p-lang"'), v.id);
+  }
+});
