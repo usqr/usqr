@@ -13,7 +13,7 @@ PRIVACY CHECK before you publish:
   developer", "the content team").
 - The public site and the public stack (Hexo, Pug, Sanity) are permitted. Get
   approval from your employer before you name the company or the product.
-- Raw evidence for each section: ../drafts/blog/content-out-of-code.notes.md (outside the repo, local only, do not publish).
+- Raw evidence for each section: ../drafts/blog/content-out-of-code.notes.md (path from the repo root, outside the repo, local only, do not publish).
 
 SCOPE NOTE: the post "design-system-migration.md" covers the block-by-block
 migration in detail. Keep step 3 here short and link to that post.

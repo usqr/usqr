@@ -8,8 +8,10 @@ const ignored = (path) => {
   try {
     execFileSync('git', ['check-ignore', '--no-index', '-q', path]);
     return true;
-  } catch {
-    return false;
+  } catch (err) {
+    // Exit 1 means "not ignored". Any other failure (no git, no work tree) must fail the test.
+    if (err.status === 1) return false;
+    throw err;
   }
 };
 
