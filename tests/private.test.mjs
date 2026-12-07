@@ -22,5 +22,11 @@ test('git ignores blog evidence notes in any folder', () => {
 });
 
 test('git does not ignore normal blog posts', () => {
-  assert.ok(!ignored('src/content/blog/content-out-of-code.md'));
+  assert.ok(!ignored('src/content/blog/design-system-migration.md'));
+});
+
+test('git ignores the private drafts folder at the repo root', () => {
+  for (const path of ['drafts/workbench.html', 'drafts/blog/post.md']) {
+    assert.ok(ignored(path), `${path} must be ignored`);
+  }
 });
