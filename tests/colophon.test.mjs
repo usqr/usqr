@@ -1,4 +1,4 @@
-// Checks the NoLoJS accordion of the colophon in Chromium with JavaScript off. Run `pnpm build` first.
+// Checks the extras accordion of the colophon in Chromium with JavaScript off. Run `pnpm build` first.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { preview } from 'astro';
@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
 
-test('the NoLoJS accordion opens one item at a time without JavaScript', async (t) => {
+test('the extras accordion opens one item at a time without JavaScript', async (t) => {
   const server = await preview({ logLevel: 'warn' });
   t.after(() => server.stop());
   const browser = await chromium.launch();

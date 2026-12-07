@@ -11,16 +11,16 @@ const s = numberSections([
   { id: 'stack', title: 'Stack' },
   { id: 'fonts', title: 'Type' },
   { id: 'tokens', title: 'Design system' },
-  { id: 'nolojs', title: 'NoLoJS' },
+  { id: 'perf', title: 'Web performance' },
   { id: 'analytics', title: 'Analytics' },
   { id: 'print', title: 'Print and PDF' },
 ] as const);
-// The four NoLoJS extras. Accordion shows them as native details elements: one item is open at a time.
+// The four script extras. Accordion shows them as native details elements: one item is open at a time.
 const extras = [
   { title: 'Theme switch', text: 'A switch for the light or dark theme. It saves your choice in the browser.', fallback: 'the theme follows your system setting.' },
   { title: 'Semi-sticky header', text: 'A header that hides when you scroll down and shows again when you scroll up.', fallback: 'the header stays at the top of the page.' },
   { title: 'Print shortcut', text: 'Cmd/Ctrl+P, or the key label next to “CV”, opens the print CV.', fallback: 'the browser prints the page that you see.' },
-  { title: 'Lattice peel', text: 'The brandbook peel on one cell of the lattice, in a random brand color and position, in the CV hero and in the footer. The script only selects the random values and keeps the peel off the text. CSS draws the peel and the lines on the same 64px tile.', fallback: 'the lattice has only lines.' },
+  { title: 'Lattice peel', text: 'The brandbook peel on one cell of the lattice, in a random brand color and position, in the CV hero and in the footer. The script only selects the random values and keeps the peel off the text. CSS draws the peel and the lines on the same 64px tile. When you scroll, the peel opens a little more and springs back when the scroll stops. In the hero, the lattice also scrolls a little slower than the page, and the peel stays on its cell. If your system asks for reduced motion, the peel does not move.', fallback: 'the lattice has only lines.' },
 ];
 const extraItems = extras.map((e) => ({ title: e.title, text: `${e.text} Without JavaScript, ${e.fallback}` }));
 ---
@@ -54,11 +54,13 @@ const extraItems = extras.map((e) => ({ title: e.title, text: `${e.text} Without
     <Section {...s.tokens}>
       <p class="copy">One token file holds the colors, type sizes, and spacing. Light and dark themes use the same tokens. The ornament comes from my unsquare brandbook: the 45° lattice with one peel, the corner band, and the mark. The <a href={u('/portfolio/brandbook/web/')}>web design system</a> lists each token, component, and block. See the skill <a href={skillUrl('design-tokens')}>Design tokens</a>.</p>
     </Section>
-    <Section {...s.nolojs}>
+    <Section {...s.perf}>
       <div class="copy">
-        <p>NoLoJS means no JavaScript, or a low quantity of it. Each page works without JavaScript. HTML and CSS make the links, the layout, the print styles, and the light and dark themes.</p>
-        <p>Small inline scripts add four extras. Each extra shows only when its script runs. The list below is an accordion in HTML and CSS only.</p>
-        <Accordion name="nolojs-extras" items={extraItems} />
+        <p>Each page is static HTML from the build. There is no framework in the browser, and each page works without JavaScript. HTML and CSS make the links, the layout, the print styles, and the light and dark themes.</p>
+        <p>The fonts are variable WOFF2 files with <code>font-display: swap</code>, and the page preloads the two fonts that the first view uses. The photos are AVIF, and the ornaments and icons are SVG. Each photo has a width and a height, so the layout does not move when it loads, and it loads only near the view.</p>
+        <p>CSS makes most of the motion. Pages fade from one to the next with view transitions. Section heads show when they scroll into view, and a gold line draws under a nav link on hover. A browser without these features shows the same page with no motion. A small script opens the lattice peel more when you scroll.</p>
+        <p>Small inline scripts add four extras. Each extra shows only when its script runs. Motion obeys your reduced-motion setting. The list below is an accordion in HTML and CSS only.</p>
+        <Accordion name="perf-extras" items={extraItems} />
       </div>
     </Section>
     <Section {...s.analytics}>
