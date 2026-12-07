@@ -20,15 +20,18 @@ after(async () => {
 });
 
 // Runs in the page. The padding box is the origin of the lattice tiles.
+// 72 and 48 are the right and bottom edges of the peel at the full scroll lift.
+// In the hero, the parallax moves the peel up to 12px up or down. The first half row (y < 32) stays empty.
 const measure = () => [...document.querySelectorAll('.hero-d2, .site-foot')].map((box) => {
   const b = box.getBoundingClientRect();
+  const drift = box.matches('.hero-d2') ? 12 : 0;
   const [x, y] = ['--cell-x', '--cell-y'].map((v) => parseFloat(box.style.getPropertyValue(v)));
   const [left, top] = [b.left + box.clientLeft + x, b.top + box.clientTop + y];
   const overlaps = [...box.querySelectorAll('.wrap > *, .band')].map((el) => el.getBoundingClientRect())
-    .some((r) => left + 12 < r.right && left + 64 > r.left && top < r.bottom && top + 38 > r.top);
+    .some((r) => left + 12 < r.right && left + 72 > r.left && top - drift < r.bottom && top + 48 + drift > r.top);
   return {
     x, y, overlaps,
-    inside: x >= 0 && y >= 0 && x + 64 <= box.clientWidth && y + 38 <= box.clientHeight,
+    inside: x >= 0 && y >= 32 && x + 72 <= box.clientWidth && y + 48 + drift <= box.clientHeight,
     visible: box.dataset.peel !== 'none',
   };
 });
@@ -146,7 +149,54 @@ test('the peel does not print', async () => {
   const page = await browser.newPage();
   await page.goto(`http://localhost:${server.port}${base}/`);
   await page.emulateMedia({ media: 'print' });
-  const images = await page.locator('.hero-d2, .site-foot').evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundImage));
-  assert.deepEqual(images, ['none', 'none']);
+  const styles = await page.locator('.hero-d2, .site-foot').evaluateAll((els) => els.map((el) =>
+    [getComputedStyle(el).backgroundImage, getComputedStyle(el, '::before').display]));
+  assert.deepEqual(styles, [['none', 'none'], ['none', 'none']]);
+  await page.close();
+});
+
+const lift = (page) => page.locator('.site-foot').evaluate((el) => el.style.getPropertyValue('--lift'));
+
+test('the peel lifts when you scroll and springs back when the scroll stops', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 600 } });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.mouse.wheel(0, 400);
+  await page.waitForFunction(() => parseFloat(document.querySelector('.site-foot').style.getPropertyValue('--lift')) > 0);
+  await page.waitForFunction(() => document.querySelector('.site-foot').style.getPropertyValue('--lift') === '0.00');
+  const scale = await page.locator('.site-foot').evaluate((el) => getComputedStyle(el, '::before').transitionProperty);
+  assert.equal(scale, 'transform');
+  await page.close();
+});
+
+test('with reduced motion the peel does not move', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 600 }, reducedMotion: 'reduce' });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.mouse.wheel(0, 400);
+  await page.waitForFunction(() => scrollY > 0);
+  await settle(page);
+  assert.equal(await lift(page), '');
+  const transform = await page.locator('.site-foot').evaluate((el) => getComputedStyle(el, '::before').transform);
+  assert.equal(transform, 'none');
+  await page.close();
+});
+
+test('a scroll at a constant speed writes --lift only when the value changes', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 600 } });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  await page.evaluate(() => {
+    window.writes = 0;
+    new MutationObserver((list) => { window.writes += list.length; })
+      .observe(document.querySelector('.site-foot'), { attributes: true, attributeFilter: ['style'] });
+  });
+  // Each step is 100px, more than the 40px for the full lift, thus --lift stays at 1.00 for all steps.
+  // All steps run in one evaluate with one frame between them, thus the 150ms rest timer does not fire between steps.
+  await page.evaluate(async () => {
+    for (let step = 1; step <= 6; step++) {
+      window.scrollTo(0, step * 100);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+    }
+  });
+  assert.equal(await lift(page), '1.00');
+  assert.equal(await page.evaluate(() => window.writes), 1);
   await page.close();
 });

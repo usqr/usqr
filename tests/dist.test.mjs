@@ -32,7 +32,7 @@ test('dist exists with the places from the flow', () => {
   }
 });
 
-test('pages ship no JavaScript except count.js, the print shortcut, the sticky header, the theme switch, and the lattice peel (NoLoJS)', () => {
+test('pages ship no JavaScript except count.js, the print shortcut, the sticky header, the theme switch, and the lattice peel', () => {
   for (const { name, html } of pages) {
     // JSON-LD is data, not JavaScript: the browser does not run it.
     const scripts = (html.match(/<script\b[^>]*>/gi) ?? []).filter((tag) => !/type="application\/ld\+json"/.test(tag));
