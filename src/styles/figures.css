@@ -7,7 +7,7 @@
 .shot { margin: 0; }
 .shot-open { all: unset; position: relative; display: block; box-sizing: border-box; inline-size: 100%; border: var(--rule); background: var(--bg); cursor: zoom-in; }
 .shot-open:hover { border-color: var(--fg-2); }
-.shot-open:focus-visible, .shot-close:focus-visible { outline: 3px solid var(--usqr-sky); outline-offset: 2px; }
+.shot-open:focus-visible, .shot-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .shot img { display: block; inline-size: 100%; block-size: auto; }
 .shot figcaption { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--fg-2); max-width: 46ch; }
 .shot figcaption strong { display: block; font-family: var(--font-serif); font-weight: var(--w-serif-bold); color: var(--fg); }

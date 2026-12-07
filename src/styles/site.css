@@ -59,7 +59,7 @@ p { text-wrap: pretty; }
 strong, b { font-weight: 700; }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--usqr-sky); outline-offset: 2px; border-radius: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   a { transition: color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), text-decoration-color var(--motion-fast) var(--ease-standard); }
 }
@@ -452,7 +452,7 @@ th { font-family: var(--font-serif); font-weight: var(--w-serif-bold); border-bo
 .accordion summary::after { content: "+"; content: "+" / ""; flex: none; color: var(--accent-text); }
 .accordion details[open] > summary::after { content: "−"; content: "−" / ""; }
 .accordion summary:hover { color: var(--accent-text); }
-.accordion summary:focus-visible { outline: 3px solid var(--usqr-sky); outline-offset: 2px; }
+.accordion summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .accordion details > p { padding-block-end: var(--space-4); }
 @media print { .accordion details::details-content { content-visibility: visible; block-size: auto; } .accordion summary::after { display: none; } }
 

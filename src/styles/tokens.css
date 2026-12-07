@@ -50,7 +50,8 @@
   --success: #2e7d4f;
   --warn: var(--usqr-gold-text);
   --danger: var(--usqr-lava-text);
-  --focus-ring: 0 0 0 3px var(--usqr-sky);
+  --focus: var(--usqr-sky-text);     /* focus ring: 4.55 on snow (sky is 2.93, under WCAG 1.4.11 3:1) */
+  --focus-ring: 0 0 0 3px var(--focus);
   --pattern-line: rgba(64, 63, 76, 0.07); /* diagonal lattice */
 
   /* Typography */
@@ -115,6 +116,7 @@
     --accent-active: #e69400;
     --accent-on: var(--usqr-coal);
     --link: #4db4f8;
+    --focus: var(--usqr-sky);
     --danger: #f07a84;
     --pattern-line: rgba(248, 248, 251, 0.05);
   }
@@ -133,6 +135,7 @@
   --accent-active: #e69400;
   --accent-on: var(--usqr-coal);
   --link: #4db4f8;
+  --focus: var(--usqr-sky);
   --danger: #f07a84;
   --pattern-line: rgba(248, 248, 251, 0.05);
 }
