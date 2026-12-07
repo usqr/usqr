@@ -21,7 +21,7 @@ const { Content } = await render(post);
 const primary = getSkill(data.skills[0]);
 const more = postsFor(posts, primary.id).filter((p) => p.id !== post.id).slice(0, 3);
 ---
-<Base title={data.title} description={data.description} current="blog">
+<Base title={data.title} description={data.description} current="blog" bodyClass="post-page">
   <article class="wrap" aria-labelledby="post-h">
     <PageHead kicker="Post" variant="post" headingId="post-h" title={data.title} />
     <div class="mgrid">
