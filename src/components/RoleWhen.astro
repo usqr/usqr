@@ -1,5 +1,6 @@
 ---
-// The period of a role: start month – end month, or "now" for a current role.
+// The period of a role: start month – end month, or "Present" for a current role.
+// "Present" is the word that ATS parsers read as "current"; "now" can leave the end date empty.
 import { formatMonth } from '../lib/format';
 
 interface Props {
@@ -10,4 +11,4 @@ interface Props {
 }
 const { start, end } = Astro.props;
 ---
-<span class="period"><time datetime={start}>{formatMonth(start)}</time> – {end ? <time datetime={end}>{formatMonth(end)}</time> : <span class="now">now</span>}</span>
+<span class="period"><time datetime={start}>{formatMonth(start)}</time> – {end ? <time datetime={end}>{formatMonth(end)}</time> : <span class="now">Present</span>}</span>

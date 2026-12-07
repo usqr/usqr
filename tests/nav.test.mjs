@@ -70,6 +70,22 @@ test('on the print CV, a click on the chip prints and does not navigate', async 
   await context.close();
 });
 
+test('on the UX print CV, a click on the chip prints that page and does not open the default CV', async () => {
+  const { context, page, chip } = await open('/cv/ux/', {}, fakePrint);
+  await chip.click();
+  assert.equal(await printed(page), true);
+  assert.equal(page.url(), at('/cv/ux/'));
+  await context.close();
+});
+
+test('on the UX print CV, Ctrl+P does not open the default CV', async () => {
+  const { context, page } = await open('/cv/ux/', {}, fakePrint);
+  await page.keyboard.press('Control+p');
+  await page.waitForTimeout(300);
+  assert.equal(page.url(), at('/cv/ux/'));
+  await context.close();
+});
+
 test('a modifier click on the chip opens /cv/ without the print dialog', async () => {
   const { context, page, chip } = await open('/', {}, fakePrint);
   const [tab] = await Promise.all([context.waitForEvent('page'), chip.click({ modifiers: ['Shift'] })]);

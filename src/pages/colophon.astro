@@ -5,7 +5,9 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import { numberSections } from '../lib/format';
 import { skillUrl, u } from '../lib/url';
-import { CV_PDF } from '../../scripts/cv-pdf-render.mjs';
+import { CV_VARIANTS } from '../data/cv-variants.mjs';
+
+const [{ pdf: CV_PDF }, { pdf: CV_PDF_UX }] = CV_VARIANTS;
 
 const s = numberSections([
   { id: 'stack', title: 'Stack' },
@@ -65,7 +67,7 @@ const extraItems = extras.map((e) => ({ title: e.title, text: `${e.text} Without
       <p class="copy">I count visits with GoatCounter. It sets no cookies and keeps no personal data. Without JavaScript, an image counts the visit.</p>
     </Section>
     <Section {...s.print}>
-      <p class="copy">The <a href={u('/cv/')}>print CV</a> is two A4 pages with a print stylesheet. The page grid uses root-2 parts, and each page has a footer with my name and the page number. The build makes <a href={u(`/${CV_PDF}`)} download>the PDF</a> from the same page.</p>
+      <p class="copy">The <a href={u('/cv/')}>print CV</a> is two A4 pages with a print stylesheet. The page grid uses root-2 parts, and each page after the first has a footer with my name and the page number (page 1 starts with my name, for ATS parsers). The build makes <a href={u(`/${CV_PDF}`)} download>the PDF</a> from the same page, and a <a href={u('/cv/ux/')}>UX-first version</a> with <a href={u(`/${CV_PDF_UX}`)} download>its own PDF</a>.</p>
     </Section>
   </div>
 </Base>
