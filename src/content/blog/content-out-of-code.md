@@ -13,7 +13,7 @@ PRIVACY CHECK before you publish:
   developer", "the content team").
 - The public site and the public stack (Hexo, Pug, Sanity) are permitted. Get
   approval from your employer before you name the company or the product.
-- Raw evidence for each section: content-out-of-code.notes.md (local only, do not publish).
+- Raw evidence for each section: ../drafts/blog/content-out-of-code.notes.md (outside the repo, local only, do not publish).
 
 SCOPE NOTE: the post "design-system-migration.md" covers the block-by-block
 migration in detail. Keep step 3 here short and link to that post.
@@ -96,7 +96,7 @@ migration in detail. Keep step 3 here short and link to that post.
 - One mapper for each block: it turns a CMS block into the `<blockName>Data` object that the mixin already reads.
 - A build switch turns the CMS source on or off (for example, off for preview builds).
 - A hand-written page with the same slug always wins over a generated page.
-- The escape hatch: markup that no CMS can supply (live demos, editor mount points) moved out of the page
+- The escape hatch: markup that no CMS can supply (live demos, script mount points) moved out of the page
   into a sibling fragment file, keyed by the page folder. A generated page has no template file, but it can still have a fragment.
 - Self-describing blocks: each block mixin got a header comment (@name, @desc, @preview, @key, @prop, @uses).
   The same comment serves 3 readers: developers, the CMS schema author, and AI coding agents.
