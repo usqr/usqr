@@ -4,3 +4,5 @@ dist/
 .env
 .env.*
 test-results/
+# Private evidence notes for blog drafts. Never commit them.
+*.notes.md
