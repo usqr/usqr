@@ -8,6 +8,7 @@ import Brandmark from '../components/Brandmark.astro';
 import NamePair from '../components/NamePair.astro';
 import { fullName, profile } from '../data/profile';
 import { u } from '../lib/url';
+import { CV_VARIANTS } from '../data/cv-variants.mjs';
 
 interface Props {
   title?: string;
@@ -102,9 +103,11 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
     <p class="foot-meta">© {year} {fullName} · Static HTML and CSS. No cookies.</p>
   </div>
 </footer>
-<script is:inline data-print-shortcut define:vars={{ cv: u('/cv/') }}>
+<script is:inline data-print-shortcut define:vars={{ cv: u('/cv/'), cvPages: CV_VARIANTS.map((v) => u(`/${v.path}`)) }}>
 // Progressive enhancement: Cmd/Ctrl+P opens the print CV and its print dialog. Without JS, the browser prints the current page.
 // The nav chip shows the shortcut. It stays hidden without JS, because then the shortcut does not open the print CV.
+// On any print CV page (/cv/, /cv/ux/), the shortcut and the chip print that page: they do not open the default version.
+const onCv = cvPages.includes(location.pathname);
 const chip = document.querySelector('[data-print-chip]');
 if (chip) {
   // The accessible name repeats the visible key label (WCAG 2.5.3 Label in Name).
@@ -118,18 +121,18 @@ if (chip) {
   chip.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    if (location.pathname === cv) print(); else location.href = cv + '#print';
+    if (onCv) print(); else location.href = cv + '#print';
   });
   chip.hidden = false;
 }
-if (location.pathname !== cv) {
+if (!onCv) {
   addEventListener('keydown', (e) => {
     if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
     e.preventDefault();
     location.href = cv + '#print';
   });
 } else if (location.hash === '#print') {
-  history.replaceState(null, '', cv);
+  history.replaceState(null, '', location.pathname);
   addEventListener('load', () => document.fonts.ready.then(() => print()));
 }
 </script>

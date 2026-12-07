@@ -49,7 +49,7 @@ export async function renderCvPdf(url, title) {
     // Wait for the fonts, so that the PDF uses LatoVar and Bitter and not the fallback.
     await page.evaluate(() => document.fonts.ready);
     // Chromium writes the document title as the PDF title.
-    await page.evaluate((t) => { document.title = t; }, title);
+    if (title) await page.evaluate((t) => { document.title = t; }, title);
     // tagged: a structure tree (headings, lists) for parsers and screen readers. outline: bookmarks from the headings.
     return await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
   } finally {
@@ -68,7 +68,7 @@ export function isCvPdfPath(url, base) {
   return CV_VARIANTS.find((v) => path === `${trim(base)}/${v.pdf}`);
 }
 
-/** Connect middleware for the dev server: render the PDF from the live /cv/ page. */
+/** Connect middleware for the dev server: render the PDF from the live print CV page of the requested variant. */
 function cvPdfHandler(getBase, https) {
   return async (req, res, next) => {
     // Vite removes the base from req.url. originalUrl keeps the full path.

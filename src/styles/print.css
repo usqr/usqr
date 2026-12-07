@@ -107,8 +107,9 @@
   .sheet { width: auto; min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; break-after: page; }
   .sheet:last-child { break-after: auto; }
   /* The last sheet fills its page, so the consent clause sits at the foot, above the page footer.
-   * 266 mm = 297 mm - the @page margins (14 + 16 mm) - 1 mm, so the sheet never spills onto a third page. */
-  .sheet:last-child { min-height: 266mm; }
+   * In print, 100vh is the height of the page area, so this follows the margins and the scale of the print dialog.
+   * Minus 1 mm, so rounding never spills the sheet onto a third page. */
+  .sheet:last-child { min-height: calc(100vh - 1mm); }
   .sheet-foot { display: none; }
   .pi, .ps > h2 { break-inside: avoid; }
   .ps > h2 { break-after: avoid; }

@@ -72,24 +72,25 @@ done
 
 # Name the instances. The instancer keeps the name of the default instance ("Bitter Thin"),
 # and the PDF and the browser show that name. Bitter has no STAT value for 485, so --update-name-table fails.
-rename() { # $1 = woff2 file, $2 = family, $3 = PostScript name
+rename() { # $1 = woff2 file, $2 = family, $3 = PostScript name, $4 = style (default Regular)
   uvx -q --from fonttools --with brotli python -I -c '
 import sys
 from fontTools.ttLib import TTFont
-path, family, ps = sys.argv[1:4]
+path, family, ps, style = sys.argv[1:5]
 font = TTFont(path)
 name = font["name"]
 for nid in (16, 17, 25):
     name.removeNames(nameID=nid)
-for nid, value in ((1, family), (2, "Regular"), (3, ps), (4, family), (6, ps)):
+full = family if style == "Regular" else f"{family} {style}"
+for nid, value in ((1, family), (2, style), (3, ps), (4, full), (6, ps)):
     name.setName(value, nid, 3, 1, 0x409)
     name.setName(value, nid, 1, 0, 0)
-font.save(path)' "$1" "$2" "$3"
+font.save(path)' "$1" "$2" "$3" "${4:-Regular}"
 }
 rename "$OUT/bitter-var.woff2" "Bitter" "Bitter-Regular"
 rename "$OUT/bitter-outline.woff2" "Bitter Outline" "BitterOutline-Regular"
 rename "$PDF_OUT/bitter-485.woff2" "Bitter" "Bitter-Regular"
-rename "$PDF_OUT/bitter-715.woff2" "Bitter" "Bitter-Bold"
+rename "$PDF_OUT/bitter-715.woff2" "Bitter" "Bitter-Bold" "Bold"
 
 rm -f "$OUT/Lato-OFL.txt"
 cp "$LATOVAR_OFL" "$OUT/LatoVar-OFL.txt"

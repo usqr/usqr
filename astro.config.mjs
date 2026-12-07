@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { cvPdfDev } from './scripts/cv-pdf-render.mjs';
+import { CV_VARIANTS, cvPdfDev } from './scripts/cv-pdf-render.mjs';
 
 // GitHub Pages target. Set SITE and BASE in CI when the URL changes
 // (for example, a custom domain: SITE=https://example.com BASE=/).
@@ -19,5 +19,6 @@ export default defineConfig({
     ['', 'brandbook/', 'lato-var/', 'font-analysis/', 'vitraj/', 'precog/', 'kindle-writer/']
       .map((id) => [`/sidequests/${id}`, `${base.replace(/\/$/, '')}/portfolio/${id}`]),
   ),
-  integrations: [sitemap(), cvPdfDev()],
+  // The other CV versions repeat /cv/ with another order: keep them out of the sitemap (duplicate content).
+  integrations: [sitemap({ filter: (page) => !CV_VARIANTS.slice(1).some((v) => page.endsWith(`/${v.path}`)) }), cvPdfDev()],
 });
