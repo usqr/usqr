@@ -3,11 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-
-const dir = new URL('../src/styles/', import.meta.url);
-
+const src = new URL('../src/', import.meta.url);
+// The scan reads all .css files and all .astro files, because an .astro file can have a <style> block.
+const files = readdirSync(src, { recursive: true }).filter((f) => /\.(css|astro)$/.test(f));
 test('the CSS sources have no root-absolute url()', () => {
-  const found = readdirSync(dir).filter((f) => f.endsWith('.css')).flatMap((f) =>
-    [...readFileSync(new URL(f, dir), 'utf8').matchAll(/url\(\s*["']?\/(?!\/)[^)]*\)/g)].map((m) => `${f}: ${m[0]}`));
+  assert.ok(files.length > 0);
+  const found = files.flatMap((f) =>
+    [...readFileSync(new URL(f, src), 'utf8').matchAll(/url\(\s*["']?\/(?!\/)[^)]*\)/g)].map((m) => `${f}: ${m[0]}`));
   assert.deepEqual(found, []);
 });

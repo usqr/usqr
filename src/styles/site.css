@@ -101,7 +101,7 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
   transform-origin: 20px 4.5px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* The spring is a linear() curve. A browser without linear() keeps the cubic-bezier() line, a single overshoot. --motion-peel is slower than the other motion, so you can see the spring. */
+  /* The spring is a linear() curve. A browser without linear() keeps the cubic-bezier() line, a single overshoot. */
   .lattice[data-peel]::before {
     transform: scale(calc(1 + var(--lift, 0) * 0.25));
     transition: transform var(--motion-peel) cubic-bezier(0.34, 1.56, 0.64, 1);

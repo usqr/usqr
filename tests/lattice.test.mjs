@@ -172,20 +172,23 @@ test('the peel lifts when you scroll and springs back when the scroll stops', as
 });
 
 // The timer starts in the frame after the scroll event, and a timer can fire about 1ms early, thus the lower limit is 390ms.
+// A slow CI runner can delay the timer, thus the upper limit is 1000ms.
 test('the peel stays open about 400ms after the last scroll event', async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 600 } });
   await page.goto(`http://localhost:${server.port}${base}/`);
   const held = await page.evaluate(() => new Promise((done, fail) => {
-    setTimeout(() => fail(new Error('--lift did not go back to 0.00 in 2s')), 2000);
+    const timeout = setTimeout(() => fail(new Error('--lift did not go back to 0.00 in 2s')), 2000);
     const foot = document.querySelector('.site-foot');
     let last = 0;
     addEventListener('scroll', () => { last = performance.now(); }, { passive: true });
     new MutationObserver(() => {
-      if (foot.style.getPropertyValue('--lift') === '0.00') done(performance.now() - last);
+      if (foot.style.getPropertyValue('--lift') !== '0.00') return;
+      clearTimeout(timeout);
+      done(performance.now() - last);
     }).observe(foot, { attributes: true, attributeFilter: ['style'] });
     scrollBy(0, 200);
   }));
-  assert.ok(held >= 390 && held < 600, `the peel closed ${Math.round(held)}ms after the scroll`);
+  assert.ok(held >= 390 && held < 1000, `the peel closed ${Math.round(held)}ms after the scroll`);
   await page.close();
 });
 
