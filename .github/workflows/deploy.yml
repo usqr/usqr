@@ -19,6 +19,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Custom domain: the site is at the domain root, not under /usqr.
+    env:
+      SITE: https://datkowski.com
+      BASE: /
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
