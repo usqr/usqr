@@ -1,5 +1,6 @@
 ---
 // The head of an inner page: the kicker and the meta slot in the margin column, the h1 and the lede in the text column.
+// The style comes from the CV hero: the full-width lattice, the corner band with the kicker, and the lede as a standfirst.
 // Slots: meta (under the kicker), title (rich h1 content), lede (rich lede), default (after the lede, for example HeadLinks).
 import Kicker from './Kicker.astro';
 
@@ -20,7 +21,8 @@ const hasLede = lede || Astro.slots.has('lede');
 // A layout can forward an empty title slot (Project.astro). Then the title prop is the h1 text.
 const richTitle = Astro.slots.has('title') ? (await Astro.slots.render('title')).trim() : '';
 ---
-<header class={`${variant}-head mgrid`}>
+<header class={`${variant}-head mgrid lattice`}>
+  <div class="band" aria-hidden="true"><span>{kicker}</span></div>
   <div class="m"><Kicker>{kicker}</Kicker><slot name="meta" /></div>
   <div>
     <h1 id={headingId} class={h1Class}>{richTitle ? <Fragment set:html={richTitle} /> : title}</h1>
