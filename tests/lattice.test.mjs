@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
 let server;
@@ -67,7 +67,8 @@ for (const width of [360, 391, 768, 1280, 1537]) {
 // An inner page head is a small hero: the lattice and the band go to the two edges of the viewport.
 // A blog post has a .post-head. The first post in the built blog index is the case. Drafts are not built.
 // The precog page loads figures.css, which keeps a scrollbar gutter.
-const post = readFileSync(new URL('../dist/blog/index.html', import.meta.url), 'utf8').match(/href="[^"]*(\/blog\/[^"/]+\/)"/)?.[1];
+const blog = new URL('../dist/blog/index.html', import.meta.url);
+const post = (existsSync(blog) ? readFileSync(blog, 'utf8') : '').match(/class="post-link" href="[^"]*(\/blog\/[^"/]+\/)"/)?.[1];
 const noPost = !post && 'the build has no published post';
 const heads = [['/colophon/', '.page-head'], [post, '.post-head', noPost], ['/portfolio/precog/', '.page-head']];
 for (const [path, head, skip] of heads) {
@@ -95,16 +96,16 @@ for (const [path, head, skip] of heads) {
       }, head);
       assert.deepEqual([m.left, m.head], [0, m.root], `the head is full width: ${JSON.stringify(m)}`);
       if (width >= 1024) assert.ok(Math.abs(m.band - m.root) <= 0.5, `the band is at the right edge: ${JSON.stringify(m)}`);
-      // Without a gutter, the precog case does not test the gutter. Without figures.css, the colophon has no gutter.
+      // Without a gutter, the precog case does not test the gutter. Without figures.css, the colophon has no gutter. This is true only in the headless shell, which hides the scrollbar.
       assert.equal(m.gutter > 0, path === '/portfolio/precog/', `the scrollbar gutter: ${JSON.stringify(m)}`);
       await page.close();
     });
   }
 }
 
-// The block below the head is not a .sec, so it keeps its own top rule and gets a gap.
+// The block below the head is not a .sec, so it gets a gap. The panels keep a top rule. The post body has none.
 for (const [path, head, below, border, skip] of [['/colophon/', '.page-head', '.panels', '2px'], [post, '.post-head', '.post-head + .mgrid', '0px', noPost]]) {
-  test(`the block below the head on ${path ?? 'a post'} keeps its top rule and a gap`, { skip }, async () => {
+  test(`the block below the head on ${path ?? 'a post'} has a ${border} top rule and a gap`, { skip }, async () => {
     const page = await browser.newPage();
     await page.goto(`http://localhost:${server.port}${base}${path}`);
     const m = await page.evaluate(([h, b]) => {
