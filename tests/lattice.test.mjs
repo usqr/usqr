@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import { readFileSync } from 'node:fs';
 
 const base = (process.env.BASE ?? '/usqr').replace(/\/$/, '');
 let server;
@@ -64,43 +65,57 @@ for (const width of [360, 391, 768, 1280, 1537]) {
 }
 
 // An inner page head is a small hero: the lattice and the band go to the two edges of the viewport.
-for (const width of [360, 768, 1280, 1537]) {
-  test(`the page head peel fits the lattice and stays off the text at ${width}px`, async () => {
-    const page = await browser.newPage({ viewport: { width, height: 800 } });
-    for (let load = 0; load < 5; load++) {
-      await page.goto(`http://localhost:${server.port}${base}/colophon/`);
-      await page.evaluate(() => document.fonts.ready);
-      await settle(page);
-      const [cell] = await page.evaluate(measure, '.page-head');
-      if (cell.visible) {
-        assert.ok(cell.x % 32 === 0 && cell.y % 32 === 0 && (cell.x + cell.y) % 64 === 32, 'on the lattice');
-        assert.ok(cell.inside, 'inside');
-        assert.ok(!cell.overlaps, 'off the text');
+// A blog post has a .post-head. The first post in the built blog index is the case. Drafts are not built.
+// The precog page loads figures.css, which keeps a scrollbar gutter.
+const post = readFileSync(new URL('../dist/blog/index.html', import.meta.url), 'utf8').match(/href="[^"]*(\/blog\/[^"/]+\/)"/)?.[1];
+const noPost = !post && 'the build has no published post';
+const heads = [['/colophon/', '.page-head'], [post, '.post-head', noPost], ['/portfolio/precog/', '.page-head']];
+for (const [path, head, skip] of heads) {
+  for (const width of [360, 768, 1280, 1537]) {
+    test(`the ${head} peel on ${path ?? 'a post'} fits the lattice and stays off the text at ${width}px`, { skip }, async () => {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      for (let load = 0; load < 5; load++) {
+        await page.goto(`http://localhost:${server.port}${base}${path}`);
+        await page.evaluate(() => document.fonts.ready);
+        await settle(page);
+        const [cell] = await page.evaluate(measure, head);
+        if (cell.visible) {
+          assert.ok(cell.x % 32 === 0 && cell.y % 32 === 0 && (cell.x + cell.y) % 64 === 32, 'on the lattice');
+          assert.ok(cell.inside, 'inside');
+          assert.ok(!cell.overlaps, 'off the text');
+        }
+        if (width >= 768) assert.ok(cell.visible, 'the head peel shows');
       }
-      if (width >= 768) assert.ok(cell.visible, 'the head peel shows');
-    }
-    const m = await page.evaluate(() => {
-      const head = document.querySelector('.page-head').getBoundingClientRect();
-      const band = document.querySelector('.page-head .band').getBoundingClientRect();
-      return { left: head.left, head: head.width, band: band.right, client: document.documentElement.clientWidth };
+      // The root box is the layout width. A stable gutter is outside it, also when headless Chromium hides the scrollbar.
+      const m = await page.evaluate((h) => {
+        const box = document.querySelector(h).getBoundingClientRect();
+        const band = document.querySelector(`${h} .band`).getBoundingClientRect();
+        const root = document.documentElement.getBoundingClientRect().width;
+        return { left: box.left, head: box.width, band: band.right, root, gutter: innerWidth - root };
+      }, head);
+      assert.deepEqual([m.left, m.head], [0, m.root], `the head is full width: ${JSON.stringify(m)}`);
+      if (width >= 1024) assert.ok(Math.abs(m.band - m.root) <= 0.5, `the band is at the right edge: ${JSON.stringify(m)}`);
+      // Without a gutter, the precog case does not test the gutter. Without figures.css, the colophon has no gutter.
+      assert.equal(m.gutter > 0, path === '/portfolio/precog/', `the scrollbar gutter: ${JSON.stringify(m)}`);
+      await page.close();
     });
-    assert.deepEqual([m.left, m.head], [0, m.client], `the head is full width: ${JSON.stringify(m)}`);
-    if (width >= 1024) assert.ok(Math.abs(m.band - m.client) <= 0.5, `the band is at the right edge: ${JSON.stringify(m)}`);
+  }
+}
+
+// The block below the head is not a .sec, so it keeps its own top rule and gets a gap.
+for (const [path, head, below, border, skip] of [['/colophon/', '.page-head', '.panels', '2px'], [post, '.post-head', '.post-head + .mgrid', '0px', noPost]]) {
+  test(`the block below the head on ${path ?? 'a post'} keeps its top rule and a gap`, { skip }, async () => {
+    const page = await browser.newPage();
+    await page.goto(`http://localhost:${server.port}${base}${path}`);
+    const m = await page.evaluate(([h, b]) => {
+      const el = document.querySelector(b);
+      return { border: getComputedStyle(el).borderTopWidth, gap: el.getBoundingClientRect().top - document.querySelector(h).getBoundingClientRect().bottom };
+    }, [head, below]);
+    assert.equal(m.border, border);
+    assert.ok(m.gap > 0, `gap: ${m.gap}`);
     await page.close();
   });
 }
-
-test('the colophon panels keep their top rule and a gap below the page head', async () => {
-  const page = await browser.newPage();
-  await page.goto(`http://localhost:${server.port}${base}/colophon/`);
-  const m = await page.evaluate(() => {
-    const panels = document.querySelector('.panels');
-    return { border: getComputedStyle(panels).borderTopWidth, gap: panels.getBoundingClientRect().top - document.querySelector('.page-head').getBoundingClientRect().bottom };
-  });
-  assert.equal(m.border, '2px');
-  assert.ok(m.gap > 0, `gap: ${m.gap}`);
-  await page.close();
-});
 
 // Raster test: the dark edge of the peel touches the lattice line along the full right edge of the cell.
 // The lines are black, so a light pixel between the line and the peel is a gap.
