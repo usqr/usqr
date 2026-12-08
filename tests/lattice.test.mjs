@@ -163,15 +163,20 @@ test('the peel lifts when you scroll and springs back when the scroll stops', as
   await page.mouse.wheel(0, 400);
   await page.waitForFunction(() => parseFloat(document.querySelector('.site-foot').style.getPropertyValue('--lift')) > 0);
   await page.waitForFunction(() => document.querySelector('.site-foot').style.getPropertyValue('--lift') === '0.00');
-  const scale = await page.locator('.site-foot').evaluate((el) => getComputedStyle(el, '::before').transitionProperty);
-  assert.equal(scale, 'transform');
+  const transition = await page.locator('.site-foot').evaluate((el) => {
+    const style = getComputedStyle(el, '::before');
+    return [style.transitionProperty, style.transitionDuration];
+  });
+  assert.deepEqual(transition, ['transform', '0.8s']);
   await page.close();
 });
 
-test('the peel stays open 400ms after the last scroll event and springs back in 800ms', async () => {
+// The timer starts in the frame after the scroll event, and a timer can fire about 1ms early, thus the lower limit is 390ms.
+test('the peel stays open about 400ms after the last scroll event', async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 600 } });
   await page.goto(`http://localhost:${server.port}${base}/`);
-  const held = await page.evaluate(() => new Promise((done) => {
+  const held = await page.evaluate(() => new Promise((done, fail) => {
+    setTimeout(() => fail(new Error('--lift did not go back to 0.00 in 2s')), 2000);
     const foot = document.querySelector('.site-foot');
     let last = 0;
     addEventListener('scroll', () => { last = performance.now(); }, { passive: true });
@@ -180,9 +185,7 @@ test('the peel stays open 400ms after the last scroll event and springs back in 
     }).observe(foot, { attributes: true, attributeFilter: ['style'] });
     scrollBy(0, 200);
   }));
-  assert.ok(held >= 400, `the peel closed ${Math.round(held)}ms after the scroll`);
-  const duration = await page.locator('.site-foot').evaluate((el) => getComputedStyle(el, '::before').transitionDuration);
-  assert.equal(duration, '0.8s');
+  assert.ok(held >= 390 && held < 600, `the peel closed ${Math.round(held)}ms after the scroll`);
   await page.close();
 });
 

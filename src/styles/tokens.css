@@ -99,6 +99,7 @@
   --motion-fast: 120ms;
   --motion-base: 200ms;
   --motion-slow: 320ms;
+  --motion-peel: 800ms; /* The lattice peel spring. Slower than the other motion, so you can see the spring. */
 }
 
 @media (prefers-color-scheme: dark) {
