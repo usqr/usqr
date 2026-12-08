@@ -45,6 +45,8 @@ body { font-variant-numeric: oldstyle-nums;
   margin: 0; background: var(--bg); color: var(--fg);
   font-family: var(--font-sans); font-size: var(--text-md); font-weight: var(--body-weight); line-height: var(--body-leading);
   overflow-x: clip; overflow-wrap: break-word;
+  /* 100cqw is the visible width: 100vw also counts the scrollbar gutter. */
+  container-type: inline-size;
 }
 /* A short page: the main area grows, and the footer stays at the bottom of the viewport. */
 @media screen {
@@ -76,7 +78,7 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 /* Unsquare mark: a square with one rounded corner (brandbook). Decoration only. */
 .usq { display: inline-block; flex: none; width: var(--usq); height: var(--usq); background: var(--accent); border-radius: 0 calc(var(--usq) * 0.5) 0 0; }
 
-/* Brand lattice: 45° lines with hard stops (no visual gradient). Hero and footer only.
+/* Brand lattice: 45° lines with hard stops (no visual gradient). The hero, the inner page heads, and the footer only.
    The 64px tile is a whole number of pixels, so each crossing and each line rasterizes in the same way.
    ::before is the brandbook peel on one random cell. The script sets data-peel, --cell-x, and --cell-y.
    The artwork is 56px by 48px. The top corner of the peel is 20px from its left and 4px from its top, plus half of the line.
@@ -112,7 +114,7 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
 [data-peel="sky"] { --peel: url("brand/peel-sky.svg"); }
 [data-peel="lava"] { --peel: url("brand/peel-lava.svg"); }
 [data-peel="sun"] { --peel: url("brand/peel-sun.svg"); }
-.hero-d2, .site-foot { position: relative; }
+.hero-d2, .site-foot, .page-head, .post-head { position: relative; }
 
 /* ---------- Header and nav (gold flowline under the header) ---------- */
 .site-head { border-bottom: 2px solid var(--accent); }
@@ -264,10 +266,25 @@ ul.hl li::marker { color: var(--meta); }
 /* =====================================================================
    Inner pages: margin column : text column = 1 : (1 + √2)
    ===================================================================== */
-.page-head, .post-head { padding-block: var(--deep-head) var(--space-8); }
-.page-head h1, .post-head h1 { font-size: var(--s5); line-height: 1.1; margin-top: var(--space-3); }
-.post-head h1 { max-width: 22ch; }
-.page-head .lede { margin-top: var(--space-4); font-size: var(--s1); color: var(--fg-2); max-width: 40ch; }
+/* The head is a small CV hero: the lattice to the two edges of the viewport, the corner band, a bold h1, and a standfirst lede.
+   The negative margin and the same padding keep the content on the columns of .wrap. body clips the overflow on x. */
+.page-head, .post-head {
+  overflow: clip; border-bottom: var(--rule);
+  margin-inline: calc(50% - 50cqw); padding-inline: calc(50cqw - 50%);
+  padding-block: var(--deep-head) var(--space-8);
+}
+.page-head h1, .post-head h1 { font-size: var(--s6); line-height: 1; letter-spacing: -0.01em; margin-top: var(--space-3); max-width: 18ch; }
+.post-head h1 { font-size: var(--s5); max-width: 22ch; }
+:is(.page-head, .post-head) .lede {
+  max-width: 34ch; margin-top: var(--space-6); padding: var(--space-3) 0 var(--space-3) var(--space-5);
+  border-inline-start: 6px solid var(--accent); background: var(--bg);
+  font-family: var(--font-serif); font-weight: var(--w-serif); font-size: var(--s2); line-height: 1.4;
+}
+/* The head has a bottom rule. Remove the top rule of the first section below it, so that two rules do not show.
+   Only .sec: the 2px rule of the colophon panels is a part of their design. */
+.wrap > :is(.page-head, .post-head) + .sec { border-top: 0; }
+/* A .sec has its own top padding. Other blocks below the head (the colophon panels, a post body) get a gap. */
+.wrap > :is(.page-head, .post-head) + :not(.sec) { margin-top: var(--space-8); }
 .count { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--meta); }
 .count a { display: inline-flex; align-items: center; min-height: 24px; }
 
@@ -280,6 +297,8 @@ ul.hl li::marker { color: var(--meta); }
   .mgrid > *, .sub > * { grid-column: text; }
   .mgrid > .m, .sub > .m { grid-column: margin; text-align: end; }
   .mgrid > .sub, .sub > .sub, .mgrid > .full { grid-column: margin-start / text-end; }
+  /* The band is not in a column: its containing block is the full-bleed head, so right: 0 is the viewport edge. */
+  .mgrid > .band { grid-column: auto; }
   .sec-head.sub > * { grid-row: 1; }
 
   .mgrid > .m:has(.kicker) .kicker { justify-content: flex-end; padding-top: var(--space-3); }
@@ -293,6 +312,8 @@ ul.hl li::marker { color: var(--meta); }
    12 tracks. 6-grid lines: 0 2 4 6 8 10 12. 4-grid lines: 0 3 6 9 12.
    ===================================================================== */
 .hero-d2 { overflow: clip; border-bottom: var(--rule); }
+/* The hero has a bottom rule. Remove the top rule of the first section below it, so that two rules do not show. */
+.hero-d2 + .wrap > .sec:first-child { border-top: 0; }
 .hero-d2 .wrap { padding-block: var(--space-8); }
 .hero-d2 .wrap > * + * { margin-top: var(--space-5); }
 .hero-d2 .name { font-size: var(--s7); }
@@ -322,7 +343,9 @@ ul.hl li::marker { color: var(--meta); }
   .hero-d2 .proof { grid-column: s4-3 / end; justify-content: flex-end; }
 
   .band { display: block; position: absolute; top: 0; right: 0; width: 22rem; aspect-ratio: 1; overflow: hidden; pointer-events: none; }
-  /* Band center on the corner diagonal, 7rem from each edge: visible length 14rem × √2 */
+  /* On an inner page the band is smaller: the hero is the CV page, the head is only its echo. */
+  :is(.page-head, .post-head) .band { scale: 0.75; transform-origin: top right; }
+  /* Band center on the corner diagonal, 7rem from each edge: visible length 14rem × √2 (× 0.75 in a page head) */
   .band span {
     position: absolute; left: 2rem; top: 5.25rem; width: 26rem; height: 3.5rem;
     display: flex; align-items: center; justify-content: center; transform: rotate(45deg);

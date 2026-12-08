@@ -181,7 +181,7 @@ if (!onCv) {
 })();
 </script>
 <script is:inline data-lattice-script>
-// Decoration: peel one random lattice cell in the hero and in the footer. Each peel on the page has a different color.
+// Decoration: peel one random lattice cell in the hero, in the inner page head, and in the footer. Each peel on the page has a different color.
 // The peel is a pseudo-element on the 64px tile. A new position is necessary only when the peel touches the text.
 // When you scroll, the peel opens more (--lift from 0 to 1). When the scroll stops, CSS springs it back.
 (() => {
@@ -195,12 +195,13 @@ if (!onCv) {
     const peel = { left: 12, right: 72, top: -drift, bottom: 48 + drift };
     const b = box.getBoundingClientRect();
     const [left, top] = [b.left + box.clientLeft, b.top + box.clientTop];
-    const texts = [...box.querySelectorAll('.wrap > *, .band')].map((el) => el.getBoundingClientRect());
+    const texts = [...box.querySelectorAll('.wrap > *, .mgrid > *, .band')].map((el) => el.getBoundingClientRect());
     const touches = (x, y) => texts.some((r) => left + x + peel.left < r.right && left + x + peel.right > r.left
       && top + y + peel.top < r.bottom && top + y + peel.bottom > r.top);
     const cells = [];
     // The first half row is skipped. In the hero, the parallax can move a peel there above the top edge of the box.
     // In the footer, the peel there covers the gold rule on the top edge (the peel starts 4px above its cell).
+    // In a page head, overflow: clip cuts that peel at the top edge, under the gold rule of the site header.
     for (let y = half; y + peel.bottom <= box.clientHeight; y += half) {
       // The cells of adjacent half rows are offset by a half tile.
       for (let x = y % (2 * half) ? 0 : half; x + peel.right <= box.clientWidth; x += 2 * half) {
@@ -209,7 +210,7 @@ if (!onCv) {
     }
     return cells;
   };
-  for (const box of document.querySelectorAll('.hero-d2, .site-foot')) {
+  for (const box of document.querySelectorAll('.hero-d2, .page-head, .post-head, .site-foot')) {
     const color = pick(colors);
     colors.splice(colors.indexOf(color), 1);
     let cell;
@@ -226,7 +227,7 @@ if (!onCv) {
 // Peel lift: a fast scroll sets --lift near 1, and 400ms after the frame of the last scroll event it goes back to 0.
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const boxes = document.querySelectorAll('.hero-d2, .site-foot');
+  const boxes = document.querySelectorAll('.hero-d2, .page-head, .post-head, .site-foot');
   let current = '';
   const setLift = (lift) => {
     if (lift === current) return;

@@ -49,8 +49,8 @@ export const blockGroups: { group: string; blocks: Block[] }[] = [
     group: 'Brand',
     blocks: [
       { selector: '.usq', file: 'site.css', use: 'The unsquare mark: a square with one round corner. Decoration only.' },
-      { selector: '.lattice', file: 'site.css', use: 'The 45° lines on a 64px tile, with one peel that opens more when you scroll. The CV hero and the footer only.' },
-      { selector: '.band', file: 'site.css', use: 'The corner label on the 45° axis, scaled up. The CV page only.' },
+      { selector: '.lattice', file: 'site.css', use: 'The 45° lines on a 64px tile, with one peel that opens more when you scroll. The CV hero, the inner page heads, and the footer only.' },
+      { selector: '.band', file: 'site.css', use: 'The corner label on the 45° axis, scaled up. The CV hero, and smaller in the inner page heads.' },
       { selector: '.fold', file: 'blocks.css', use: 'The folded corner: a solid triangle on the top-right corner of a card. On hover with a mouse, the card moves up 2px and the fold opens more. With reduced motion, hover does not change the card.' },
     ],
   },

@@ -22,12 +22,12 @@ after(async () => {
 // Runs in the page. The padding box is the origin of the lattice tiles.
 // 72 and 48 are the right and bottom edges of the peel at the full scroll lift.
 // In the hero, the parallax moves the peel up to 12px up or down. The first half row (y < 32) stays empty.
-const measure = () => [...document.querySelectorAll('.hero-d2, .site-foot')].map((box) => {
+const measure = (selector = '.hero-d2, .site-foot') => [...document.querySelectorAll(selector)].map((box) => {
   const b = box.getBoundingClientRect();
   const drift = box.matches('.hero-d2') ? 12 : 0;
   const [x, y] = ['--cell-x', '--cell-y'].map((v) => parseFloat(box.style.getPropertyValue(v)));
   const [left, top] = [b.left + box.clientLeft + x, b.top + box.clientTop + y];
-  const overlaps = [...box.querySelectorAll('.wrap > *, .band')].map((el) => el.getBoundingClientRect())
+  const overlaps = [...box.querySelectorAll('.wrap > *, .mgrid > *, .band')].map((el) => el.getBoundingClientRect())
     .some((r) => left + 12 < r.right && left + 72 > r.left && top - drift < r.bottom && top + 48 + drift > r.top);
   return {
     x, y, overlaps,
@@ -62,6 +62,45 @@ for (const width of [360, 391, 768, 1280, 1537]) {
     await page.close();
   });
 }
+
+// An inner page head is a small hero: the lattice and the band go to the two edges of the viewport.
+for (const width of [360, 768, 1280, 1537]) {
+  test(`the page head peel fits the lattice and stays off the text at ${width}px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    for (let load = 0; load < 5; load++) {
+      await page.goto(`http://localhost:${server.port}${base}/colophon/`);
+      await page.evaluate(() => document.fonts.ready);
+      await settle(page);
+      const [cell] = await page.evaluate(measure, '.page-head');
+      if (cell.visible) {
+        assert.ok(cell.x % 32 === 0 && cell.y % 32 === 0 && (cell.x + cell.y) % 64 === 32, 'on the lattice');
+        assert.ok(cell.inside, 'inside');
+        assert.ok(!cell.overlaps, 'off the text');
+      }
+      if (width >= 768) assert.ok(cell.visible, 'the head peel shows');
+    }
+    const m = await page.evaluate(() => {
+      const head = document.querySelector('.page-head').getBoundingClientRect();
+      const band = document.querySelector('.page-head .band').getBoundingClientRect();
+      return { left: head.left, head: head.width, band: band.right, client: document.documentElement.clientWidth };
+    });
+    assert.deepEqual([m.left, m.head], [0, m.client], `the head is full width: ${JSON.stringify(m)}`);
+    if (width >= 1024) assert.ok(Math.abs(m.band - m.client) <= 0.5, `the band is at the right edge: ${JSON.stringify(m)}`);
+    await page.close();
+  });
+}
+
+test('the colophon panels keep their top rule and a gap below the page head', async () => {
+  const page = await browser.newPage();
+  await page.goto(`http://localhost:${server.port}${base}/colophon/`);
+  const m = await page.evaluate(() => {
+    const panels = document.querySelector('.panels');
+    return { border: getComputedStyle(panels).borderTopWidth, gap: panels.getBoundingClientRect().top - document.querySelector('.page-head').getBoundingClientRect().bottom };
+  });
+  assert.equal(m.border, '2px');
+  assert.ok(m.gap > 0, `gap: ${m.gap}`);
+  await page.close();
+});
 
 // Raster test: the dark edge of the peel touches the lattice line along the full right edge of the cell.
 // The lines are black, so a light pixel between the line and the peel is a gap.
@@ -224,3 +263,19 @@ test('a scroll at a constant speed writes --lift only when the value changes', a
   assert.equal(await page.evaluate(() => window.writes), 1);
   await page.close();
 });
+
+// The head and the hero have a bottom rule, so the first .sec below them has no top rule.
+// The .sec padding is the gap, so the section starts at the rule, with no margin.
+for (const [path, head, sec] of [['/skills/', '.page-head', '.page-head + .sec'], ['/', '.hero-d2', '.hero-d2 + .wrap > .sec:first-child']]) {
+  test(`the first section below the head on ${path} has no top rule and no extra gap`, async () => {
+    const page = await browser.newPage();
+    await page.goto(`http://localhost:${server.port}${base}${path}`);
+    const m = await page.evaluate(([h, s]) => {
+      const el = document.querySelector(s);
+      return { border: getComputedStyle(el).borderTopWidth, gap: el.getBoundingClientRect().top - document.querySelector(h).getBoundingClientRect().bottom };
+    }, [head, sec]);
+    assert.equal(m.border, '0px');
+    assert.ok(Math.abs(m.gap) <= 0.5, `the section starts at the head rule: ${JSON.stringify(m)}`);
+    await page.close();
+  });
+}
