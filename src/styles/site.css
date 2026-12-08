@@ -101,10 +101,11 @@ time, .tnum { font-variant-numeric: tabular-nums oldstyle-nums; }
   transform-origin: 20px 4.5px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* The spring is a linear() curve. A browser without linear() keeps the cubic-bezier() line, a single overshoot. */
+  /* The spring is a linear() curve. A browser without linear() keeps the cubic-bezier() line, a single overshoot.
+     The peel moves slower than the other motion (800ms, not --motion-slow), so you can see the spring. */
   .lattice[data-peel]::before {
     transform: scale(calc(1 + var(--lift, 0) * 0.25));
-    transition: transform var(--motion-slow) cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 800ms cubic-bezier(0.34, 1.56, 0.64, 1);
     transition-timing-function: linear(0, 0.433, 0.907, 1.205, 1.284, 1.209, 1.081, 0.977, 0.93, 0.933, 0.962, 0.994, 1.014, 1.019, 1.014, 1.005, 0.998, 0.995, 0.995, 0.998, 1);
   }
 }

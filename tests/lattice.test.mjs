@@ -168,6 +168,24 @@ test('the peel lifts when you scroll and springs back when the scroll stops', as
   await page.close();
 });
 
+test('the peel stays open 400ms after the last scroll event and springs back in 800ms', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 600 } });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  const held = await page.evaluate(() => new Promise((done) => {
+    const foot = document.querySelector('.site-foot');
+    let last = 0;
+    addEventListener('scroll', () => { last = performance.now(); }, { passive: true });
+    new MutationObserver(() => {
+      if (foot.style.getPropertyValue('--lift') === '0.00') done(performance.now() - last);
+    }).observe(foot, { attributes: true, attributeFilter: ['style'] });
+    scrollBy(0, 200);
+  }));
+  assert.ok(held >= 400, `the peel closed ${Math.round(held)}ms after the scroll`);
+  const duration = await page.locator('.site-foot').evaluate((el) => getComputedStyle(el, '::before').transitionDuration);
+  assert.equal(duration, '0.8s');
+  await page.close();
+});
+
 test('with reduced motion the peel does not move', async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 600 }, reducedMotion: 'reduce' });
   await page.goto(`http://localhost:${server.port}${base}/`);
@@ -189,7 +207,7 @@ test('a scroll at a constant speed writes --lift only when the value changes', a
       .observe(document.querySelector('.site-foot'), { attributes: true, attributeFilter: ['style'] });
   });
   // Each step is 100px, more than the 40px for the full lift, thus --lift stays at 1.00 for all steps.
-  // All steps run in one evaluate with one frame between them, thus the 150ms rest timer does not fire between steps.
+  // All steps run in one evaluate with one frame between them, thus the 400ms rest timer does not fire between steps.
   await page.evaluate(async () => {
     for (let step = 1; step <= 6; step++) {
       window.scrollTo(0, step * 100);
