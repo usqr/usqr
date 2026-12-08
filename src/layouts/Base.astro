@@ -223,7 +223,7 @@ if (!onCv) {
     }).observe(box);
   }
 })();
-// Peel lift: a fast scroll sets --lift near 1, and 150ms after the last scroll event it goes back to 0.
+// Peel lift: a fast scroll sets --lift near 1, and 400ms after the frame of the last scroll event it goes back to 0.
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const boxes = document.querySelectorAll('.hero-d2, .site-foot');
@@ -243,7 +243,7 @@ if (!onCv) {
       setLift(Math.min(Math.abs(scrollY - lastY) / 40, 1).toFixed(2));
       lastY = scrollY;
       clearTimeout(rest);
-      rest = setTimeout(() => setLift('0.00'), 150);
+      rest = setTimeout(() => setLift('0.00'), 400);
     });
   }, { passive: true });
 })();

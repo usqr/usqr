@@ -163,8 +163,32 @@ test('the peel lifts when you scroll and springs back when the scroll stops', as
   await page.mouse.wheel(0, 400);
   await page.waitForFunction(() => parseFloat(document.querySelector('.site-foot').style.getPropertyValue('--lift')) > 0);
   await page.waitForFunction(() => document.querySelector('.site-foot').style.getPropertyValue('--lift') === '0.00');
-  const scale = await page.locator('.site-foot').evaluate((el) => getComputedStyle(el, '::before').transitionProperty);
-  assert.equal(scale, 'transform');
+  const transition = await page.locator('.site-foot').evaluate((el) => {
+    const style = getComputedStyle(el, '::before');
+    return [style.transitionProperty, style.transitionDuration];
+  });
+  assert.deepEqual(transition, ['transform', '0.8s']);
+  await page.close();
+});
+
+// The timer starts in the frame after the scroll event, and a timer can fire about 1ms early, thus the lower limit is 390ms.
+// A slow CI runner can delay the timer, thus the upper limit is 1000ms.
+test('the peel stays open about 400ms after the last scroll event', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 600 } });
+  await page.goto(`http://localhost:${server.port}${base}/`);
+  const held = await page.evaluate(() => new Promise((done, fail) => {
+    const timeout = setTimeout(() => fail(new Error('--lift did not go back to 0.00 in 2s')), 2000);
+    const foot = document.querySelector('.site-foot');
+    let last = 0;
+    addEventListener('scroll', () => { last = performance.now(); }, { passive: true });
+    new MutationObserver(() => {
+      if (foot.style.getPropertyValue('--lift') !== '0.00') return;
+      clearTimeout(timeout);
+      done(performance.now() - last);
+    }).observe(foot, { attributes: true, attributeFilter: ['style'] });
+    scrollBy(0, 200);
+  }));
+  assert.ok(held >= 390 && held < 1000, `the peel closed ${Math.round(held)}ms after the scroll`);
   await page.close();
 });
 
@@ -189,7 +213,7 @@ test('a scroll at a constant speed writes --lift only when the value changes', a
       .observe(document.querySelector('.site-foot'), { attributes: true, attributeFilter: ['style'] });
   });
   // Each step is 100px, more than the 40px for the full lift, thus --lift stays at 1.00 for all steps.
-  // All steps run in one evaluate with one frame between them, thus the 150ms rest timer does not fire between steps.
+  // All steps run in one evaluate with one frame between them, thus the 400ms rest timer does not fire between steps.
   await page.evaluate(async () => {
     for (let step = 1; step <= 6; step++) {
       window.scrollTo(0, step * 100);
