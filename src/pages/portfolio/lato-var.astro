@@ -141,8 +141,8 @@ const sizes = [
     <div class="copy">
       <p>Hinting moves the outline to the pixel grid at small sizes. FontLab rounds the two edges of a thin stroke one by one. At light weights, the two edges can go to the same pixel row, and the stroke disappears: for example, the bottom of the bowl of “b”.</p>
       <p>The pipeline adds a link between the two edges, with a minimum distance of one pixel. Below weight 300, the minimum becomes smaller, so that thin strokes keep their natural thickness. Below, FreeType renders the same text with the two fonts.</p>
-      <p>FontLab also rounded each vertical stem to full pixels. Android obeys these x hints, and the stems became uneven: at 28 px, “H” got 3 px and “l” got 2 px. Thus the pipeline removes the x hints and keeps the hints in y. On Android, thin vertical strokes are now paler.</p>
-      <p>One limit stays: use weight 400 or more for text smaller than 14 px. At these sizes, the stems and diagonals of weights 100–300 become faint, and hints cannot prevent this.</p>
+      <p>FontLab also rounded each vertical stem to full pixels. Android obeys these x hints, and the stems became uneven: at 28 px and weight 400, “H” got 3 px and “l” got 2 px. Thus the pipeline removes the x hints and keeps the hints in y. On Android, thin vertical strokes of the upright fonts are now paler.</p>
+      <p>One limit stays: use weight 400 or more for text smaller than 14 px. At these sizes, the stems and diagonals of weights 100–300 become faint, and hints in y cannot prevent this.</p>
     </div>
     <PixelFigure caption="12 px, weight 100, FreeType with the TrueType hints. Each square is one pixel. Look at the bowls of “b” and “d”, the arms of “K”, and the “3”." />
     <Chart kind="bars" caption="Glyphs that the hinting damages at 9, 12, and 16 px (upright)" unit="glyphs" data={failures} mark={[0, 1]}
