@@ -1,7 +1,7 @@
 // LatoVar portfolio page: the figure data (scripts/latovar-figures.py) and the CSS-only specimen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 
 const figures = JSON.parse(readFileSync(new URL('../src/data/latovar-figures.json', import.meta.url), 'utf8'));
 const css = readFileSync(new URL('../src/styles/latovar.css', import.meta.url), 'utf8');
@@ -27,4 +27,19 @@ test('the specimen stops at each named instance: one :has() rule for each weight
 test('the specimen has no animation when the user prefers reduced motion', () => {
   const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
   assert.match(reduced, /\.vs, \.vs-wave > span\[aria-hidden\] \{ animation: none; \}/);
+});
+
+const fontKb = (names: string[]) => names.reduce((s, n) => s + statSync(new URL(`../src/styles/fonts/${n}`, import.meta.url)).size, 0) / 1000;
+
+test('the size chart gives the real size of the two LatoVar Lite files', () => {
+  const page = readFileSync(new URL('../src/pages/portfolio/lato-var.astro', import.meta.url), 'utf8');
+  const lite = Number(page.match(/LatoVar Lite, 2 files', value: ([\d.]+)/)?.[1]);
+  assert.equal(lite, Number(fontKb(['latovar.woff2', 'latovar-italic.woff2']).toFixed(1)));
+});
+
+test('the colophon size range goes up to the largest self-hosted font file', () => {
+  const colophon = readFileSync(new URL('../src/pages/colophon.astro', import.meta.url), 'utf8');
+  const [, , hi] = colophon.match(/each file is about (\d+)–(\d+) KB/) ?? [];
+  const sizes = readdirSync(new URL('../src/styles/fonts/', import.meta.url)).filter((n) => n.endsWith('.woff2')).map((n) => fontKb([n]));
+  assert.equal(Math.ceil(Math.max(...sizes)), Number(hi));
 });
