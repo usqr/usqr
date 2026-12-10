@@ -7,9 +7,10 @@ import Shot from '../../components/Shot.astro';
 import Chart from '../../components/Chart.astro';
 import Stats from '../../components/Stats.astro';
 import { numberSections } from '../../lib/format';
+import lockup from '../../assets/portfolio/fontgauge-lockup.svg?raw';
 
-const demo = 'https://usqr.github.io/font-analysis-app/';
-const repo = 'https://github.com/usqr/font-analysis-app';
+const demo = 'https://usqr.github.io/fontgauge/';
+const repo = 'https://github.com/usqr/fontgauge';
 const origin = 'https://useratio.com/the-anatomy-of-a-thousand-typefaces/app/';
 const article = 'https://medium.com/@getflourish/the-anatomy-of-a-thousand-typefaces-f7b9088eed1';
 
@@ -17,6 +18,7 @@ const s = numberSections([
   { id: 'story', title: 'Story' },
   { id: 'look', title: 'How it looks' },
   { id: 'history', title: 'History' },
+  { id: 'brand', title: 'Brand' },
   { id: 'tags', title: 'Tags from the outlines' },
   { id: 'features', title: 'What it does' },
   { id: 'try', title: 'Try it' },
@@ -25,7 +27,7 @@ const s = numberSections([
 const stats = [
   ['Fonts in the demo', '3,569'],
   ['Font families', '1,994'],
-  ['Commits', '48'],
+  ['Commits', '97'],
   ['Serif or sans correct', '97.6%'],
 ] as const;
 
@@ -35,6 +37,10 @@ const history = [
   ['18 Mar 2026', 'New gallery tiles with controls for variable fonts. Then a pause of eight months.'],
   ['18–19 Nov 2026', 'A static build of the Google Fonts set goes to GitHub Pages, so anyone can try it. Node 26 LTS. Tags from the glyph outlines, a slab filter, and tooltips.'],
   ['20 Nov 2026', 'I made mockups for the library, analyze, and compare views in Open Design and applied them. The end-to-end tests changed with the views. A review found small defects, and I fixed them.'],
+  ['27–30 Nov 2026', 'Reliable stroke contrast for script, display, and variable fonts. If the app cannot measure the contrast, it shows no value, not a wrong value. Tests that sweep the axes and compare screenshots. The app keeps the library filters and the compare selection.'],
+  ['1 Dec 2026', 'A tree of categories, filters that include or exclude, and a filter for each metric. The x-height, proportions, and weight views got the same style as the contrast view.'],
+  ['8 Dec 2026', 'Compare versions of one variable font, each with its own axis values. Exact axis controls, and the axis values in the URL. Metrics across a variable axis. A fix for WOFF2 uploads. The new name, Fontgauge, and its design system.'],
+  ['9–10 Dec 2026', 'A wordmark, a logo, and a brand guide. The app obeys the guide: controls of 28 px minimum, and vermilion only where the guide permits it.'],
 ] as const;
 
 const days = [
@@ -43,8 +49,15 @@ const days = [
   { label: '18 Mar', value: 1 },
   { label: '…', value: 0 },
   { label: '18 Nov', value: 1 },
-  { label: '19 Nov', value: 14 },
-  { label: '20 Nov', value: 16 },
+  { label: '19 Nov', value: 10 },
+  { label: '20 Nov', value: 13 },
+  { label: '27 Nov', value: 8 },
+  { label: '29 Nov', value: 3 },
+  { label: '30 Nov', value: 8 },
+  { label: '1 Dec', value: 6 },
+  { label: '8 Dec', value: 8 },
+  { label: '9 Dec', value: 21 },
+  { label: '10 Dec', value: 2 },
 ];
 
 const accuracy = [
@@ -54,15 +67,16 @@ const accuracy = [
 
 const features = [
   ['Library', 'Scan local folders recursively, or browse the Google Fonts set. Fonts are grouped by family, with live previews.'],
-  ['Filters', 'Range filters with histograms for contrast, weight, width, and x-height, plus category, script, style count, and variable fonts.'],
+  ['Filters', 'Range filters with histograms for contrast, weight, width, and x-height. A tree of categories, where each category can be included or excluded. Filters for script, style count, and variable fonts.'],
   ['Analyze', 'Stroke contrast, x-height, proportions, weight, spacing, and a glyph grid for each font. Export the results as JSON or as an image.'],
-  ['Compare', 'Put several fonts on one canvas with their metrics lines, with an option to normalize the x-height.'],
-  ['Variable fonts', 'Sliders for each axis, with a short explanation of more than 20 standard axes.'],
+  ['Compare', 'Put several fonts on one canvas with their metrics lines, with an option to normalize the x-height. Compare versions of one variable font with different axis values.'],
+  ['Variable fonts', 'Sliders and exact values for each axis, with a short explanation of more than 20 standard axes. The URL keeps the axis values. The metrics show how each value changes across an axis.'],
   ['Classification', 'Automatic categories from names, PANOSE, and the glyph shapes. Manual changes stay after a full rescan.'],
+  ['Themes', 'Light, dark, or the system theme. The switch uses CSS only. The charts read their colors from the theme.'],
 ] as const;
 ---
-<Project title="Font analysis app" description="A library for font files: scan folders, measure each font, and find fonts by x-height, contrast, weight, and width."
-  lede="A library for font files. It scans folders, measures each font, and lets me find and compare fonts by their x-height, contrast, weight, and width."
+<Project title="Fontgauge" description="Fontgauge, a library for font files: scan folders, measure each font, and find fonts by x-height, contrast, weight, and width."
+  lede="A library for font files. It scans folders, measures each font, and lets me find and compare fonts by their x-height, contrast, weight, and width. Its first name was “Font analysis app”."
   links={[['Open the live demo', demo], ['Source on GitHub', repo]]}>
 
   <Section {...s.story}>
@@ -82,25 +96,37 @@ const features = [
   </Section>
 
   <Section {...s.look}>
-    <p class="note">Screenshots of the live demo, November 2026.</p>
+    <p class="note">Screenshots of the live demo, December 2026.</p>
     <Shot src="/portfolio/font-analysis/library.avif" width={1440} height={900}
-      alt="The library view with the Slab category filter on: a grid of 70 slab serif families, and filters with histograms for contrast and weight."
-      title="Library" caption="The Slab filter shows 132 fonts in 70 families. The asterisk marks a tag from the glyph outlines. The histograms show how the fonts spread over contrast and weight." />
+      alt="The Fontgauge library view with the Serif › Slab category filter on: a grid of slab serif families, with the category tree and the usage filter on the left."
+      title="Library" caption="The Serif › Slab filter shows 165 fonts in 92 families, from a total of 3,647. The category tree and the usage filter are on the left." />
     <Shot src="/portfolio/font-analysis/analyze.avif" width={1440} height={900}
-      alt="The analyze view for Playfair Display: the letters o and O with the thickest and thinnest strokes marked, and a results table."
-      title="Analyze" caption="Playfair Display has a contrast of 4.87 : 1 in the “o”. The app finds the thickest stroke (blue) and the thinnest stroke (red) on the outline." />
+      alt="The Fontgauge analyze view for Playfair Display: the letters o and O with the thickest and thinnest strokes marked, and the results and font info panels."
+      title="Analyze" caption="Playfair Display has a contrast of 5.09 : 1 in the “o” and 5.67 : 1 in the “O”. The app finds the thickest stroke (blue) and the thinnest stroke (red) on the outline." />
     <Shot src="/portfolio/font-analysis/compare.avif" width={1440} height={900}
-      alt="The compare view with Lato, Roboto Slab, and Bitter on top of each other, with metrics lines and a table of metrics."
-      title="Compare" caption="Lato, Roboto Slab, and Bitter on one baseline: the type of this site and its earlier serif. The table gives the metrics in font units." />
+      alt="The Fontgauge compare view with Lato, Roboto Slab, and Bitter on top of each other, with lines for the ascender, cap height, x-height, baseline, and descender."
+      title="Compare" caption="Lato, Roboto Slab, and Bitter on one baseline: the type of this site and its earlier serif. The lines show where the vertical metrics of each font are." />
   </Section>
 
   <Section {...s.history}>
     <div class="copy">
-      <p>The app grew in two short bursts of work, eight months apart.</p>
+      <p>The app grew in short bursts of work. Eight months separate the first burst from the second. The third burst followed it after one week.</p>
       <Facts items={history} />
     </div>
-    <Chart caption="Commits for each day of work" unit="commits" data={days} mark={[0, 6]}
-      note="17 commits in March and 31 commits in November, in 7 pull requests. Nothing between them." />
+    <Chart caption="Commits for each day of work" unit="commits" data={days} mark={[0, 12]}
+      note="17 commits in March, 43 in November, and 37 in December, in 31 pull requests. Nothing between March and November." />
+  </Section>
+
+  <Section {...s.brand}>
+    <div class="copy">
+      <p>In December the app got the name Fontgauge and the tagline “Measure every letter.” The wordmark sets “font” in Fraunces Italic and “gauge” in JetBrains Mono. The letters are outlines, so the app loads no brand fonts.</p>
+      <p>The logo is a lowercase “f”. Its crossbar is the only vermilion part, and its top is on the x-height of the word. All other colors are neutral. In the app, vermilion marks only the primary action, the measured points, the baseline, and the focus. Each chart line has its own dash pattern, so the charts do not depend on color.</p>
+      <p>A design-system page in the app shows the logo, its clear space, the palette, the type, the spacing, and the motion. A script writes the logo files from one source.</p>
+    </div>
+    <figure class="lockup">
+      <Fragment set:html={lockup} />
+      <figcaption>The Fontgauge lockup. It changes with the light and dark theme of this site.</figcaption>
+    </figure>
   </Section>
 
   <Section {...s.tags}>
@@ -125,3 +151,9 @@ const features = [
     </div>
   </Section>
 </Project>
+
+<style>
+  .lockup { margin: 0; }
+  .lockup :global(svg) { display: block; width: min(100%, 22rem); height: auto; margin-block: var(--space-4, 1rem); }
+  .lockup figcaption { color: var(--meta); }
+</style>
