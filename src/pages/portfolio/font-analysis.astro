@@ -7,6 +7,7 @@ import Shot from '../../components/Shot.astro';
 import Chart from '../../components/Chart.astro';
 import Stats from '../../components/Stats.astro';
 import '../../styles/figures.css';
+import '../../styles/fontgauge.css';
 import { numberSections } from '../../lib/format';
 import lockup from '../../assets/portfolio/fontgauge-lockup.svg?raw';
 
@@ -48,18 +49,41 @@ const days = [
   { label: '16 Mar', value: 9 },
   { label: '17 Mar', value: 7 },
   { label: '18 Mar', value: 1 },
-  { label: '…', value: 0 },
+  { label: '…', value: 0, gap: true },
   { label: '18 Nov', value: 1 },
   { label: '19 Nov', value: 10 },
   { label: '20 Nov', value: 13 },
+  { label: '…', value: 0, gap: true },
   { label: '27 Nov', value: 8 },
+  { label: '28 Nov', value: 0 },
   { label: '29 Nov', value: 3 },
   { label: '30 Nov', value: 8 },
   { label: '1 Dec', value: 6 },
+  { label: '…', value: 0, gap: true },
   { label: '8 Dec', value: 8 },
   { label: '9 Dec', value: 21 },
   { label: '10 Dec', value: 4 },
 ];
+
+const peak = days.findIndex((d) => d.label === '9 Dec');
+if (peak < 0) throw new Error('font-analysis: the chart has no 9 Dec row to mark');
+
+// The note takes its numbers from the rows. A gap row ends a run of work.
+const sum = (rows: typeof days) => rows.reduce((n, d) => n + (d.gap ? 0 : d.value), 0);
+const runs: (typeof days)[] = [[]];
+for (const d of days) {
+  if (d.gap) runs.push([]);
+  else runs.at(-1)!.push(d);
+}
+if (runs.length !== 4) throw new Error('font-analysis: the chart must have four runs of work');
+const total = sum(days);
+const commitsStat = stats.find(([k]) => k === 'Commits')?.[1];
+if (total.toLocaleString('en-US') !== commitsStat) {
+  throw new Error(`font-analysis: the chart has ${total} commits, the stats have ${commitsStat}`);
+}
+const firstPr = days.findIndex((d) => d.label === '19 Nov');
+if (firstPr < 0) throw new Error('font-analysis: the chart has no 19 Nov row');
+const viaPrs = sum(days.slice(firstPr));
 
 const accuracy = [
   { label: 'File metadata', value: 76.4 },
@@ -103,7 +127,7 @@ const features = [
       title="Library" caption="The Serif › Slab filter shows 165 fonts in 92 families, from a total of 3,647. The category tree and the usage filter are on the left." />
     <Shot src="/portfolio/font-analysis/analyze.avif" width={1440} height={900}
       alt="The Fontgauge analyze view for Playfair Display: the letters o and O with the thickest and thinnest strokes marked, and the results and font info panels."
-      title="Analyze" caption="Playfair Display has a contrast of 5.09 : 1 in the “o” and 5.67 : 1 in the “O”. The app finds the thickest stroke (blue) and the thinnest stroke (red) on the outline." />
+      title="Analyze" caption="Playfair Display has a contrast of 5.09 : 1 in the “o” and 5.67 : 1 in the “O”. The app finds the thickest stroke (blue) and the thinnest stroke (dashed pink line) on the outline." />
     <Shot src="/portfolio/font-analysis/compare.avif" width={1440} height={900}
       alt="The Fontgauge compare view with Lato, Roboto Slab, and Bitter on top of each other, with lines for the ascender, cap height, x-height, baseline, and descender."
       title="Compare" caption="Lato, Roboto Slab, and Bitter on one baseline: the type of this site and its earlier serif. The lines show where the vertical metrics of each font are." />
@@ -114,14 +138,14 @@ const features = [
       <p>The app grew in short bursts of work. Eight months separate the first burst from the second. The third burst followed it after one week.</p>
       <Facts items={history} />
     </div>
-    <Chart caption="Commits for each day of work" unit="commits" data={days} mark={[0, days.findIndex((d) => d.label === '9 Dec')]}
-      note="17 commits in March, 24 from 18 to 20 November, and 58 from 27 November to 10 December, in 32 pull requests. Nothing between March and November." />
+    <Chart caption="Commits for each day of work" unit="commits" data={days} mark={[0, peak]}
+      note={`${total} commits: ${sum(runs[0])} in March, ${sum(runs[1])} from 18 to 20 November, and ${sum(runs.slice(2).flat())} from 27 November to 10 December. From 19 November, ${viaPrs} commits came through 32 pull requests. Each … is a gap: eight months after March, and one week after 20 November and after 1 December.`} />
   </Section>
 
   <Section {...s.brand}>
     <div class="copy">
       <p>In December the app got the name Fontgauge and the tagline “Measure every letter.” The wordmark sets “font” in Fraunces Italic and “gauge” in JetBrains Mono. The letters are outlines, so the app loads no brand fonts.</p>
-      <p>The logo is a lowercase “f”. Its crossbar is the only vermilion part, and its top is on the x-height of the word. All other colors are neutral. In the app, vermilion marks only the primary action, the measured points, the baseline, and the focus. Each chart line has its own dash pattern, so the charts do not depend on color.</p>
+      <p>The logo is a lowercase “f”. Its crossbar is the only vermilion part, and the top of the crossbar is on the x-height of the word. All other colors are neutral. In the app, vermilion marks only the primary action, the measured points, the baseline, and the focus. Each chart line has its own dash pattern, so the charts do not depend on color.</p>
       <p>A design-system page in the app shows the logo, its clear space, the palette, the type, the spacing, and the motion. A script writes the logo files from one source.</p>
     </div>
     <figure class="lockup">

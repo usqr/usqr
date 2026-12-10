@@ -1,6 +1,8 @@
 export interface ChartPoint {
   label: string;
   value: number;
+  /** A break in the series, for example a pause between periods: no value and no tooltip. */
+  gap?: boolean;
 }
 
 export interface ChartBar extends ChartPoint {
@@ -12,14 +14,15 @@ export interface ChartBar extends ChartPoint {
   marked: boolean;
 }
 
-/** Scale the points to the largest value. Without `mark`, only the largest value is marked. */
+/** Scale the points to the largest value. Without `mark`, only the largest value is marked. A gap does not count. */
 export function chartPoints(data: ChartPoint[], mark?: number[]): ChartBar[] {
-  const max = Math.max(0, ...data.map((d) => d.value));
-  const marked = new Set(mark ?? [data.findIndex((d) => d.value === max)]);
+  const value = (d: ChartPoint) => (d.gap ? 0 : d.value);
+  const max = Math.max(0, ...data.map(value));
+  const marked = new Set(mark ?? [data.findIndex((d) => !d.gap && d.value === max)]);
   return data.map((d, i) => ({
     ...d,
-    ratio: max > 0 ? Number((d.value / max).toFixed(4)) : 0,
-    text: d.value.toLocaleString('en-US'),
+    ratio: max > 0 ? Number((value(d) / max).toFixed(4)) : 0,
+    text: d.gap ? '' : d.value.toLocaleString('en-US'),
     marked: marked.has(i),
   }));
 }

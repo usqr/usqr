@@ -1,0 +1,4 @@
+/* Fontgauge project page: the brand lockup. */
+.lockup { margin: 0; }
+.lockup svg { display: block; width: min(100%, 22rem); height: auto; margin-block: var(--space-4); }
+.lockup figcaption { color: var(--meta); }
