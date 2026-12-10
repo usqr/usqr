@@ -26,7 +26,7 @@ export const projects: Project[] = [
   },
   {
     id: 'font-analysis',
-    title: 'Font analysis app',
+    title: 'Fontgauge',
     year: 2026,
     description: 'A library for font files. It scans folders, measures each font, and finds fonts by x-height, contrast, weight, and width.',
     kind: ['Type', 'Tool', 'Web app'],
