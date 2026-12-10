@@ -25,8 +25,8 @@ const s = numberSections([
 ] as const);
 
 const stats = [
-  ['Fonts in the demo', '3,569'],
-  ['Font families', '1,994'],
+  ['Fonts in the demo', '3,647'],
+  ['Font families', '2,037'],
   ['Commits', '97'],
   ['Serif or sans correct', '97.6%'],
 ] as const;
@@ -113,8 +113,8 @@ const features = [
       <p>The app grew in short bursts of work. Eight months separate the first burst from the second. The third burst followed it after one week.</p>
       <Facts items={history} />
     </div>
-    <Chart caption="Commits for each day of work" unit="commits" data={days} mark={[0, 12]}
-      note="17 commits in March, 43 in November, and 37 in December, in 31 pull requests. Nothing between March and November." />
+    <Chart caption="Commits for each day of work" unit="commits" data={days} mark={[0, 11]}
+      note="17 commits in March, 24 from 18 to 20 November, and 56 from 27 November to 10 December, in 31 pull requests. Nothing between March and November." />
   </Section>
 
   <Section {...s.brand}>
@@ -151,9 +151,3 @@ const features = [
     </div>
   </Section>
 </Project>
-
-<style>
-  .lockup { margin: 0; }
-  .lockup :global(svg) { display: block; width: min(100%, 22rem); height: auto; margin-block: var(--space-4, 1rem); }
-  .lockup figcaption { color: var(--meta); }
-</style>
