@@ -170,6 +170,12 @@ test('each portfolio project links its source in the intro and jumps to "Try it"
   }
 });
 
+test('the Fontgauge commit chart marks the first day and the 9 Dec peak', () => {
+  const html = pages.find((p) => p.name === 'portfolio/font-analysis/index.html')?.html ?? '';
+  const marked = [...html.matchAll(/<tr class="is-mark"[^>]*title="([^":]+): \d+ commits"/g)].map((m) => m[1]);
+  assert.deepEqual(marked, ['16 Mar', '9 Dec']);
+});
+
 test('the print CV links the website', () => {
   const html = pages.find((p) => p.name === 'cv/index.html')?.html ?? '';
   assert.match(html, new RegExp(`Website: <a href="https://[^"/]+${base}/">`));
