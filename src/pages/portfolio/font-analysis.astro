@@ -49,16 +49,17 @@ const days = [
   { label: '16 Mar', value: 9 },
   { label: '17 Mar', value: 7 },
   { label: '18 Mar', value: 1 },
-  { label: '…', value: 0 },
+  { label: '…', value: 0, gap: true },
   { label: '18 Nov', value: 1 },
   { label: '19 Nov', value: 10 },
   { label: '20 Nov', value: 13 },
-  { label: '…', value: 0 },
+  { label: '…', value: 0, gap: true },
   { label: '27 Nov', value: 8 },
+  { label: '28 Nov', value: 0 },
   { label: '29 Nov', value: 3 },
   { label: '30 Nov', value: 8 },
   { label: '1 Dec', value: 6 },
-  { label: '…', value: 0 },
+  { label: '…', value: 0, gap: true },
   { label: '8 Dec', value: 8 },
   { label: '9 Dec', value: 21 },
   { label: '10 Dec', value: 4 },
@@ -66,6 +67,18 @@ const days = [
 
 const peak = days.findIndex((d) => d.label === '9 Dec');
 if (peak < 0) throw new Error('font-analysis: the chart has no 9 Dec row to mark');
+
+// The note takes its numbers from the rows. A gap row ends a burst of work.
+const sum = (rows: typeof days) => rows.reduce((n, d) => n + d.value, 0);
+const bursts: (typeof days)[] = [[]];
+for (const d of days) {
+  if (d.gap) bursts.push([]);
+  else bursts.at(-1)!.push(d);
+}
+const total = sum(days);
+const viaPrs = sum(days.slice(days.findIndex((d) => d.label === '19 Nov')));
+if (bursts.length !== 4) throw new Error('font-analysis: the chart must have four bursts of work');
+if (String(total) !== stats.find(([k]) => k === 'Commits')?.[1]) throw new Error(`font-analysis: the chart has ${total} commits, the stats do not`);
 
 const accuracy = [
   { label: 'File metadata', value: 76.4 },
@@ -121,7 +134,7 @@ const features = [
       <Facts items={history} />
     </div>
     <Chart caption="Commits for each day of work" unit="commits" data={days} mark={[0, peak]}
-      note="99 commits: 17 in March, 24 from 18 to 20 November, and 58 from 27 November to 10 December. From 19 November, 81 commits came through 32 pull requests. Each … is a gap: eight months after March, and one week after 20 November and after 1 December." />
+      note={`${total} commits: ${sum(bursts[0])} in March, ${sum(bursts[1])} from 18 to 20 November, and ${sum(bursts.slice(2).flat())} from 27 November to 10 December. From 19 November, ${viaPrs} commits came through 32 pull requests. Each … is a gap: eight months after March, and one week after 20 November and after 1 December.`} />
   </Section>
 
   <Section {...s.brand}>

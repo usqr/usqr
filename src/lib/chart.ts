@@ -1,6 +1,8 @@
 export interface ChartPoint {
   label: string;
   value: number;
+  /** A break in the series, for example a pause between periods: no value and no tooltip. */
+  gap?: boolean;
 }
 
 export interface ChartBar extends ChartPoint {
@@ -19,7 +21,7 @@ export function chartPoints(data: ChartPoint[], mark?: number[]): ChartBar[] {
   return data.map((d, i) => ({
     ...d,
     ratio: max > 0 ? Number((d.value / max).toFixed(4)) : 0,
-    text: d.value.toLocaleString('en-US'),
+    text: d.gap ? '' : d.value.toLocaleString('en-US'),
     marked: marked.has(i),
   }));
 }

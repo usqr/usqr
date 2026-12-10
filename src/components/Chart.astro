@@ -26,9 +26,9 @@ const points = chartPoints(data, mark);
     <thead class="sr-only"><tr><th scope="col">{kind === 'cols' ? 'Period' : 'Item'}</th><th scope="col">{unit}</th></tr></thead>
     <tbody>
       {points.map((p) => (
-        <tr class:list={{ 'is-mark': p.marked }} style={`--v: ${p.ratio}`} title={`${p.label}: ${p.text} ${unit}`}>
+        <tr class:list={{ 'is-mark': p.marked, 'is-gap': p.gap }} style={`--v: ${p.ratio}`} title={p.gap ? undefined : `${p.label}: ${p.text} ${unit}`}>
           <th scope="row">{p.label}</th>
-          <td><span class="bar" aria-hidden="true"></span><span class="val">{p.text}{suffix}</span></td>
+          <td>{p.gap ? <span class="sr-only">gap</span> : <><span class="bar" aria-hidden="true"></span><span class="val">{p.text}{suffix}</span></>}</td>
         </tr>
       ))}
     </tbody>
