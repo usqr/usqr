@@ -30,6 +30,11 @@ test('chartPoints gives a gap no value text', () => {
   assert.deepEqual(p.map((x) => x.text), ['3', '']);
 });
 
+test('chartPoints leaves a gap out of the scale and the default mark', () => {
+  const p = chartPoints([{ label: 'a', value: 3 }, { label: '…', value: 9, gap: true }]);
+  assert.deepEqual(p.map((x) => [x.ratio, x.marked]), [[1, true], [0, false]]);
+});
+
 test('every portfolio project has a page', async () => {
   const { projects } = await import('../src/data/portfolio.ts');
   const { existsSync } = await import('node:fs');
