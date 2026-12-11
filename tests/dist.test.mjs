@@ -186,6 +186,14 @@ test('the Fontgauge commit chart gaps have no tooltip, and the note total is the
   assert.match(html, new RegExp(`<figcaption>${total} commits: `));
 });
 
+test('the Fontgauge commit chart uses the singular unit for 1, and each gap tells its dates', () => {
+  const html = pages.find((p) => p.name === 'portfolio/font-analysis/index.html')?.html ?? '';
+  assert.match(html, /title="18 Mar: 1 commit"/);
+  assert.doesNotMatch(html, /title="[^"]*: 1 commits"/);
+  const gaps = [...html.matchAll(/<tr class="is-gap"[^>]*>.*?<span class="sr-only">([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(gaps, ['gap: no commits from 19 Mar to 17 Nov', 'gap: no commits from 21 to 26 Nov', 'gap: no commits from 2 to 7 Dec']);
+});
+
 test('the print CV links the website', () => {
   const html = pages.find((p) => p.name === 'cv/index.html')?.html ?? '';
   assert.match(html, new RegExp(`Website: <a href="https://[^"/]+${base}/">`));

@@ -33,6 +33,40 @@ export function countLabel(n: number, noun: string): string {
   return `${n} ${noun}${n === 1 ? '' : 's'}`;
 }
 
+// Day helpers for ISO dates ("2026-11-20"), in UTC. Fixed month names, because Intl can write "Sept".
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const numberWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
+const word = (n: number, unit: string) => `${numberWords[n] ?? n} ${unit}${n === 1 ? '' : 's'}`;
+
+/** "2026-03-16" → "16 Mar" */
+export function dayLabel(iso: string): string {
+  const d = day(iso);
+  return `${d.getUTCDate()} ${months[d.getUTCMonth()]}`;
+}
+
+/** addDays('2026-11-30', 1) → "2026-12-01" */
+export function addDays(iso: string, n: number): string {
+  return isoDate(new Date(day(iso).getTime() + n * 86_400_000));
+}
+
+/** "18 to 20 Nov", "27 Nov to 10 Dec", or one day: "16 Mar" */
+export function dayRange(from: string, to: string): string {
+  if (from === to) return dayLabel(from);
+  const [a, b] = [day(from), day(to)];
+  const start = a.getUTCMonth() === b.getUTCMonth() ? String(a.getUTCDate()) : dayLabel(from);
+  return `${start} to ${dayLabel(to)}`;
+}
+
+/** The time between two days in words: "one week" below four weeks, else whole calendar months: "eight months". */
+export function spanWords(from: string, to: string): string {
+  const [a, b] = [day(from), day(to)];
+  const days = Math.round((b.getTime() - a.getTime()) / 86_400_000);
+  if (days < 28) return word(Math.round(days / 7), 'week');
+  const n = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth() - (b.getUTCDate() < a.getUTCDate() ? 1 : 0);
+  return word(n, 'month');
+}
+
 type Dated = { start: string; end?: string };
 
 /** Current roles first, then the newest end; ties go to the newest start. */

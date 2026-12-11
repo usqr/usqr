@@ -45,6 +45,11 @@ test('unitFor keeps the unit when no singular unit is given', () => {
   assert.equal(unitFor(1, '%'), '%');
 });
 
+test('chartPoints keeps the screen-reader text of a gap', () => {
+  const p = chartPoints([{ label: '…', value: 0, gap: true, srText: 'no commits from 2 to 7 Dec' }]);
+  assert.equal(p[0].srText, 'no commits from 2 to 7 Dec');
+});
+
 test('every portfolio project has a page', async () => {
   const { projects } = await import('../src/data/portfolio.ts');
   const { existsSync } = await import('node:fs');

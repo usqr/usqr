@@ -30,7 +30,7 @@ const points = chartPoints(data, mark);
       {points.map((p) => (
         <tr class:list={{ 'is-mark': p.marked, 'is-gap': p.gap }} style={`--v: ${p.ratio}`} title={p.gap ? undefined : `${p.label}: ${p.text} ${unitFor(p.value, unit, unitOne)}`}>
           <th scope="row">{p.label}</th>
-          <td>{p.gap ? <span class="sr-only">gap</span> : <><span class="bar" aria-hidden="true"></span><span class="val">{p.text}{suffix}</span></>}</td>
+          <td>{p.gap ? <span class="sr-only">{p.srText ?? 'gap'}</span> : <><span class="bar" aria-hidden="true"></span><span class="val">{p.text}{suffix}</span></>}</td>
         </tr>
       ))}
     </tbody>

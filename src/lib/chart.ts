@@ -3,6 +3,8 @@ export interface ChartPoint {
   value: number;
   /** A break in the series, for example a pause between periods: no value and no tooltip. */
   gap?: boolean;
+  /** What a screen reader reads for a gap, for example "no commits from 2 to 7 Dec". Default: "gap". */
+  srText?: string;
 }
 
 export interface ChartBar extends ChartPoint {
