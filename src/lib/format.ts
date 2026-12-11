@@ -58,13 +58,13 @@ export function dayRange(from: string, to: string): string {
   return `${start} to ${dayLabel(to)}`;
 }
 
-/** The time between two days in words: "one week" below four weeks, else whole calendar months: "eight months". */
+/** The time between two days in words: whole calendar months ("eight months"), else weeks ("one week"), else days. */
 export function spanWords(from: string, to: string): string {
   const [a, b] = [day(from), day(to)];
-  const days = Math.round((b.getTime() - a.getTime()) / 86_400_000);
-  if (days < 28) return word(Math.round(days / 7), 'week');
   const n = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth() - (b.getUTCDate() < a.getUTCDate() ? 1 : 0);
-  return word(n, 'month');
+  if (n >= 1) return word(n, 'month');
+  const days = Math.round((b.getTime() - a.getTime()) / 86_400_000);
+  return days >= 7 ? word(Math.round(days / 7), 'week') : word(days, 'day');
 }
 
 type Dated = { start: string; end?: string };

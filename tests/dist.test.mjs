@@ -194,6 +194,15 @@ test('the Fontgauge commit chart uses the singular unit for 1, and each gap tell
   assert.deepEqual(gaps, ['gap: no commits from 19 Mar to 17 Nov', 'gap: no commits from 21 to 26 Nov', 'gap: no commits from 2 to 7 Dec']);
 });
 
+test('no chart tooltip on any page shows the plural unit for the value 1', () => {
+  for (const { name, html } of pages) assert.doesNotMatch(html, /title="[^"]*: 1 (commits|glyphs|lines)"/, name);
+});
+
+test('the Fontgauge history paragraph takes its gap lengths from the chart rows', () => {
+  const html = pages.find((p) => p.name === 'portfolio/font-analysis/index.html')?.html ?? '';
+  assert.match(html, /Eight months separate the first burst from the second\. The third burst followed it after one week\./);
+});
+
 test('the print CV links the website', () => {
   const html = pages.find((p) => p.name === 'cv/index.html')?.html ?? '';
   assert.match(html, new RegExp(`Website: <a href="https://[^"/]+${base}/">`));

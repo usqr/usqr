@@ -62,3 +62,10 @@ test('spanWords gives weeks below four weeks and calendar months above', () => {
   assert.equal(spanWords('2026-03-18', '2026-11-18'), 'eight months');
   assert.equal(spanWords('2026-03-18', '2026-11-17'), 'seven months');
 });
+
+test('spanWords never gives zero: weeks below one month, days below one week', () => {
+  assert.equal(spanWords('2026-11-01', '2026-11-29'), 'four weeks');
+  assert.equal(spanWords('2026-01-31', '2026-02-28'), 'four weeks');
+  assert.equal(spanWords('2026-11-01', '2026-11-02'), 'one day');
+  assert.equal(spanWords('2026-11-01', '2026-11-04'), 'three days');
+});
