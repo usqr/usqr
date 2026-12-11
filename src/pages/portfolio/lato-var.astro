@@ -117,7 +117,7 @@ const sizes = [
       <p>Sixteen years from the first sketch to this file. The dates come from the Lato changelog and the history of the repository.</p>
       <Facts items={history} />
     </div>
-    <Chart caption="Commits in the source repository for each year" unit="commits" data={years} mark={[2, 5]}
+    <Chart caption="Commits in the source repository for each year" unit="commits" unitOne="commit" data={years} mark={[2, 5]}
       note="68 commits in total, 45 of them in my fork. The sources did not change from 2021 to 2024." />
   </Section>
 
@@ -145,7 +145,7 @@ const sizes = [
       <p>One limit stays: use weight 400 or more for text smaller than 14 px. At these sizes, the stems and diagonals of weights 100–300 become faint, and hints in y cannot prevent this.</p>
     </div>
     <PixelFigure caption="12 px, weight 100, FreeType with the TrueType hints. Each square is one pixel. Look at the bowls of “b” and “d”, the arms of “K”, and the “3”." />
-    <Chart kind="bars" caption="Glyphs that the hinting damages at 9, 12, and 16 px (upright)" unit="glyphs" data={failures} mark={[0, 1]}
+    <Chart kind="bars" caption="Glyphs that the hinting damages at 9, 12, and 16 px (upright)" unit="glyphs" unitOne="glyph" data={failures} mark={[0, 1]}
       note="FontLab = the FontLab 9 hinting only. Links = with the minimum-distance links. At 400 and 700, the two fonts are equal." />
   </Section>
 

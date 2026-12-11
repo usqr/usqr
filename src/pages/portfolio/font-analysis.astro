@@ -8,7 +8,8 @@ import Chart from '../../components/Chart.astro';
 import Stats from '../../components/Stats.astro';
 import '../../styles/figures.css';
 import '../../styles/fontgauge.css';
-import { numberSections } from '../../lib/format';
+import { dayLabel, dayRange, numberSections } from '../../lib/format';
+import { workRuns, type WorkRow } from '../../lib/chart';
 import lockup from '../../assets/portfolio/fontgauge-lockup.svg?raw';
 
 const demo = 'https://usqr.github.io/fontgauge/';
@@ -45,45 +46,50 @@ const history = [
   ['9–10 Dec 2026', 'A wordmark, a logo, and a brand guide. The app obeys the guide: controls of 28 px minimum, and vermilion only where the guide permits it.'],
 ] as const;
 
-const days = [
-  { label: '16 Mar', value: 9 },
-  { label: '17 Mar', value: 7 },
-  { label: '18 Mar', value: 1 },
-  { label: '…', value: 0, gap: true },
-  { label: '18 Nov', value: 1 },
-  { label: '19 Nov', value: 10 },
-  { label: '20 Nov', value: 13 },
-  { label: '…', value: 0, gap: true },
-  { label: '27 Nov', value: 8 },
-  { label: '28 Nov', value: 0 },
-  { label: '29 Nov', value: 3 },
-  { label: '30 Nov', value: 8 },
-  { label: '1 Dec', value: 6 },
-  { label: '…', value: 0, gap: true },
-  { label: '8 Dec', value: 8 },
-  { label: '9 Dec', value: 21 },
-  { label: '10 Dec', value: 4 },
+// One row for each day of work. A gap row stands for days without commits. The code finds its dates from the rows around it.
+const work: WorkRow[] = [
+  { date: '2026-03-16', value: 9 },
+  { date: '2026-03-17', value: 7 },
+  { date: '2026-03-18', value: 1 },
+  { gap: true },
+  { date: '2026-11-18', value: 1 },
+  { date: '2026-11-19', value: 10 },
+  { date: '2026-11-20', value: 13 },
+  { gap: true },
+  { date: '2026-11-27', value: 8 },
+  { date: '2026-11-28', value: 0 },
+  { date: '2026-11-29', value: 3 },
+  { date: '2026-11-30', value: 8 },
+  { date: '2026-12-01', value: 6 },
+  { gap: true },
+  { date: '2026-12-08', value: 8 },
+  { date: '2026-12-09', value: 21 },
+  { date: '2026-12-10', value: 4 },
 ];
 
-const peak = days.findIndex((d) => d.label === '9 Dec');
-if (peak < 0) throw new Error('font-analysis: the chart has no 9 Dec row to mark');
+// The work went through pull requests from this day. No row holds their count, so update it by hand. Count it with:
+// gh pr list --repo usqr/fontgauge --state merged --search "merged:2026-11-19..2026-12-10" --limit 200 --json number --jq length
+const prsFrom = '2026-11-19';
+const prs = 32;
 
-// The note takes its numbers from the rows. A gap row ends a run of work.
-const sum = (rows: typeof days) => rows.reduce((n, d) => n + (d.gap ? 0 : d.value), 0);
-const runs: (typeof days)[] = [[]];
-for (const d of days) {
-  if (d.gap) runs.push([]);
-  else runs.at(-1)!.push(d);
-}
+const { points: days, runs, gaps } = workRuns(work, 'commits');
 if (runs.length !== 4) throw new Error('font-analysis: the chart must have four runs of work');
-const total = sum(days);
+
+const peak = work.findIndex((d) => 'date' in d && d.date === '2026-12-09');
+if (peak < 0) throw new Error('font-analysis: the chart has no 9 Dec row to mark');
+const total = runs.reduce((n, r) => n + r.total, 0);
 const commitsStat = stats.find(([k]) => k === 'Commits')?.[1];
 if (total.toLocaleString('en-US') !== commitsStat) {
   throw new Error(`font-analysis: the chart has ${total} commits, the stats have ${commitsStat}`);
 }
-const firstPr = days.findIndex((d) => d.label === '19 Nov');
-if (firstPr < 0) throw new Error('font-analysis: the chart has no 19 Nov row');
-const viaPrs = sum(days.slice(firstPr));
+const viaPrs = work.reduce((n, d) => n + ('date' in d && d.date >= prsFrom ? d.value : 0), 0);
+const late = { from: runs[2].from, to: runs[3].to, total: runs[2].total + runs[3].total };
+const list = new Intl.ListFormat('en-US', { type: 'conjunction' });
+const gapText = list.format(gaps.map((g) => `${g.length} after ${dayLabel(g.after)}`));
+const burst = `${gaps[0].length[0].toUpperCase()}${gaps[0].length.slice(1)} separate the first burst from the second. The third burst followed it after ${gaps[1].length}.`;
+const note = `${total} commits: ${runs[0].total} from ${dayRange(runs[0].from, runs[0].to)}, ${runs[1].total} from ${dayRange(runs[1].from, runs[1].to)}, and ${late.total} from ${dayRange(late.from, late.to)}. `
+  + `From ${dayLabel(prsFrom)}, ${viaPrs} commits came through ${prs} pull requests. `
+  + `Each … is a gap: ${gapText}.`;
 
 const accuracy = [
   { label: 'File metadata', value: 76.4 },
@@ -135,11 +141,11 @@ const features = [
 
   <Section {...s.history}>
     <div class="copy">
-      <p>The app grew in short bursts of work. Eight months separate the first burst from the second. The third burst followed it after one week.</p>
+      <p>The app grew in short bursts of work. {burst}</p>
       <Facts items={history} />
     </div>
-    <Chart caption="Commits for each day of work" unit="commits" data={days} mark={[0, peak]}
-      note={`${total} commits: ${sum(runs[0])} in March, ${sum(runs[1])} from 18 to 20 November, and ${sum(runs.slice(2).flat())} from 27 November to 10 December. From 19 November, ${viaPrs} commits came through 32 pull requests. Each … is a gap: eight months after March, and one week after 20 November and after 1 December.`} />
+    <Chart caption="Commits for each day of work" unit="commits" unitOne="commit" data={days} mark={[0, peak]}
+      note={note} />
   </Section>
 
   <Section {...s.brand}>

@@ -47,7 +47,7 @@ const { name } = Astro.props;
 )}
 {name === 'Stats' && <Stats items={[['Sample count', '1,234'], ['Sample ratio', '56%']]} />}
 {name === 'Chart' && (
-  <Chart caption="Sample: commits for each month" unit="commits" data={[{ label: 'Sep', value: 4 }, { label: 'Oct', value: 9 }, { label: 'Nov', value: 16 }]} />
+  <Chart caption="Sample: commits for each month" unit="commits" unitOne="commit" data={[{ label: 'Sep', value: 4 }, { label: 'Oct', value: 9 }, { label: 'Nov', value: 16 }]} />
 )}
 {name === 'Flow' && <Flow label="Sample flow" steps={[['Tokens', 'CSS custom properties.'], ['Blocks', 'CSS classes.'], ['Components', 'Astro files.']]} />}
 {name === 'Shot' && (
