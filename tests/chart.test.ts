@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chartPoints } from '../src/lib/chart.ts';
+import { chartPoints, unitFor } from '../src/lib/chart.ts';
 
 test('chartPoints scales each value to the largest value', () => {
   const p = chartPoints([{ label: 'a', value: 30 }, { label: 'b', value: 60 }, { label: 'c', value: 0 }]);
@@ -33,6 +33,16 @@ test('chartPoints gives a gap no value text', () => {
 test('chartPoints leaves a gap out of the scale and the default mark', () => {
   const p = chartPoints([{ label: 'a', value: 3 }, { label: '…', value: 9, gap: true }]);
   assert.deepEqual(p.map((x) => [x.ratio, x.marked]), [[1, true], [0, false]]);
+});
+
+test('unitFor uses the singular unit for the value 1 only', () => {
+  assert.equal(unitFor(1, 'commits', 'commit'), 'commit');
+  assert.equal(unitFor(2, 'commits', 'commit'), 'commits');
+  assert.equal(unitFor(0, 'commits', 'commit'), 'commits');
+});
+
+test('unitFor keeps the unit when no singular unit is given', () => {
+  assert.equal(unitFor(1, '%'), '%');
 });
 
 test('every portfolio project has a page', async () => {

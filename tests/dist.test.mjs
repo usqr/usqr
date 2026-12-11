@@ -172,7 +172,7 @@ test('each portfolio project links its source in the intro and jumps to "Try it"
 
 test('the Fontgauge commit chart marks the first day and the 9 Dec peak', () => {
   const html = pages.find((p) => p.name === 'portfolio/font-analysis/index.html')?.html ?? '';
-  const marked = [...html.matchAll(/<tr class="is-mark"[^>]*title="([^":]+): \d+ commits"/g)].map((m) => m[1]);
+  const marked = [...html.matchAll(/<tr class="is-mark"[^>]*title="([^":]+): \d+ commits?"/g)].map((m) => m[1]);
   assert.deepEqual(marked, ['16 Mar', '9 Dec']);
 });
 
@@ -181,7 +181,7 @@ test('the Fontgauge commit chart gaps have no tooltip, and the note total is the
   const gaps = [...html.matchAll(/<tr class="is-gap"([^>]*)>/g)];
   assert.equal(gaps.length, 3);
   for (const [, attrs] of gaps) assert.doesNotMatch(attrs, /title=/);
-  const values = [...html.matchAll(/title="[^":]+: (\d+) commits"/g)].map((m) => Number(m[1]));
+  const values = [...html.matchAll(/title="[^":]+: (\d+) commits?"/g)].map((m) => Number(m[1]));
   const total = values.reduce((n, v) => n + v, 0);
   assert.match(html, new RegExp(`<figcaption>${total} commits: `));
 });

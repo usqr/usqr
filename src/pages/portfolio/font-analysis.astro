@@ -138,7 +138,7 @@ const features = [
       <p>The app grew in short bursts of work. Eight months separate the first burst from the second. The third burst followed it after one week.</p>
       <Facts items={history} />
     </div>
-    <Chart caption="Commits for each day of work" unit="commits" data={days} mark={[0, peak]}
+    <Chart caption="Commits for each day of work" unit="commits" unitOne="commit" data={days} mark={[0, peak]}
       note={`${total} commits: ${sum(runs[0])} in March, ${sum(runs[1])} from 18 to 20 November, and ${sum(runs.slice(2).flat())} from 27 November to 10 December. From 19 November, ${viaPrs} commits came through 32 pull requests. Each … is a gap: eight months after March, and one week after 20 November and after 1 December.`} />
   </Section>
 

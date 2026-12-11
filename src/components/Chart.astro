@@ -2,13 +2,15 @@
 // A bar chart drawn with CSS from a table. One series, so the caption names it and no legend is necessary.
 // Hover shows the value (CSS and the native title tooltip). Screen readers read the table.
 import '../styles/figures.css';
-import { chartPoints, type ChartPoint } from '../lib/chart';
+import { chartPoints, unitFor, type ChartPoint } from '../lib/chart';
 
 interface Props {
   caption: string;
   data: ChartPoint[];
   /** The unit of the values, for the table header and the tooltips. */
   unit: string;
+  /** The unit for the value 1 in the tooltips, for example commit. */
+  unitOne?: string;
   /** cols = values over time, bars = values side by side. */
   kind?: 'cols' | 'bars';
   /** Indexes of the columns that always show their value. Default: the largest value. */
@@ -17,7 +19,7 @@ interface Props {
   /** Text after each value, for example % */
   suffix?: string;
 }
-const { caption, data, unit, kind = 'cols', mark, note, suffix = '' } = Astro.props;
+const { caption, data, unit, unitOne, kind = 'cols', mark, note, suffix = '' } = Astro.props;
 const points = chartPoints(data, mark);
 ---
 <figure class={`chart chart-${kind}`}>
@@ -26,7 +28,7 @@ const points = chartPoints(data, mark);
     <thead class="sr-only"><tr><th scope="col">{kind === 'cols' ? 'Period' : 'Item'}</th><th scope="col">{unit}</th></tr></thead>
     <tbody>
       {points.map((p) => (
-        <tr class:list={{ 'is-mark': p.marked, 'is-gap': p.gap }} style={`--v: ${p.ratio}`} title={p.gap ? undefined : `${p.label}: ${p.text} ${unit}`}>
+        <tr class:list={{ 'is-mark': p.marked, 'is-gap': p.gap }} style={`--v: ${p.ratio}`} title={p.gap ? undefined : `${p.label}: ${p.text} ${unitFor(p.value, unit, unitOne)}`}>
           <th scope="row">{p.label}</th>
           <td>{p.gap ? <span class="sr-only">gap</span> : <><span class="bar" aria-hidden="true"></span><span class="val">{p.text}{suffix}</span></>}</td>
         </tr>

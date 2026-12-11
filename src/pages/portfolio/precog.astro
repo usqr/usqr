@@ -107,9 +107,9 @@ const history = [
     <div class="copy">
       <Facts items={history} />
     </div>
-    <Chart caption="Commits in the repository for each quarter" unit="commits" data={quarters} mark={[2, 6]}
+    <Chart caption="Commits in the repository for each quarter" unit="commits" unitOne="commit" data={quarters} mark={[2, 6]}
       note="The commits until 2025 are upstream work by AWS. The 27 commits in Q2 2026 are mine (20) and their merges." />
-    <Chart kind="bars" caption="Lines that I removed, by part" unit="lines" data={removed} mark={[0, 1, 2, 3]}
+    <Chart kind="bars" caption="Lines that I removed, by part" unit="lines" unitOne="line" data={removed} mark={[0, 1, 2, 3]}
       note="The login removal is large because it deleted the generated AWS API clients." />
   </Section>
 

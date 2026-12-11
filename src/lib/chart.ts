@@ -26,3 +26,8 @@ export function chartPoints(data: ChartPoint[], mark?: number[]): ChartBar[] {
     marked: marked.has(i),
   }));
 }
+
+/** The unit for one value: unitFor(1, 'commits', 'commit') → "commit". Without `unitOne`, always `unit`. */
+export function unitFor(value: number, unit: string, unitOne?: string): string {
+  return value === 1 && unitOne ? unitOne : unit;
+}
