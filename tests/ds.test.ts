@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describeComponent, parseBlocks, groupRows, parseProps, resolveValue, routeOf, tokenKind, tokenRows, blockTokens, usedIn } from '../src/lib/ds.ts';
-import { blockGroups } from '../src/data/ds.ts';
+import { blockGroups, cssFiles } from '../src/data/ds.ts';
 import { numberSections, pad2 } from '../src/lib/format.ts';
 
 const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
@@ -112,4 +112,9 @@ test('tokenRows adds the dark value only when it differs, and the min-width valu
     ['c', 'color', '#000', []],
   ]);
   assert.deepEqual(groupRows(rows, 'Other').map((g) => [g.group, g.rows.length]), [['Other', 2]]);
+});
+
+test('the CSS file list of the DS page names each file in src/styles/, and no other file', () => {
+  const real = readdirSync(new URL('../src/styles/', import.meta.url)).filter((f) => f.endsWith('.css')).sort();
+  assert.deepEqual(cssFiles.map(([file]) => file).sort(), real);
 });

@@ -8,7 +8,7 @@ import Facts from '../../../components/Facts.astro';
 import Section from '../../../components/Section.astro';
 import Stats from '../../../components/Stats.astro';
 import TokenTable from '../../../components/TokenTable.astro';
-import { blockGroups } from '../../../data/ds';
+import { blockGroups, cssFiles } from '../../../data/ds';
 import { componentEntries, counts, darkValues, layoutEntries, lightValues, tokenTables } from '../../../lib/ds-source';
 import { numberSections } from '../../../lib/format';
 import { u } from '../../../lib/url';
@@ -38,17 +38,6 @@ const unknown = [...listed].filter((name) => !componentEntries[name]);
 if (missing.length || unknown.length) {
   throw new Error(`web.astro: add the components ${missing.join(', ') || '-'} to a group, remove ${unknown.join(', ') || '-'}.`);
 }
-
-const files = [
-  ['tokens.css', 'The tokens: brand colors, theme colors, type, space, shape, elevation, motion. Light and dark values.'],
-  ['site.css', 'The base styles, the layout tokens and grids, the header, the footer, and the page parts.'],
-  ['blocks.css', 'The shared blocks: text column, notes, bullets, facts, folded corner, screen-reader text.'],
-  ['figures.css', 'The figure components: Shot, Chart, Flow, Stats, HeadLinks. Each of them imports this file.'],
-  ['brandbook.css', 'The brandbook pages only: tiles, logo, swatches, specimens, ornaments.'],
-  ['print.css', 'The print CV and the PDF: A4 sheets on a root-2 grid.'],
-  ['latovar.css', 'The LatoVar page only: the animated specimen and the figures.'],
-  ['fontgauge.css', 'The Fontgauge page only: the brand lockup.'],
-] as const;
 ---
 <Project title="Web design system" kicker="Brandbook" back={{ label: 'Brandbook', href: u('/portfolio/brandbook/') }}
   description="The web design system of this site: all tokens, components, layouts, and blocks, read from the source files."
@@ -59,7 +48,7 @@ const files = [
       <p>The system has three levels. Tokens are CSS custom properties. Blocks are CSS classes. Components are Astro files that write the HTML for the blocks. A page uses components first, then blocks, and never a raw value.</p>
       <p>The CSS files load in a fixed order. Each file can use the files above it.</p>
       <Facts>
-        {files.map(([file, text]) => <Fact term={file}>{text}</Fact>)}
+        {cssFiles.map(([file, text]) => <Fact term={file}>{text}</Fact>)}
       </Facts>
     </div>
     <Stats items={[['Tokens', String(counts.tokens)], ['Components', String(counts.components)], ['Layouts', String(counts.layouts)], ['Blocks', String(counts.blocks)]]} />
