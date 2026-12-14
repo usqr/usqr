@@ -38,13 +38,11 @@ const platform = (name) => `(() => {
 const printed = (page) => page.evaluate(() => document.documentElement.dataset.printed === 'yes');
 
 // Waits for the end of the header transition, not for a fixed time: on a busy computer, a frame can come 400ms late.
-const headSettled = (page) => page.evaluate(async () => {
-  const frame = () => new Promise((done) => requestAnimationFrame(done));
-  await frame();
-  await frame();
-  const head = document.querySelector('.site-head');
-  while (head.getAnimations().length) await Promise.allSettled(head.getAnimations().map((a) => a.finished));
-});
+// The two frames let the scroll event and the new styles start the transition. waitForFunction stops after 30s.
+async function headSettled(page) {
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  await page.waitForFunction(() => document.querySelector('.site-head').getAnimations().every((a) => a.playState === 'finished'));
+}
 
 async function scrollDown(page) {
   await page.mouse.move(600, 500);

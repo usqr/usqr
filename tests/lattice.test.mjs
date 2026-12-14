@@ -102,7 +102,7 @@ for (const [path, head, skip] of heads) {
       }, head);
       assert.deepEqual([m.left, m.head], [0, m.root], `the head is full width: ${JSON.stringify(m)}`);
       if (width >= 1024) assert.ok(Math.abs(m.band - m.root) <= 0.5, `the band is at the right edge: ${JSON.stringify(m)}`);
-      // Without a gutter, the precog case does not test the gutter. Without figures.css, the colophon has no gutter. This is true only in the headless shell, which hides the scrollbar.
+      // Only the precog page has a stable gutter. The headless shell hides the scrollbar of the page, so the colophon has no gutter.
       const stable = path === '/portfolio/precog/';
       assert.equal(m.css, stable ? 'stable' : 'auto');
       assert.equal(m.gutter, stable ? m.bar : 0, `the scrollbar gutter: ${JSON.stringify(m)}`);
