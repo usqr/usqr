@@ -54,6 +54,7 @@ test('dayRange writes the month once when the two days share it', () => {
   assert.equal(dayRange('2026-11-18', '2026-11-20'), '18 to 20 Nov');
   assert.equal(dayRange('2026-11-27', '2026-12-10'), '27 Nov to 10 Dec');
   assert.equal(dayRange('2026-03-16', '2026-03-16'), '16 Mar');
+  assert.equal(dayRange('2025-01-01', '2026-01-05'), '1 Jan to 5 Jan');
 });
 
 test('spanWords gives weeks below four weeks and calendar months above', () => {

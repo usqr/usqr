@@ -54,7 +54,8 @@ export function addDays(iso: string, n: number): string {
 export function dayRange(from: string, to: string): string {
   if (from === to) return dayLabel(from);
   const [a, b] = [day(from), day(to)];
-  const start = a.getUTCMonth() === b.getUTCMonth() ? String(a.getUTCDate()) : dayLabel(from);
+  const sameMonth = a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear();
+  const start = sameMonth ? String(a.getUTCDate()) : dayLabel(from);
   return `${start} to ${dayLabel(to)}`;
 }
 

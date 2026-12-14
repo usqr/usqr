@@ -71,6 +71,13 @@ test('workRuns stops when a gap has no day row on one side', () => {
   assert.throws(() => workRuns([day, { gap: true }, { gap: true }, day], 'commits'), /day row on each side/);
 });
 
+test('workRuns stops when a gap has no days in it', () => {
+  const gap = (from: string, to: string) => () => workRuns([{ date: from, value: 1 }, { gap: true }, { date: to, value: 1 }], 'commits');
+  assert.throws(gap('2026-11-20', '2026-11-21'), /no days in it/);
+  assert.throws(gap('2026-11-27', '2026-11-20'), /no days in it/);
+  assert.equal(gap('2026-11-20', '2026-11-22')().points[1].srText, 'gap: no commits on 21 Nov');
+});
+
 test('every portfolio project has a page', async () => {
   const { projects } = await import('../src/data/portfolio.ts');
   const { existsSync } = await import('node:fs');

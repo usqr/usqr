@@ -86,7 +86,7 @@ const viaPrs = work.reduce((n, d) => n + ('date' in d && d.date >= prsFrom ? d.v
 const late = { from: runs[2].from, to: runs[3].to, total: runs[2].total + runs[3].total };
 const list = new Intl.ListFormat('en-US', { type: 'conjunction' });
 const gapText = list.format(gaps.map((g) => `${g.length} after ${dayLabel(g.after)}`));
-const burst = `${gaps[0].length[0].toUpperCase()}${gaps[0].length.slice(1)} separate the first burst from the second. The third burst followed it after ${gaps[1].length}.`;
+const burst = `${gaps[0].length[0].toUpperCase()}${gaps[0].length.slice(1)} ${gaps[0].length.startsWith('one ') ? 'separates' : 'separate'} the first burst from the second. The third burst followed it after ${gaps[1].length}.`;
 const note = `${total} commits: ${runs[0].total} from ${dayRange(runs[0].from, runs[0].to)}, ${runs[1].total} from ${dayRange(runs[1].from, runs[1].to)}, and ${late.total} from ${dayRange(late.from, late.to)}. `
   + `From ${dayLabel(prsFrom)}, ${viaPrs} commits came through ${prs} pull requests. `
   + `Each … is a gap: ${gapText}.`;

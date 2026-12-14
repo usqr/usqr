@@ -49,8 +49,10 @@ export function workRuns(rows: readonly WorkRow[], unit: string): { points: Char
     if ('gap' in row) {
       const [before, after] = [rows[i - 1], rows[i + 1]];
       if (!before || !after || 'gap' in before || 'gap' in after) throw new Error(`workRuns: row ${i} is a gap without a day row on each side`);
+      const [first, last] = [addDays(before.date, 1), addDays(after.date, -1)];
+      if (first > last) throw new Error(`workRuns: row ${i} is a gap with no days in it`);
       gaps.push({ after: before.date, length: spanWords(before.date, after.date) });
-      return { label: '…', value: 0, gap: true, srText: `gap: no ${unit} from ${dayRange(addDays(before.date, 1), addDays(after.date, -1))}` };
+      return { label: '…', value: 0, gap: true, srText: `gap: no ${unit} ${first === last ? 'on' : 'from'} ${dayRange(first, last)}` };
     }
     const run = runs.at(-1);
     if (!run || 'gap' in rows[i - 1]) runs.push({ from: row.date, to: row.date, total: row.value });
