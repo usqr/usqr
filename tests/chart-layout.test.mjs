@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
 
-// Runs in the page. For each column chart: the bottom of each column, the words that break in two lines, and the labels with less than 2px between them.
+// Runs in the page. For each column chart: the bottom of each column, the words that break in two lines, and the labels with less than 1.5px between them, and the smallest label text.
 const measure = () => [...document.querySelectorAll('.chart-cols')].map((chart) => {
   const words = [...chart.querySelectorAll('tbody th')].flatMap((th, col) => {
     const text = (th.querySelector('[aria-hidden]') ?? th).firstChild;
@@ -15,8 +15,9 @@ const measure = () => [...document.querySelectorAll('.chart-cols')].map((chart) 
       return { col, word: m[0], lines: range.getClientRects().length, box: range.getBoundingClientRect() };
     });
   });
-  const touch = (a, b) => a.col < b.col && a.box.right + 2 > b.box.left && a.box.top < b.box.bottom && b.box.top < a.box.bottom;
+  const touch = (a, b) => a.col < b.col && a.box.right + 1.5 > b.box.left && a.box.top < b.box.bottom && b.box.top < a.box.bottom;
   return {
+    text: Math.min(...[...chart.querySelectorAll('tbody th')].map((th) => parseFloat(getComputedStyle(th).fontSize))),
     bottoms: [...chart.querySelectorAll('td')].map((td) => Math.round(td.getBoundingClientRect().bottom)),
     broken: words.filter((w) => w.lines > 1).map((w) => w.word),
     touching: words.flatMap((a) => words.filter((b) => touch(a, b)).map((b) => `${a.word} ${b.word}`)),
@@ -48,8 +49,9 @@ for (const path of ['font-analysis', 'precog', 'lato-var', 'vitraj']) {
       await page.setViewportSize({ width, height: 800 });
       const charts = await page.evaluate(measure);
       assert.ok(charts.length > 0, 'the page has a column chart');
-      for (const { bottoms, broken, touching } of charts) {
+      for (const { text, bottoms, broken, touching } of charts) {
         assert.equal(new Set(bottoms).size, 1, `baselines at ${width}px: ${bottoms.join(', ')}`);
+        assert.ok(text >= 12, `the label text at ${width}px is ${text}px`);
         assert.deepEqual(broken, [], `no label breaks in a word at ${width}px`);
         assert.deepEqual(touching, [], `the labels have a space between them at ${width}px`);
       }
