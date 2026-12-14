@@ -43,7 +43,14 @@ export type WorkRow = { date: string; value: number } | { gap: true };
 export interface WorkRun { from: string; to: string; total: number }
 export interface WorkGap { after: string; length: string }
 
-/** Chart points, runs of work, and gaps from dated rows. The tick shows the month only at the start of a run or a month. A gap row ends a run and needs a day row on each side. */
+/** The day number, with the month below it at the start of a run or a month: "30", "1\nDec" */
+function dayTick(date: string, prev?: WorkRow): string {
+  const [dayOfMonth, month] = dayLabel(date).split(' ');
+  const sameMonth = prev && 'date' in prev && prev.date.slice(0, 7) === date.slice(0, 7);
+  return sameMonth ? dayOfMonth : `${dayOfMonth}\n${month}`;
+}
+
+/** Chart points, runs of work, and gaps from dated rows. A gap row ends a run and needs a day row on each side. */
 export function workRuns(rows: readonly WorkRow[], unit: string): { points: ChartPoint[]; runs: WorkRun[]; gaps: WorkGap[] } {
   const runs: WorkRun[] = [];
   const gaps: WorkGap[] = [];
@@ -57,12 +64,9 @@ export function workRuns(rows: readonly WorkRow[], unit: string): { points: Char
       return { label: '…', value: 0, gap: true, srText: `gap: no ${unit} ${first === last ? 'on' : 'from'} ${dayRange(first, last)}` };
     }
     const run = runs.at(-1);
-    const prev = rows[i - 1];
-    const sameMonth = prev && 'date' in prev && prev.date.slice(0, 7) === row.date.slice(0, 7);
-    const [dayOfMonth, month] = dayLabel(row.date).split(' ');
-    if (!run || 'gap' in prev) runs.push({ from: row.date, to: row.date, total: row.value });
+    if (!run || 'gap' in rows[i - 1]) runs.push({ from: row.date, to: row.date, total: row.value });
     else Object.assign(run, { to: row.date, total: run.total + row.value });
-    return { label: dayLabel(row.date), tick: sameMonth ? dayOfMonth : `${dayOfMonth}\n${month}`, value: row.value };
+    return { label: dayLabel(row.date), tick: dayTick(row.date, rows[i - 1]), value: row.value };
   });
   return { points, runs, gaps };
 }
