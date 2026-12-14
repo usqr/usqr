@@ -64,6 +64,18 @@ test('workRuns splits the rows into runs at each gap, and a zero day does not en
   assert.equal(points[3].srText, 'gap: no commits from 21 to 26 Nov');
 });
 
+test('workRuns shows the month in a tick only at the start of a run or a month', () => {
+  const { points } = workRuns([
+    { date: '2026-11-20', value: 1 },
+    { gap: true },
+    { date: '2026-11-29', value: 1 },
+    { date: '2026-11-30', value: 1 },
+    { date: '2026-12-01', value: 1 },
+    { date: '2026-12-02', value: 1 },
+  ], 'commits');
+  assert.deepEqual(points.map((p) => p.tick), ['20\nNov', undefined, '29\nNov', '30', '1\nDec', '2']);
+});
+
 test('workRuns stops when a gap has no day row on one side', () => {
   const day = { date: '2026-11-18', value: 1 };
   assert.throws(() => workRuns([{ gap: true }, day], 'commits'), /day row on each side/);

@@ -194,6 +194,11 @@ test('the Fontgauge commit chart uses the singular unit for 1, and each gap tell
   assert.deepEqual(gaps, ['gap: no commits from 19 Mar to 17 Nov', 'gap: no commits from 21 to 26 Nov', 'gap: no commits from 2 to 7 Dec']);
 });
 
+test('the Fontgauge commit chart gives screen readers the full date when the label shows only the day', () => {
+  const html = pages.find((p) => p.name === 'portfolio/font-analysis/index.html')?.html ?? '';
+  assert.match(html, /<th scope="row"[^>]*><span class="sr-only">17 Mar<\/span><span aria-hidden="true">17<\/span><\/th>/);
+});
+
 test('no chart tooltip on any page shows the plural unit for the value 1', () => {
   for (const { name, html } of pages) assert.doesNotMatch(html, /title="[^"]*: 1 (commits|glyphs|lines)"/, name);
 });
