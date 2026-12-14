@@ -50,13 +50,13 @@ html:has(.shot-dialog[open]) { overflow: hidden; }
 .chart-cols tbody { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .chart-cols tr { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 /* A label never breaks in a word. If a word is wider than its column, it stays centered below the bar. */
-.chart-cols th { align-self: center; padding-top: var(--space-2); text-align: center; line-height: 1.25; overflow-wrap: normal; white-space: pre-line; }
+.chart-cols th { align-self: center; padding: var(--space-2) 2px 0; text-align: center; line-height: 1.25; overflow-wrap: normal; white-space: pre-line; }
 .chart-cols td { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; block-size: 11rem; padding-inline: 1px; border-bottom: 1px solid var(--fg); }
 .chart-cols .bar { inline-size: min(100%, 2.5rem); block-size: calc(var(--v) * 9rem); }
 .chart-cols .val { order: -1; margin-bottom: var(--space-1); visibility: hidden; }
 .chart-cols tr.is-mark .val, .chart-cols tr:hover .val { visibility: visible; }
 /* On the narrowest phones, the day numbers of a long chart need a clear space between them. */
-@media (max-width: 359px) { .chart-cols th { font-size: 0.6875rem; } }
+@media (max-width: 359px) { .chart-cols th { font-size: 0.75rem; } }
 
 /* Bars: one bar for each item, values side by side. */
 .chart-bars tbody { display: grid; gap: var(--space-2); }

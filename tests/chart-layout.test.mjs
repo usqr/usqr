@@ -37,20 +37,23 @@ after(async () => {
   await server?.stop();
 });
 
+// Each phone width, because labels are closest at the width where they start to fit on one line.
+const widths = [...Array.from({ length: 111 }, (_, i) => 320 + i), 768, 1280];
 for (const path of ['font-analysis', 'precog', 'lato-var', 'vitraj']) {
-  for (const width of [320, 360, 768, 1280]) {
-    test(`the chart columns on ${path} stand on one baseline with readable labels at ${width}px`, async () => {
-      const page = await browser.newPage({ viewport: { width, height: 800 } });
-      await page.goto(`http://localhost:${server.port}${base}/portfolio/${path}/`);
-      await page.evaluate(() => document.fonts.ready);
+  test(`the chart columns on ${path} stand on one baseline with readable labels`, async () => {
+    const page = await browser.newPage();
+    await page.goto(`http://localhost:${server.port}${base}/portfolio/${path}/`);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 });
       const charts = await page.evaluate(measure);
-      await page.close();
       assert.ok(charts.length > 0, 'the page has a column chart');
       for (const { bottoms, broken, touching } of charts) {
-        assert.equal(new Set(bottoms).size, 1, `baselines: ${bottoms.join(', ')}`);
-        assert.deepEqual(broken, [], 'no label breaks in a word');
-        assert.deepEqual(touching, [], 'the labels have a space between them');
+        assert.equal(new Set(bottoms).size, 1, `baselines at ${width}px: ${bottoms.join(', ')}`);
+        assert.deepEqual(broken, [], `no label breaks in a word at ${width}px`);
+        assert.deepEqual(touching, [], `the labels have a space between them at ${width}px`);
       }
-    });
-  }
+    }
+    await page.close();
+  });
 }
