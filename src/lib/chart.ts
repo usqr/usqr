@@ -3,6 +3,8 @@ import { addDays, dayLabel, dayRange, spanWords } from './format.ts';
 export interface ChartPoint {
   label: string;
   value: number;
+  /** A shorter label to show below the column. A line break starts a new line. Screen readers and the tooltip get `label`. */
+  tick?: string;
   /** A break in the series, for example a pause between periods: no value and no tooltip. */
   gap?: boolean;
   /** What a screen reader reads for a gap, for example "no commits from 2 to 7 Dec". Default: "gap". */
@@ -41,7 +43,7 @@ export type WorkRow = { date: string; value: number } | { gap: true };
 export interface WorkRun { from: string; to: string; total: number }
 export interface WorkGap { after: string; length: string }
 
-/** Chart points, runs of work, and gaps from dated rows. A gap row ends a run and needs a day row on each side. */
+/** Chart points, runs of work, and gaps from dated rows. The tick shows the month only at the start of a run or a month. A gap row ends a run and needs a day row on each side. */
 export function workRuns(rows: readonly WorkRow[], unit: string): { points: ChartPoint[]; runs: WorkRun[]; gaps: WorkGap[] } {
   const runs: WorkRun[] = [];
   const gaps: WorkGap[] = [];
@@ -55,9 +57,12 @@ export function workRuns(rows: readonly WorkRow[], unit: string): { points: Char
       return { label: '…', value: 0, gap: true, srText: `gap: no ${unit} ${first === last ? 'on' : 'from'} ${dayRange(first, last)}` };
     }
     const run = runs.at(-1);
-    if (!run || 'gap' in rows[i - 1]) runs.push({ from: row.date, to: row.date, total: row.value });
+    const prev = rows[i - 1];
+    const sameMonth = prev && 'date' in prev && prev.date.slice(0, 7) === row.date.slice(0, 7);
+    const [dayOfMonth, month] = dayLabel(row.date).split(' ');
+    if (!run || 'gap' in prev) runs.push({ from: row.date, to: row.date, total: row.value });
     else Object.assign(run, { to: row.date, total: run.total + row.value });
-    return { label: dayLabel(row.date), value: row.value };
+    return { label: dayLabel(row.date), tick: sameMonth ? dayOfMonth : `${dayOfMonth}\n${month}`, value: row.value };
   });
   return { points, runs, gaps };
 }
