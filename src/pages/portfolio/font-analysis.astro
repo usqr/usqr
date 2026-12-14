@@ -30,7 +30,7 @@ const s = numberSections([
 const stats = [
   ['Fonts in the demo', '3,647'],
   ['Font families', '2,037'],
-  ['Commits', '99'],
+  ['Commits', '112'],
   ['Serif or sans correct', '97.6%'],
 ] as const;
 
@@ -47,6 +47,8 @@ const history = [
 ] as const;
 
 // One row for each day of work. A gap row stands for days without commits. The code finds its dates from the rows around it.
+// Count the commits in the Fontgauge repo, without merge commits:
+// TZ=Europe/Warsaw git log --no-merges --date=format-local:%F --format=%ad | sort | uniq -c
 const work: WorkRow[] = [
   { date: '2026-03-16', value: 9 },
   { date: '2026-03-17', value: 7 },
@@ -64,13 +66,14 @@ const work: WorkRow[] = [
   { gap: true },
   { date: '2026-12-08', value: 8 },
   { date: '2026-12-09', value: 21 },
-  { date: '2026-12-10', value: 4 },
+  { date: '2026-12-10', value: 7 },
+  { date: '2026-12-11', value: 10 },
 ];
 
 // The work went through pull requests from this day. No row holds their count, so update it by hand. Count it with:
-// gh pr list --repo usqr/fontgauge --state merged --search "merged:2026-11-19..2026-12-10" --limit 200 --json number --jq length
+// gh pr list --repo usqr/fontgauge --state merged --search "merged:2026-11-19..2026-12-11" --limit 200 --json number --jq length
 const prsFrom = '2026-11-19';
-const prs = 32;
+const prs = 37;
 
 const { points: days, runs, gaps } = workRuns(work, 'commits');
 if (runs.length !== 4) throw new Error('font-analysis: the chart must have four runs of work');
