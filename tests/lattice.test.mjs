@@ -67,6 +67,7 @@ for (const width of [360, 391, 768, 1280, 1537]) {
 // An inner page head is a small hero: the lattice and the band go to the two edges of the viewport.
 // A blog post has a .post-head. The first post in the built blog index is the case. Drafts are not built.
 // The precog page loads figures.css, which keeps a scrollbar gutter.
+// The gutter is as wide as a scrollbar. macOS has overlay scrollbars (0px) when no mouse is connected, so the test measures the width.
 const blog = new URL('../dist/blog/index.html', import.meta.url);
 const post = (existsSync(blog) ? readFileSync(blog, 'utf8') : '').match(/class="post-link" href="[^"]*(\/blog\/[^"/]+\/)"/)?.[1];
 const noPost = !post && 'the build has no published post';
@@ -92,12 +93,20 @@ for (const [path, head, skip] of heads) {
         const box = document.querySelector(h).getBoundingClientRect();
         const band = document.querySelector(`${h} .band`).getBoundingClientRect();
         const root = document.documentElement.getBoundingClientRect().width;
-        return { left: box.left, head: box.width, band: band.right, root, gutter: innerWidth - root };
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position: absolute; width: 100px; overflow: auto; scrollbar-gutter: stable';
+        document.body.append(probe);
+        const bar = probe.offsetWidth - probe.clientWidth;
+        probe.remove();
+        return { left: box.left, head: box.width, band: band.right, root, gutter: innerWidth - root, bar, css: getComputedStyle(document.documentElement).scrollbarGutter };
       }, head);
       assert.deepEqual([m.left, m.head], [0, m.root], `the head is full width: ${JSON.stringify(m)}`);
       if (width >= 1024) assert.ok(Math.abs(m.band - m.root) <= 0.5, `the band is at the right edge: ${JSON.stringify(m)}`);
-      // Without a gutter, the precog case does not test the gutter. Without figures.css, the colophon has no gutter. This is true only in the headless shell, which hides the scrollbar.
-      assert.equal(m.gutter > 0, path === '/portfolio/precog/', `the scrollbar gutter: ${JSON.stringify(m)}`);
+      // Only the precog page has a stable gutter. The headless shell hides the scrollbar of the page, so the colophon has no gutter.
+      const stable = path === '/portfolio/precog/';
+      assert.equal(m.css, stable ? 'stable' : 'auto');
+      assert.equal(m.gutter, stable ? m.bar : 0, `the scrollbar gutter: ${JSON.stringify(m)}`);
+      if (process.env.CI) assert.ok(m.bar > 0, 'CI has classic scrollbars, so the gutter test is not empty');
       await page.close();
     });
   }
@@ -263,13 +272,19 @@ test('a scroll at a constant speed writes --lift only when the value changes', a
   const page = await browser.newPage({ viewport: { width: 1280, height: 600 } });
   await page.goto(`http://localhost:${server.port}${base}/`);
   await page.evaluate(() => {
+    // Count the calls: a MutationObserver does not report a write of the same value.
     window.writes = 0;
-    new MutationObserver((list) => { window.writes += list.length; })
-      .observe(document.querySelector('.site-foot'), { attributes: true, attributeFilter: ['style'] });
+    const { style } = document.querySelector('.site-foot');
+    const write = style.setProperty.bind(style);
+    style.setProperty = (name, value) => {
+      if (name === '--lift') window.writes += 1;
+      write(name, value);
+    };
   });
   // Each step is 100px, more than the 40px for the full lift, thus --lift stays at 1.00 for all steps.
-  // All steps run in one evaluate with one frame between them, thus the 400ms rest timer does not fire between steps.
+  // The scroll does not stop, thus the rest timer must not fire. On a busy computer, two steps can be more than 400ms apart, thus the test stops the timer.
   await page.evaluate(async () => {
+    window.setTimeout = () => 0;
     for (let step = 1; step <= 6; step++) {
       window.scrollTo(0, step * 100);
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
