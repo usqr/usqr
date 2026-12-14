@@ -63,3 +63,16 @@ export const blockGroups: { group: string; blocks: Block[] }[] = [
     ],
   },
 ];
+
+// The CSS files in load order. tests/ds.test.ts fails when a file in src/styles/ is not on this list.
+export const cssFiles = [
+  ['tokens.css', 'The tokens: brand colors, theme colors, type, space, shape, elevation, motion. Light and dark values.'],
+  ['site.css', 'The base styles, the layout tokens and grids, the header, the footer, and the page parts.'],
+  ['blocks.css', 'The shared blocks: text column, notes, bullets, facts, folded corner, screen-reader text.'],
+  ['figures.css', 'The figure components: Shot, Chart, Flow, Stats, HeadLinks. Each of them imports this file.'],
+  ['brandbook.css', 'The brandbook pages only: tiles, logo, swatches, specimens, ornaments.'],
+  ['ds.css', 'The web design system page only: groups, token tables, entries, demos.'],
+  ['print.css', 'The print CV and the PDF: A4 sheets on a root-2 grid.'],
+  ['latovar.css', 'The LatoVar page only: the animated specimen and the figures.'],
+  ['fontgauge.css', 'The Fontgauge page only: the brand lockup.'],
+] as const;

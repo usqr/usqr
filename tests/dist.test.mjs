@@ -172,7 +172,7 @@ test('each portfolio project links its source in the intro and jumps to "Try it"
 
 test('the Fontgauge commit chart marks the first day and the 9 Dec peak', () => {
   const html = pages.find((p) => p.name === 'portfolio/font-analysis/index.html')?.html ?? '';
-  const marked = [...html.matchAll(/<tr class="is-mark"[^>]*title="([^":]+): \d+ commits"/g)].map((m) => m[1]);
+  const marked = [...html.matchAll(/<tr class="is-mark"[^>]*title="([^":]+): \d+ commits?"/g)].map((m) => m[1]);
   assert.deepEqual(marked, ['16 Mar', '9 Dec']);
 });
 
@@ -181,9 +181,26 @@ test('the Fontgauge commit chart gaps have no tooltip, and the note total is the
   const gaps = [...html.matchAll(/<tr class="is-gap"([^>]*)>/g)];
   assert.equal(gaps.length, 3);
   for (const [, attrs] of gaps) assert.doesNotMatch(attrs, /title=/);
-  const values = [...html.matchAll(/title="[^":]+: (\d+) commits"/g)].map((m) => Number(m[1]));
+  const values = [...html.matchAll(/title="[^":]+: (\d+) commits?"/g)].map((m) => Number(m[1]));
   const total = values.reduce((n, v) => n + v, 0);
   assert.match(html, new RegExp(`<figcaption>${total} commits: `));
+});
+
+test('the Fontgauge commit chart uses the singular unit for 1, and each gap tells its dates', () => {
+  const html = pages.find((p) => p.name === 'portfolio/font-analysis/index.html')?.html ?? '';
+  assert.match(html, /title="18 Mar: 1 commit"/);
+  assert.doesNotMatch(html, /title="[^"]*: 1 commits"/);
+  const gaps = [...html.matchAll(/<tr class="is-gap"[^>]*>.*?<span class="sr-only">([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(gaps, ['gap: no commits from 19 Mar to 17 Nov', 'gap: no commits from 21 to 26 Nov', 'gap: no commits from 2 to 7 Dec']);
+});
+
+test('no chart tooltip on any page shows the plural unit for the value 1', () => {
+  for (const { name, html } of pages) assert.doesNotMatch(html, /title="[^"]*: 1 (commits|glyphs|lines)"/, name);
+});
+
+test('the Fontgauge history paragraph takes its gap lengths from the chart rows', () => {
+  const html = pages.find((p) => p.name === 'portfolio/font-analysis/index.html')?.html ?? '';
+  assert.match(html, /Eight months separate the first burst from the second\. The third burst followed it after one week\./);
 });
 
 test('the print CV links the website', () => {
