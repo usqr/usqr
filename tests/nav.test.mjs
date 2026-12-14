@@ -37,11 +37,20 @@ const platform = (name) => `(() => {
 })()`;
 const printed = (page) => page.evaluate(() => document.documentElement.dataset.printed === 'yes');
 
+// Waits for the end of the header transition, not for a fixed time: on a busy computer, a frame can come 400ms late.
+const headSettled = (page) => page.evaluate(async () => {
+  const frame = () => new Promise((done) => requestAnimationFrame(done));
+  await frame();
+  await frame();
+  const head = document.querySelector('.site-head');
+  while (head.getAnimations().length) await Promise.allSettled(head.getAnimations().map((a) => a.finished));
+});
+
 async function scrollDown(page) {
   await page.mouse.move(600, 500);
   await page.mouse.wheel(0, 1500);
   await page.waitForFunction(() => document.documentElement.dataset.nav === 'hide');
-  await page.waitForTimeout(400);
+  await headSettled(page);
 }
 
 test('the chip shows after "CV" and links to the print CV', async () => {
@@ -109,7 +118,8 @@ test('without JavaScript the chip stays hidden and the header does not stick', a
   const { context, page, chip } = await open('/', { javaScriptEnabled: false });
   assert.equal(await chip.isVisible(), false);
   await page.mouse.wheel(0, 1500);
-  await page.waitForTimeout(300);
+  // Page timers do not run without JavaScript, so the test asks again from Node, for 5s at most.
+  for (let i = 0; i < 50 && (await headBottom(page)) > 0; i++) await page.waitForTimeout(100);
   assert.ok((await headBottom(page)) <= 0, 'header moves off the screen with the page');
   await context.close();
 });
@@ -128,7 +138,7 @@ test('the header hides on scroll down and shows on scroll up', async () => {
 
   await page.mouse.wheel(0, -300);
   await page.waitForFunction(() => document.documentElement.dataset.nav === 'show');
-  await page.waitForTimeout(400);
+  await headSettled(page);
   assert.ok((await headBottom(page)) > 0, 'visible after scroll up');
   await context.close();
 });
@@ -136,8 +146,10 @@ test('the header hides on scroll down and shows on scroll up', async () => {
 test('keyboard focus in the hidden header shows it', async () => {
   const { context, page } = await open('/');
   await scrollDown(page);
-  await page.locator('.nav a').first().focus();
-  await page.waitForTimeout(400);
+  // A usual focus also scrolls the page up, and that shows the header too. Without the scroll, only :focus-within can show it.
+  await page.locator('.nav a').first().evaluate((link) => link.focus({ preventScroll: true }));
+  await headSettled(page);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.nav), 'hide');
   assert.ok((await headBottom(page)) > 0);
   await context.close();
 });
@@ -146,7 +158,8 @@ test('the header does not cover the skip link target', async () => {
   const { context, page } = await open('/');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => location.hash === '#main');
+  await headSettled(page);
   const [head, main] = await page.evaluate(() => [
     document.querySelector('.site-head').getBoundingClientRect().bottom,
     document.querySelector('main').getBoundingClientRect().top,
@@ -160,7 +173,7 @@ test('the sticky section labels move below the shown header', async () => {
   await scrollDown(page);
   await page.mouse.wheel(0, -300);
   await page.waitForFunction(() => document.documentElement.dataset.nav === 'show');
-  await page.waitForTimeout(400);
+  await headSettled(page);
   const [headH, top, space] = await page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
     const probe = document.createElement('div');
