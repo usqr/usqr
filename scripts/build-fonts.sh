@@ -44,7 +44,7 @@ subset "$LATOVAR/LatoVarLite-Italic[wght].ttf" latovar-italic --hinting
 
 # Jesien: only for the specimen on the LatoVar page (both axes, wght and SERF). Only the characters
 # that the specimen shows in Jesien: the word "Jesień" and the "Aa" samples (tests/latovar.test.ts).
-subset "$JESIEN/Jesien[SERF,wght].ttf" jesien-specimen --no-hinting "JesieńAa" 
+subset "$JESIEN/Jesien[SERF,wght].ttf" jesien-specimen --no-hinting "JesieńAa"
 
 # Static LatoVar instances for the PDF CV only (scripts/cv-pdf-render.mjs). Chromium embeds a variable
 # font in a PDF as Type 3 glyph drawings. A static font goes in as a real TrueType font.
