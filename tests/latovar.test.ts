@@ -51,6 +51,9 @@ test('the colophon size range goes up to the largest self-hosted font file', () 
 test('the specimen stops the SERF axis of Jesien at 0, 40, and 100, and only that axis', () => {
   for (const s of [0, 40, 100]) assert.match(css, new RegExp(`input\\[value="s${s}"\\]:checked\\) \\.vs-body \\{ --serf: ${s}; --sn: ${s}; \\}`));
   assert.match(css, /\[name="vs-s"\]:not\(\[value="anim"\]\):checked\) \.vs-body \{ animation: none; \}/);
+  // A serif stop must not stop the weight: the weight rule matches the weight radios only.
+  assert.match(css, /\.vs:has\(\[name="vs-w"\]:not\(\[value="anim"\]\):checked\), /);
+  assert.doesNotMatch(css, /\.vs-opt:not\(\.vs-anim\) :checked/);
   const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
   assert.match(reduced, /\.vs-body \{ animation: none; \}/);
 });
@@ -61,4 +64,13 @@ test('the Jesien specimen font is a small WOFF2 file that latovar.css loads', ()
   assert.ok(kb < 20, `${kb} KB`);
   const raw = readFileSync(new URL('jesien-specimen.woff2', fonts));
   assert.equal(raw.subarray(0, 4).toString('latin1'), 'wOF2');
+});
+
+test('the Jesien subset has each character that the specimen shows in Jesien', () => {
+  const page = readFileSync(new URL('../src/pages/portfolio/lato-var.astro', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../scripts/build-fonts.sh', import.meta.url), 'utf8');
+  const word = page.match(/serif=\{\{ word: '([^']+)'/)?.[1] ?? '';
+  const text = script.match(/subset "\$JESIEN\/[^"]+" jesien-specimen --no-hinting "([^"]+)"/)?.[1] ?? '';
+  assert.ok(word && text, 'word and subset text found');
+  for (const ch of `${word}Aa`) assert.ok(text.includes(ch), `${ch} is not in the subset text`);
 });

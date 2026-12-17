@@ -1,6 +1,7 @@
 /* LatoVar project page: the animated specimen and the two figures. Load after figures.css.
  * Jesien (https://github.com/usqr/jesien) is on this page only: the file has only the characters of the specimen.
- * The specimen is CSS only. One registered custom property, --wght, drives the text, the axis thumb, and the number.
+ * The specimen is CSS only. Registered custom properties drive the text, the axis thumbs, and the numbers:
+ * --wght drives the weight of the two fonts, and --serf drives the SERF axis of the Jesien row.
  * The browser can animate a registered property, and the children inherit its value in each frame.
  */
 @property --wght { syntax: "<number>"; inherits: true; initial-value: 400; }
@@ -40,12 +41,12 @@
 .vs-tick { position: absolute; inset-block-start: 0; inset-inline-start: var(--at); translate: -50% 0; padding-top: 0.5rem;
   font-size: var(--text-xs); color: var(--meta); font-variant-numeric: lining-nums; }
 .vs-tick::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 50%; block-size: 0.3rem; border-left: 1px solid var(--fg); }
+.vs-thumb { position: absolute; inset-block-start: 0; inset-inline-start: calc((var(--wght) - 100) / 800 * 100%);
+  inline-size: 0.875rem; block-size: 0.875rem; translate: -50% -50%; rotate: 45deg; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
 /* The SERF track: 0-100 is the full track. */
 .vs-axis-serf { margin-top: var(--space-2); }
 .vs-axis-serf .vs-num::after { counter-reset: s var(--sn); content: counter(s); }
 .vs-axis-serf .vs-thumb { inset-inline-start: calc(var(--serf) * 1%); }
-.vs-thumb { position: absolute; inset-block-start: 0; inset-inline-start: calc((var(--wght) - 100) / 800 * 100%);
-  inline-size: 0.875rem; block-size: 0.875rem; translate: -50% -50%; rotate: 45deg; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
 
 /* The weight picker: radio buttons. A fixed weight stops the animation. */
 .vs-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); margin: var(--space-5) 0 0; padding: 0; border: 0; }

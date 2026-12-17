@@ -21,7 +21,7 @@ export const projects: Project[] = [
     id: 'lato-var',
     title: 'LatoVar and Jesien',
     year: 2026,
-    description: 'Lato as a variable font: one file with every weight from 100 to 900, hinted in FontLab 9 and tested. This site uses it. Jesien is its serif variant.',
+    description: 'Lato as a variable font: one file with every weight from 100 to 900, hinted in FontLab 9 and tested. This site uses it. Jesien is the serif variant of LatoVar.',
     kind: ['Type', 'Variable font', 'Open source'],
   },
   {

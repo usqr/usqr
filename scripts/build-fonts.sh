@@ -4,6 +4,7 @@
 #   - subset to the exact characters for English + Polish (not full Unicode blocks);
 #   - use a variable font where it is smaller than the static files.
 # Sources: LatoVar Lite (OFL, variable, my build: https://github.com/usqr/lato-var)
+# Jesien (OFL, variable, my serif variant of LatoVar: https://github.com/usqr/jesien),
 # and Bitter (OFL, variable, from google/fonts ofl/bitter).
 # LatoVar keeps its TrueType hints: they are the point of that build (Windows, 9-16 px), +5 KB a file.
 # Bitter has no hints: modern browsers render it well without them, and the files get much smaller.
@@ -22,12 +23,17 @@ JESIEN_OFL="${JESIEN_OFL:-$JESIEN/../../../LICENSE.txt}"
 TEXT=" !\"#\$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_\`abcdefghijklmnopqrstuvwxyz{|}~ąćęłńóśźżĄĆĘŁŃÓŚŹŻ–—„”“‘’…€•·×→©"
 FEATURES="kern,liga,clig,calt,ccmp,locl,mark,mkmk,lnum,onum,pnum,tnum"
 
-subset() { # $1 = source TTF, $2 = output name, $3 = --hinting or --no-hinting (default)
+subset() { # $1 = source TTF, $2 = output name, $3 = --hinting or --no-hinting (default), $4 = text (default $TEXT)
   uvx -q --from fonttools --with brotli pyftsubset "$1" \
     --output-file="$OUT/$2.woff2" --flavor=woff2 \
-    --text="$TEXT" --unicodes=U+00A0 --layout-features="$FEATURES" \
+    --text="${4:-$TEXT}" --unicodes=U+00A0 --layout-features="$FEATURES" \
     "${3:---no-hinting}" --desubroutinize
 }
+
+# Stop before the delete if a source build is missing: else the site loses its fonts.
+for f in "$LATOVAR/LatoVarLite[wght].ttf" "$JESIEN/Jesien[SERF,wght].ttf"; do
+  [[ -f "$f" ]] || { echo "Missing $f: build it first." >&2; exit 1; }
+done
 
 rm -f "$OUT"/*.woff2
 
@@ -36,11 +42,9 @@ rm -f "$OUT"/*.woff2
 subset "$LATOVAR/LatoVarLite[wght].ttf"        latovar        --hinting
 subset "$LATOVAR/LatoVarLite-Italic[wght].ttf" latovar-italic --hinting
 
-# Jesien: only for the specimen on the LatoVar page, so only its characters (both axes, wght and SERF).
-uvx -q --from fonttools --with brotli pyftsubset "$JESIEN/Jesien[SERF,wght].ttf" \
-  --output-file="$OUT/jesien-specimen.woff2" --flavor=woff2 \
-  --text="LatoVarJesieńnZażółćgęśląjaźńAa " --layout-features="kern,liga,clig,calt,ccmp,locl,mark,mkmk" \
-  --no-hinting --desubroutinize
+# Jesien: only for the specimen on the LatoVar page (both axes, wght and SERF). Only the characters
+# that the specimen shows in Jesien: the word "Jesień" and the "Aa" samples (tests/latovar.test.ts).
+subset "$JESIEN/Jesien[SERF,wght].ttf" jesien-specimen --no-hinting "JesieńAa" 
 
 # Static LatoVar instances for the PDF CV only (scripts/cv-pdf-render.mjs). Chromium embeds a variable
 # font in a PDF as Type 3 glyph drawings. A static font goes in as a real TrueType font.

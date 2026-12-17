@@ -1,5 +1,5 @@
 ---
-// An animated specimen of a variable font. CSS only: one registered custom property, --wght, drives the
+// An animated specimen of a variable font. CSS only: the registered custom property --wght drives the
 // text, the axis thumb, and the number. The radio buttons stop the animation at a named instance (:has()).
 // Optional second font (serif): a second word with its own axis, --serf, that moves on a different cycle.
 // Its radio buttons stop that axis only. Reduced motion: no animation, the wave shows a static ramp.
@@ -8,7 +8,8 @@ interface Props {
   wave: string;
   /** Named instances: [wght, name] */
   instances: readonly (readonly [number, string])[];
-  /** A second font with a SERF axis 0-100: its word, its family name, and the SERF stops [value, name]. */
+  /** A second font with a SERF axis 0-100: its word, its family name (the legend), and the SERF stops [value, name].
+   * latovar.css loads the font ("Jesien") and has stop rules for 0, 40, and 100 only. */
   serif?: { word: string; family: string; stops: readonly (readonly [number, string])[] };
   caption: string;
 }
