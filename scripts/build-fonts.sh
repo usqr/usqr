@@ -15,6 +15,9 @@ OUT="${FONTS_OUT:-$(cd "$(dirname "$0")/../src/styles/fonts" && pwd)}"
 # LatoVar build output (lato-var: `uv run tools/latovar/pipeline.py all`) and its license.
 LATOVAR="${LATOVAR_FONTS:-$HOME/_ld_/_use_/261127_lato_var/lato-source/build/LatoVar/fonts}"
 LATOVAR_OFL="${LATOVAR_OFL:-$LATOVAR/../../../LICENSE.txt}"
+# Jesien build output (usqr/jesien: build/Jesien/fonts) and its license.
+JESIEN="${JESIEN_FONTS:-$HOME/_ld_/_use_/261214_lato-serif/jesien/build/Jesien/fonts}"
+JESIEN_OFL="${JESIEN_OFL:-$JESIEN/../../../LICENSE.txt}"
 # Printable ASCII + Polish letters + typographic punctuation. U+00A0 = no-break space.
 TEXT=" !\"#\$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_\`abcdefghijklmnopqrstuvwxyz{|}~ąćęłńóśźżĄĆĘŁŃÓŚŹŻ–—„”“‘’…€•·×→©"
 FEATURES="kern,liga,clig,calt,ccmp,locl,mark,mkmk,lnum,onum,pnum,tnum"
@@ -32,6 +35,12 @@ rm -f "$OUT"/*.woff2
 # outlines as the full version, with 2 masters instead of 3: its files are smaller.
 subset "$LATOVAR/LatoVarLite[wght].ttf"        latovar        --hinting
 subset "$LATOVAR/LatoVarLite-Italic[wght].ttf" latovar-italic --hinting
+
+# Jesien: only for the specimen on the LatoVar page, so only its characters (both axes, wght and SERF).
+uvx -q --from fonttools --with brotli pyftsubset "$JESIEN/Jesien[SERF,wght].ttf" \
+  --output-file="$OUT/jesien-specimen.woff2" --flavor=woff2 \
+  --text="LatoVarJesieńnZażółćgęśląjaźńAa " --layout-features="kern,liga,clig,calt,ccmp,locl,mark,mkmk" \
+  --no-hinting --desubroutinize
 
 # Static LatoVar instances for the PDF CV only (scripts/cv-pdf-render.mjs). Chromium embeds a variable
 # font in a PDF as Type 3 glyph drawings. A static font goes in as a real TrueType font.
@@ -105,4 +114,5 @@ for r in font["name"].names:
 font.save(sys.argv[1])' "$f"
 done
 cp "$SRC/Bitter/OFL.txt" "$OUT/Bitter-OFL.txt"
+cp "$JESIEN_OFL" "$OUT/Jesien-OFL.txt"
 ls -l "$OUT"/*.woff2

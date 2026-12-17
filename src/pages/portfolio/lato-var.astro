@@ -33,6 +33,8 @@ const s = numberSections([
   { id: 'try', title: 'Try it' },
 ] as const);
 
+const serf = [[0, 'Sans'], [40, 'Short serif'], [100, 'Text serif']] as const;
+
 const instances = [
   [100, 'Hairline'], [200, 'Thin'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'],
   [600, 'Semibold'], [700, 'Bold'], [800, 'Heavy'], [900, 'Black'],
@@ -93,13 +95,14 @@ const sizes = [
   { label: 'Now: LatoVar Lite, 2 files', value: 70.8 },
 ];
 ---
-<Project title="LatoVar" description="LatoVar: Lato as a variable font with every weight from 100 to 900, hinted in FontLab 9 and tested. This site uses it."
-  lede="Lato as a variable font: one file with every weight from Hairline 100 to Black 900. I made it from the Lato 3 sources, and this site uses it for all its text."
-  links={[['Source on GitHub', repo], ['Pipeline documentation', docs]]}>
+<Project title="LatoVar and Jesien" description="LatoVar: Lato as a variable font with every weight from 100 to 900, hinted in FontLab 9 and tested. This site uses it. Jesien: its serif variant, with a second axis for the serifs."
+  lede="Lato as a variable font: one file with every weight from Hairline 100 to Black 900. I made it from the Lato 3 sources, and this site uses it for all its text. Jesien adds serifs to it."
+  links={[['Source on GitHub', repo], ['Pipeline documentation', docs], ['Jesien on GitHub', jesien]]}>
 
   <Section {...s.specimen}>
     <VarSpecimen word="Lato" wave="Zażółć gęślą jaźń" instances={instances}
-      caption="The font file on this page, animated with CSS only. One custom property, --wght, moves from 100 to 900 and sets the weight, the thumb on the axis, and the number. Select a weight to stop the animation." />
+      serif={{ word: 'Jesień', family: 'Jesien', stops: serf }}
+      caption="LatoVar (“Lato”, the wave) and Jesien (“Jesień”), animated with CSS only. The custom property --wght moves from 100 to 900 and sets the weight of the two fonts. A second property, --serf, moves the SERF axis of Jesien from 0 to 100 on a slower cycle. Select a weight or a serif to stop its axis." />
   </Section>
 
   <Section {...s.story}>

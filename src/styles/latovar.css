@@ -1,4 +1,5 @@
 /* LatoVar project page: the animated specimen and the two figures. Load after figures.css.
+ * Jesien (https://github.com/usqr/jesien) is on this page only: the file has only the characters of the specimen.
  * The specimen is CSS only. One registered custom property, --wght, drives the text, the axis thumb, and the number.
  * The browser can animate a registered property, and the children inherit its value in each frame.
  */
@@ -8,14 +9,24 @@
 /* The weight of one letter in the wave. Not inherited: each letter has its own value. */
 @property --lw { syntax: "<number>"; inherits: false; initial-value: 400; }
 
+/* The SERF axis of Jesien, 0-100. --sn is the rounded value for counter(). */
+@property --serf { syntax: "<number>"; inherits: true; initial-value: 100; }
+@property --sn { syntax: "<integer>"; inherits: true; initial-value: 100; }
+
+@font-face { font-family: "Jesien"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/jesien-specimen.woff2") format("woff2"); }
+
 @keyframes vs-sweep { from { --wght: 100; --wn: 100; } to { --wght: 900; --wn: 900; } }
 @keyframes vs-wave { from { --lw: 100; } to { --lw: 900; } }
+@keyframes vs-serf { from { --serf: 0; --sn: 0; } to { --serf: 100; --sn: 100; } }
 
 /* ---------- Specimen ---------- */
 .vs { --dur: 7s; margin: 0; animation: vs-sweep var(--dur) ease-in-out infinite alternate; }
 .vs-stage { padding: var(--space-6) 0 var(--space-4); border-top: 2px solid var(--fg); overflow: hidden; }
 .vs-word { margin: 0; font-size: clamp(4.5rem, 19vw, 11rem); line-height: 0.9; letter-spacing: -0.01em; font-weight: var(--wght); white-space: nowrap; }
 .vs-ita { font-style: italic; color: var(--accent-text); }
+/* The serif row: the same --wght, and SERF on a slower cycle, so the two axes meet in new pairs. */
+.vs-body { animation: vs-serf calc(var(--dur) * 1.5) ease-in-out infinite alternate; }
+.vs-serif { margin-top: var(--space-3); font-family: "Jesien", var(--font-serif); font-variation-settings: "SERF" var(--serf); }
 .vs-wave { margin: var(--space-4) 0 0; font-size: clamp(1.5rem, 5.5vw, 2.75rem); line-height: 1.2; }
 .vs-wave > span[aria-hidden] { display: inline-block; white-space: pre; font-weight: var(--lw);
   animation: vs-wave calc(var(--dur) / 2) ease-in-out infinite alternate; animation-delay: calc(var(--i) * var(--dur) / -24); }
@@ -29,6 +40,10 @@
 .vs-tick { position: absolute; inset-block-start: 0; inset-inline-start: var(--at); translate: -50% 0; padding-top: 0.5rem;
   font-size: var(--text-xs); color: var(--meta); font-variant-numeric: lining-nums; }
 .vs-tick::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 50%; block-size: 0.3rem; border-left: 1px solid var(--fg); }
+/* The SERF track: 0-100 is the full track. */
+.vs-axis-serf { margin-top: var(--space-2); }
+.vs-axis-serf .vs-num::after { counter-reset: s var(--sn); content: counter(s); }
+.vs-axis-serf .vs-thumb { inset-inline-start: calc(var(--serf) * 1%); }
 .vs-thumb { position: absolute; inset-block-start: 0; inset-inline-start: calc((var(--wght) - 100) / 800 * 100%);
   inline-size: 0.875rem; block-size: 0.875rem; translate: -50% -50%; rotate: 45deg; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
 
@@ -43,8 +58,8 @@
 .vs-opt:has(:checked) { border-color: var(--fg); box-shadow: inset 0 -3px 0 var(--accent); color: var(--fg); }
 .vs-opt:has(:focus-visible) { box-shadow: var(--focus-ring); }
 
-.vs:has(.vs-opt:not(.vs-anim) :checked), .vs:has(.vs-opt:not(.vs-anim) :checked) .vs-wave > span { animation: none; }
-.vs:has(.vs-opt:not(.vs-anim) :checked) .vs-wave > span { --lw: var(--wght); }
+.vs:has([name="vs-w"]:not([value="anim"]):checked), .vs:has([name="vs-w"]:not([value="anim"]):checked) .vs-wave > span { animation: none; }
+.vs:has([name="vs-w"]:not([value="anim"]):checked) .vs-wave > span { --lw: var(--wght); }
 .vs:has(input[value="100"]:checked) { --wght: 100; --wn: 100; }
 .vs:has(input[value="200"]:checked) { --wght: 200; --wn: 200; }
 .vs:has(input[value="300"]:checked) { --wght: 300; --wn: 300; }
@@ -55,11 +70,20 @@
 .vs:has(input[value="800"]:checked) { --wght: 800; --wn: 800; }
 .vs:has(input[value="900"]:checked) { --wght: 900; --wn: 900; }
 
+/* The serif picker: the "Aa" shows Jesien at its stop. A fixed stop stops the SERF animation only. */
+.vs-pick-serf { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+.vs-pick-serf .vs-aa { font-family: "Jesien", var(--font-serif); font-variation-settings: "SERF" var(--s, 100); }
+.vs:has([name="vs-s"]:not([value="anim"]):checked) .vs-body { animation: none; }
+.vs:has(input[value="s0"]:checked) .vs-body { --serf: 0; --sn: 0; }
+.vs:has(input[value="s40"]:checked) .vs-body { --serf: 40; --sn: 40; }
+.vs:has(input[value="s100"]:checked) .vs-body { --serf: 100; --sn: 100; }
+
 .vs figcaption { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--fg-2); }
 
 /* Reduced motion: no animation. The wave becomes a ramp from 100 to 900, the rest shows Regular. */
 @media (prefers-reduced-motion: reduce) {
   .vs, .vs-wave > span[aria-hidden] { animation: none; }
+  .vs-body { animation: none; }
   .vs-wave > span[aria-hidden] { --lw: min(900, 100 + var(--i) * 50); }
   .vs-anim { display: none; }
 }
