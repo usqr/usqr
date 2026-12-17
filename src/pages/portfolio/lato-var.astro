@@ -174,13 +174,13 @@ const sizes = [
     <div class="copy">
       <p>Jesien is a serif variant of LatoVar for long text. It adds a second axis, <code>SERF</code>. At 0, the glyphs are the LatoVar glyphs. At 40, they have a short serif. At 100, they have the text serif: rounded slab serifs, soft drops on stroke ends (for example in “a c f r s”), and vertical stroke contrast.</p>
       <p>A script makes Jesien from the LatoVar font in about 2 minutes. All 3,055 glyphs are in the font. Accents, math signs, and arrows do not change.</p>
-      <p>The serifs can make the ink of two glyphs collide. The script measures the gap of the pairs at <code>SERF</code> 40 and 100. If a pair is too near, it gets a looser kern in that master, also if LatoVar does not kern it. At <code>SERF</code> 0, the kerning is the LatoVar kerning.</p>
+      <p>The serifs can make the ink of two glyphs collide. The script measures the gap of the pairs at <code>SERF</code> 40 and 100. If a kerned pair is too near, it gets a looser kern in that master. A pair without a LatoVar kern gets a kern only if the ink overlaps. At <code>SERF</code> 0, the kerning is the LatoVar kerning.</p>
       <p>The font has 18 named instances: the nine weights with the text serif, and the same weights at <code>SERF</code> 0 with style names that start with “Sans”. <a href={jesienReleases}>Static fonts for each instance</a> are in the releases. The source and the design notes are <a href={jesien}>on GitHub</a>.</p>
       <Facts>
         <Fact term="Axes"><code>wght</code> 100–900, <code>SERF</code> 0–100</Fact>
         <Fact term="Instances">18 named: Hairline to Black, serif and sans</Fact>
         <Fact term="Not yet">Italic, hinting</Fact>
-        <Fact term="Name">“Jesień”: Polish for “autumn”, the season after “lato”. It does not contain the Reserved Font Name.</Fact>
+        <Fact term="Name">“Jesień”: Polish for “autumn”, the season after “lato”. It does not contain the Reserved Font Name “Lato”.</Fact>
       </Facts>
     </div>
   </Section>
