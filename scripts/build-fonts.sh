@@ -4,6 +4,7 @@
 #   - subset to the exact characters for English + Polish (not full Unicode blocks);
 #   - use a variable font where it is smaller than the static files.
 # Sources: LatoVar Lite (OFL, variable, my build: https://github.com/usqr/lato-var)
+# Jesien (OFL, variable, my serif variant of LatoVar: https://github.com/usqr/jesien),
 # and Bitter (OFL, variable, from google/fonts ofl/bitter).
 # LatoVar keeps its TrueType hints: they are the point of that build (Windows, 9-16 px), +5 KB a file.
 # Bitter has no hints: modern browsers render it well without them, and the files get much smaller.
@@ -15,16 +16,24 @@ OUT="${FONTS_OUT:-$(cd "$(dirname "$0")/../src/styles/fonts" && pwd)}"
 # LatoVar build output (lato-var: `uv run tools/latovar/pipeline.py all`) and its license.
 LATOVAR="${LATOVAR_FONTS:-$HOME/_ld_/_use_/261127_lato_var/lato-source/build/LatoVar/fonts}"
 LATOVAR_OFL="${LATOVAR_OFL:-$LATOVAR/../../../LICENSE.txt}"
+# Jesien build output (usqr/jesien: build/Jesien/fonts) and its license.
+JESIEN="${JESIEN_FONTS:-$HOME/_ld_/_use_/261214_lato-serif/jesien/build/Jesien/fonts}"
+JESIEN_OFL="${JESIEN_OFL:-$JESIEN/../../../LICENSE.txt}"
 # Printable ASCII + Polish letters + typographic punctuation. U+00A0 = no-break space.
 TEXT=" !\"#\$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_\`abcdefghijklmnopqrstuvwxyz{|}~ąćęłńóśźżĄĆĘŁŃÓŚŹŻ–—„”“‘’…€•·×→©"
 FEATURES="kern,liga,clig,calt,ccmp,locl,mark,mkmk,lnum,onum,pnum,tnum"
 
-subset() { # $1 = source TTF, $2 = output name, $3 = --hinting or --no-hinting (default)
+subset() { # $1 = source TTF, $2 = output name, $3 = --hinting or --no-hinting (default), $4 = text (default $TEXT)
   uvx -q --from fonttools --with brotli pyftsubset "$1" \
     --output-file="$OUT/$2.woff2" --flavor=woff2 \
-    --text="$TEXT" --unicodes=U+00A0 --layout-features="$FEATURES" \
+    --text="${4:-$TEXT}" --unicodes=U+00A0 --layout-features="$FEATURES" \
     "${3:---no-hinting}" --desubroutinize
 }
+
+# Stop before the delete if a source build is missing: else the site loses its fonts.
+for f in "$LATOVAR/LatoVarLite[wght].ttf" "$JESIEN/Jesien[SERF,wght].ttf"; do
+  [[ -f "$f" ]] || { echo "Missing $f: build it first." >&2; exit 1; }
+done
 
 rm -f "$OUT"/*.woff2
 
@@ -32,6 +41,10 @@ rm -f "$OUT"/*.woff2
 # outlines as the full version, with 2 masters instead of 3: its files are smaller.
 subset "$LATOVAR/LatoVarLite[wght].ttf"        latovar        --hinting
 subset "$LATOVAR/LatoVarLite-Italic[wght].ttf" latovar-italic --hinting
+
+# Jesien: only for the specimen on the LatoVar page (both axes, wght and SERF). Only the characters
+# that the specimen shows in Jesien: the word "Jesień" and the "Aa" samples (tests/latovar.test.ts).
+subset "$JESIEN/Jesien[SERF,wght].ttf" jesien-specimen --no-hinting "JesieńAa"
 
 # Static LatoVar instances for the PDF CV only (scripts/cv-pdf-render.mjs). Chromium embeds a variable
 # font in a PDF as Type 3 glyph drawings. A static font goes in as a real TrueType font.
@@ -105,4 +118,5 @@ for r in font["name"].names:
 font.save(sys.argv[1])' "$f"
 done
 cp "$SRC/Bitter/OFL.txt" "$OUT/Bitter-OFL.txt"
+cp "$JESIEN_OFL" "$OUT/Jesien-OFL.txt"
 ls -l "$OUT"/*.woff2
