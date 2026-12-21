@@ -23,8 +23,8 @@
 /* ---------- Specimen ---------- */
 .vs { --dur: 7s; margin: 0; animation: vs-sweep var(--dur) ease-in-out infinite alternate; }
 .vs-stage { padding: var(--space-6) 0 var(--space-4); border-top: 2px solid var(--fg); overflow: hidden; }
-/* Integer weights only: Chrome on macOS can draw a cached instance of the wrong weight for a fractional weight
- * (after 537.5, the italic at 100.5 draws as 537.5). The first font-weight is for browsers without round(). */
+/* Integer weights only: in Chrome on macOS, a fractional weight can draw a cached instance of a different weight.
+ * For example, after the italic shows at 537.5, a later 100.5 can draw as 537.5. The first font-weight is for browsers without round(). */
 .vs-word { margin: 0; font-size: clamp(4.5rem, 19vw, 11rem); line-height: 0.9; letter-spacing: -0.01em; font-weight: var(--wght); font-weight: round(var(--wght)); white-space: nowrap; }
 .vs-ita { font-style: italic; color: var(--accent-text); }
 /* The serif row: the same --wght, and SERF on a slower cycle, so the two axes meet in new pairs. */

@@ -256,3 +256,9 @@ test('each print CV ends with the consent clause in Polish (klauzula RODO)', () 
     assert.ok(html.indexOf(consent[0]) > html.indexOf('id="p-lang"'), v.id);
   }
 });
+
+test('the LatoVar page preloads the italic file in its head: the Project layout passes the head slot to Base', () => {
+  const html = readFileSync(join(dist, 'portfolio/lato-var/index.html'), 'utf8');
+  const head = html.slice(0, html.indexOf('</head>'));
+  assert.match(head, /<link rel="preload" href="[^"]*latovar-italic\.[\w-]+\.woff2" as="font"/);
+});

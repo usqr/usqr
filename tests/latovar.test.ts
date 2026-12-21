@@ -75,12 +75,18 @@ test('the Jesien subset has each character that the specimen shows in Jesien', (
   for (const ch of `${word}Aa`) assert.ok(text.includes(ch), `${ch} is not in the subset text`);
 });
 
-test('the page preloads the italic file: the specimen starts at 100, so a late file shows a slanted upright word first', () => {
+test('the page preloads the italic file of the italic @font-face: the specimen starts at 100, so a late file shows a slanted upright word first', () => {
   const page = readFileSync(new URL('../src/pages/portfolio/lato-var.astro', import.meta.url), 'utf8');
-  assert.match(page, /import ita from '\.\.\/\.\.\/styles\/fonts\/latovar-italic\.woff2\?url'/);
-  assert.match(page, /<link slot="head" rel="preload" href=\{ita\} as="font" type="font\/woff2" crossorigin>/);
+  const tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
+  const [, name, file] = page.match(/import (\w+) from '\.\.\/\.\.\/styles\/(fonts\/[\w-]+\.woff2)\?url'/) ?? [];
+  assert.ok(name && file, 'the page imports a font URL');
+  const link = page.match(/<link [^>]*slot="head"[^>]*>/)?.[0] ?? '';
+  for (const attr of ['rel="preload"', `href={${name}}`, 'as="font"', 'crossorigin']) assert.ok(link.includes(attr), attr);
+  assert.match(tokens, new RegExp(`@font-face \\{ font-family: "LatoVar"; font-style: italic;[^}]*url\\("${file}"\\)`));
 });
 
 test('the specimen words use integer weights: a fractional weight can draw a wrong cached instance in Chrome on macOS', () => {
-  assert.match(css, /\.vs-word \{[^}]*font-weight: var\(--wght\); font-weight: round\(var\(--wght\)\);/);
+  const rule = css.match(/\.vs-word \{[^}]*\}/)?.[0] ?? '';
+  const fallback = rule.indexOf('font-weight: var(--wght)'), rounded = rule.indexOf('font-weight: round(var(--wght))');
+  assert.ok(fallback >= 0 && rounded > fallback, 'round() comes after the fallback');
 });
