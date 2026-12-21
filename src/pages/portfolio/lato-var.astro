@@ -12,6 +12,7 @@ import PixelFigure from '../../components/PixelFigure.astro';
 import { numberSections } from '../../lib/format';
 import { u } from '../../lib/url';
 import '../../styles/latovar.css';
+import ita from '../../styles/fonts/latovar-italic.woff2?url';
 
 const repo = 'https://github.com/usqr/lato-var';
 const docs = 'https://github.com/usqr/lato-var/blob/master/docs/LatoVar.md';
@@ -98,6 +99,8 @@ const sizes = [
 <Project title="LatoVar and Jesien" description="LatoVar: Lato as a variable font with every weight from 100 to 900, hinted in FontLab 9 and tested. This site uses it. Jesien is the serif variant of LatoVar, with a second axis for the serifs."
   lede="Lato as a variable font: one file with every weight from Hairline 100 to Black 900. I made it from the Lato 3 sources, and this site uses it for all its text. Jesien is LatoVar with serifs on a second axis, SERF."
   links={[['Source on GitHub', repo], ['Pipeline documentation', docs], ['Jesien on GitHub', jesien]]}>
+  {/* The specimen starts at 100. Without the italic file, the browser slants the upright font, then swaps it: a jump in the first cycle. */}
+  <link slot="head" rel="preload" href={ita} as="font" type="font/woff2" crossorigin>
 
   <Section {...s.specimen}>
     <VarSpecimen word="Lato" wave="Zażółć gęślą jaźń" instances={instances}

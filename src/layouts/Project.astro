@@ -21,6 +21,7 @@ interface Props {
 const { title, description, lede, links, kicker = 'Project', back = { label: 'All projects', href: u('/portfolio/') }, h1Class } = Astro.props;
 ---
 <Base title={title} current="portfolio" description={description}>
+  {Astro.slots.has('head') && <Fragment slot="head"><slot name="head" /></Fragment>}
   <div class="wrap">
     <PageHead kicker={kicker} title={title} lede={lede} h1Class={h1Class}>
       <p class="count" slot="meta"><a href={back.href}>{back.label}</a></p>
