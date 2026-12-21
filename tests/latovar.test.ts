@@ -74,3 +74,7 @@ test('the Jesien subset has each character that the specimen shows in Jesien', (
   assert.ok(word && text, 'word and subset text found');
   for (const ch of `${word}Aa`) assert.ok(text.includes(ch), `${ch} is not in the subset text`);
 });
+
+test('the specimen words use integer weights: a fractional weight can draw a wrong cached instance in Chrome on macOS', () => {
+  assert.match(css, /\.vs-word \{[^}]*font-weight: var\(--wght\); font-weight: round\(var\(--wght\)\);/);
+});
