@@ -261,5 +261,9 @@ test('the LatoVar page preloads the italic file in its head: the Project layout 
   const html = readFileSync(join(dist, 'portfolio/lato-var/index.html'), 'utf8');
   const end = html.indexOf('</head>');
   assert.ok(end > 0, 'the page has a head');
-  assert.match(html.slice(0, end), /<link rel="preload" href="[^"]*latovar-italic\.[\w-]+\.woff2" as="font" type="font\/woff2" crossorigin>/);
+  const href = html.slice(0, end).match(/<link rel="preload" href="([^"]*latovar-italic\.[\w-]+\.woff2)" as="font" type="font\/woff2" crossorigin>/)?.[1];
+  assert.ok(href, 'the italic preload is in the head');
+  // The preload is the file of the italic @font-face, or the browser downloads the font two times.
+  const css = files(dist).filter((f) => f.endsWith('.css')).map((f) => readFileSync(f, 'utf8')).join('\n');
+  assert.match(css, new RegExp(`font-style:italic;[^}]*url\\(${href.replace(/[.]/g, '\\.')}\\)`));
 });

@@ -89,4 +89,5 @@ test('the specimen words use integer weights: a fractional weight can draw a wro
   const rule = css.match(/\.vs-word \{[^}]*\}/)?.[0] ?? '';
   assert.match(rule, /font-weight: var\(--wn\);/);
   assert.match(css, /@property --wn \{ syntax: "<integer>";/);
+  assert.match(css, /@keyframes vs-sweep \{ from \{ --wght: 100; --wn: 100; \} to \{ --wght: 900; --wn: 900; \} \}/);
 });
