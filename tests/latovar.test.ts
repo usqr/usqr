@@ -74,3 +74,20 @@ test('the Jesien subset has each character that the specimen shows in Jesien', (
   assert.ok(word && text, 'word and subset text found');
   for (const ch of `${word}Aa`) assert.ok(text.includes(ch), `${ch} is not in the subset text`);
 });
+
+test('the page preloads the italic file of the italic @font-face: the specimen starts at 100, so a late file shows a slanted upright word first', () => {
+  const page = readFileSync(new URL('../src/pages/portfolio/lato-var.astro', import.meta.url), 'utf8');
+  const tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
+  const [, name, file] = page.match(/import (\w+) from '\.\.\/\.\.\/styles\/(fonts\/[\w-]+\.woff2)\?url'/) ?? [];
+  assert.ok(name && file, 'the page imports a font URL');
+  const link = page.match(/<link [^>]*slot="head"[^>]*>/)?.[0] ?? '';
+  for (const attr of ['rel="preload"', `href={${name}}`, 'as="font"', 'crossorigin']) assert.ok(link.includes(attr), attr);
+  assert.match(tokens, new RegExp(`@font-face \\{ font-family: "LatoVar"; font-style: italic;[^}]*url\\("${file}"\\)`));
+});
+
+test('the specimen words use integer weights: a fractional weight can draw a wrong cached instance in Chrome on macOS', () => {
+  const rule = css.match(/\.vs-word \{[^}]*\}/)?.[0] ?? '';
+  assert.match(rule, /font-weight: var\(--wn\);/);
+  assert.match(css, /@property --wn \{ syntax: "<integer>";/);
+  assert.match(css, /@keyframes vs-sweep \{ from \{ --wght: 100; --wn: 100; \} to \{ --wght: 900; --wn: 900; \} \}/);
+});

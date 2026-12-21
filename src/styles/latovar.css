@@ -1,11 +1,11 @@
 /* LatoVar project page: the animated specimen and the two figures. Load after figures.css.
  * Jesien (https://github.com/usqr/jesien) is on this page only: the file has only the characters of the specimen.
  * The specimen is CSS only. Registered custom properties drive the text, the axis thumbs, and the numbers:
- * --wght drives the weight of the two fonts, and --serf drives the SERF axis of the Jesien row.
+ * --wght drives the axis thumb, --wn (its integer copy) drives the weight of the two fonts, and --serf drives the SERF axis of the Jesien row.
  * The browser can animate a registered property, and the children inherit its value in each frame.
  */
 @property --wght { syntax: "<number>"; inherits: true; initial-value: 400; }
-/* counter() needs an integer: --wn is the same value, rounded. */
+/* --wn is --wght, rounded. counter() needs an integer, and the words use it as their weight (see .vs-word). */
 @property --wn { syntax: "<integer>"; inherits: true; initial-value: 400; }
 /* The weight of one letter in the wave. Not inherited: each letter has its own value. */
 @property --lw { syntax: "<number>"; inherits: false; initial-value: 400; }
@@ -23,9 +23,11 @@
 /* ---------- Specimen ---------- */
 .vs { --dur: 7s; margin: 0; animation: vs-sweep var(--dur) ease-in-out infinite alternate; }
 .vs-stage { padding: var(--space-6) 0 var(--space-4); border-top: 2px solid var(--fg); overflow: hidden; }
-.vs-word { margin: 0; font-size: clamp(4.5rem, 19vw, 11rem); line-height: 0.9; letter-spacing: -0.01em; font-weight: var(--wght); white-space: nowrap; }
+/* --wn, the integer copy of --wght: in Chrome on macOS, a fractional weight can draw a cached instance of a different weight.
+ * For example, after the italic shows at 537.5, a later 100.5 can draw as 537.5. */
+.vs-word { margin: 0; font-size: clamp(4.5rem, 19vw, 11rem); line-height: 0.9; letter-spacing: -0.01em; font-weight: var(--wn); white-space: nowrap; }
 .vs-ita { font-style: italic; color: var(--accent-text); }
-/* The serif row: the same --wght, and SERF on a slower cycle, so the two axes meet in new pairs. */
+/* The serif row: the same weight, and SERF on a slower cycle, so the two axes meet in new pairs. */
 .vs-body { animation: vs-serf calc(var(--dur) * 1.5) ease-in-out infinite alternate; }
 .vs-serif { margin-top: var(--space-3); font-family: "Jesien", var(--font-serif); font-variation-settings: "SERF" var(--serf); }
 .vs-wave { margin: var(--space-4) 0 0; font-size: clamp(1.5rem, 5.5vw, 2.75rem); line-height: 1.2; }
