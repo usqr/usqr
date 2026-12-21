@@ -87,6 +87,6 @@ test('the page preloads the italic file of the italic @font-face: the specimen s
 
 test('the specimen words use integer weights: a fractional weight can draw a wrong cached instance in Chrome on macOS', () => {
   const rule = css.match(/\.vs-word \{[^}]*\}/)?.[0] ?? '';
-  const fallback = rule.indexOf('font-weight: var(--wght)'), rounded = rule.indexOf('font-weight: round(var(--wght))');
-  assert.ok(fallback >= 0 && rounded > fallback, 'round() comes after the fallback');
+  assert.match(rule, /font-weight: var\(--wn\);/);
+  assert.match(css, /@property --wn \{ syntax: "<integer>";/);
 });
